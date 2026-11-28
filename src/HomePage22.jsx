@@ -274,7 +274,7 @@ export default function HomePage22(props) {
     );
   };
 
-  const OuterTable = () => {
+  const renderOuterTable = () => {
     return (
       <div className="home-page">
         <div className="home-dashboard">
@@ -378,7 +378,5 @@ export default function HomePage22(props) {
     );
   };
 
-  return (
-    <OuterTable />
-  );
+  return renderOuterTable();
 }

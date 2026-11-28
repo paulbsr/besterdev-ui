@@ -4,6 +4,7 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import './UpcomingEvents.css';
 
 const DAYS_AHEAD = 7;
+const EVENTS_URL = '/api/v1/calendar/events';
 const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 function dateKey(date) {
@@ -12,12 +13,15 @@ function dateKey(date) {
 
 export default function UpcomingEvents() {
   const [state, setState] = useState({ status: 'loading', events: [] });
+  const [editing, setEditing] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     const start = new Date();
     const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + DAYS_AHEAD - 1);
-    OAuth2APIClient.get('/api/v1/calendar/events', { params: { from: dateKey(start), to: dateKey(end) } })
+    OAuth2APIClient.get(EVENTS_URL, { params: { from: dateKey(start), to: dateKey(end) } })
       .then((response) => { if (!cancelled) setState({ status: 'ready', events: response.data }); })
       .catch((error) => {
         console.error('Unable to load upcoming events:', error);
@@ -25,6 +29,41 @@ export default function UpcomingEvents() {
       });
     return () => { cancelled = true; };
   }, []);
+
+  const saveEdit = async () => {
+    if (saving) return;
+    const title = editing.title.trim();
+    const original = state.events.find((event) => event.id === editing.id);
+    if (title === original.title) {
+      setEditing(null);
+      setEditError('');
+      return;
+    }
+
+    setSaving(true);
+    setEditError('');
+    try {
+      if (!title) {
+        await OAuth2APIClient.delete(`${EVENTS_URL}/${editing.id}`);
+        setState((current) => ({
+          ...current,
+          events: current.events.filter((event) => event.id !== editing.id),
+        }));
+      } else {
+        const response = await OAuth2APIClient.put(`${EVENTS_URL}/${editing.id}`, { date: original.date, title });
+        setState((current) => ({
+          ...current,
+          events: current.events.map((event) => event.id === editing.id ? response.data : event),
+        }));
+      }
+      setEditing(null);
+    } catch (error) {
+      console.error('Unable to update calendar event:', error);
+      setEditError('Unable to update this event. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (state.status === 'loading') return <p className="upcoming-events-message">Loading events…</p>;
   if (state.status === 'error') return <p className="upcoming-events-message" role="alert">Unable to load events.</p>;
@@ -43,7 +82,46 @@ export default function UpcomingEvents() {
           <li key={date}>
             <Link to="/calendar" className="upcoming-events-date">{dayFormat.format(new Date(year, month - 1, day))}</Link>
             <ul>
-              {byDate[date].map((event) => <li key={event.id}>{event.title}</li>)}
+              {byDate[date].map((event) => (
+                <li key={event.id}>
+                  {editing?.id === event.id ? (
+                    <>
+                      <input
+                        className="upcoming-event-edit"
+                        aria-label="Edit event name"
+                        value={editing.title}
+                        onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                        onKeyDown={(e) => {
+                          if (e.nativeEvent.isComposing) return;
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            saveEdit();
+                          }
+                          if (e.key === 'Escape') {
+                            setEditing(null);
+                            setEditError('');
+                          }
+                        }}
+                        maxLength={200}
+                        disabled={saving}
+                        autoFocus
+                      />
+                      <p className="upcoming-event-hint">Enter to save, clear to delete, Esc to cancel</p>
+                      {editError && <p className="upcoming-event-error" role="alert">{editError}</p>}
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="upcoming-event"
+                      title="Click to edit"
+                      disabled={saving}
+                      onClick={() => { setEditing({ id: event.id, title: event.title }); setEditError(''); }}
+                    >
+                      {event.title}
+                    </button>
+                  )}
+                </li>
+              ))}
             </ul>
           </li>
         );

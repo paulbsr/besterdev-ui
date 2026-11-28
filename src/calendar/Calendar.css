@@ -116,6 +116,29 @@
   cursor: pointer;
 }
 
+.calendar-navigation button,
+.calendar-event {
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.calendar-navigation button:hover,
+.calendar-day-select:hover .calendar-day-number,
+.calendar-event:hover {
+  color: var(--home-accent, #ff855f);
+}
+
+.calendar-navigation button:hover {
+  border-color: var(--home-accent, #ff855f);
+}
+
+.calendar-day:hover .calendar-day-number {
+  color: var(--home-accent, #ff855f);
+}
+
+.calendar-day.is-today:hover .calendar-day-number {
+  color: #151d2b;
+}
+
 .calendar-navigation svg {
   font-size: 22px;
 }

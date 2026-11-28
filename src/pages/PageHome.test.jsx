@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
@@ -44,6 +44,7 @@ test('defers contribution calendar width updates and ignores height-only changes
     notifyResize = callback;
     return { observe: jest.fn(), disconnect };
   });
+
   const requestFrame = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
     runFrame = callback;
     return 42;
@@ -74,4 +75,19 @@ test('defers contribution calendar width updates and ignores height-only changes
     requestFrame.mockRestore();
     cancelFrame.mockRestore();
   }
+});
+
+test('preserves a calendar edit when the contribution year changes', async () => {
+  OAuth2APIClient.get.mockImplementation((url) => (
+    url === '/api/v1/calendar/events'
+      ? Promise.resolve({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] })
+      : new Promise(() => {})
+  ));
+  render(<MemoryRouter><PageHome /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Edit event name' }), { target: { value: 'Updated appointment' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Contribution year' }), { target: { value: '2025' } });
+
+  expect(screen.getByRole('textbox', { name: 'Edit event name' })).toHaveValue('Updated appointment');
 });
