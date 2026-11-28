@@ -87,6 +87,13 @@ test('retains the standalone BesterDev search without ChatGPT', () => {
   expect(screen.getByPlaceholderText('Search BesterDev')).toBeInTheDocument();
 });
 
+test('shows search and clear icons when enabled', () => {
+  renderSearch({ showButtonIcons: true });
+
+  expect(screen.getByRole('button', { name: 'Search' }).querySelector('svg')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Clear' }).querySelector('svg')).toBeInTheDocument();
+});
+
 test('places supplied quick actions after the clear button', () => {
   renderSearch({ includeAI: true, actions: <div>Quick actions</div> });
   expect(screen.getByRole('button', { name: 'Clear' }).nextElementSibling)

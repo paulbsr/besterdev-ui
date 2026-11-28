@@ -9,12 +9,13 @@ import { SiWritedotas } from "react-icons/si";
 import { TbWorldWww } from "react-icons/tb";
 import { GiFiles } from "react-icons/gi";
 import { MdTask } from 'react-icons/md';
+import { FiSearch, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import '../Fonts.css';
 import './DBSearchComponentBanner.css';
 
 
-const DBSearchComponentBanner = ({ includeAI = false, actions }) => {
+const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons = false }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [aiResponse, setAiResponse] = useState('');
@@ -161,7 +162,11 @@ const DBSearchComponentBanner = ({ includeAI = false, actions }) => {
           backgroundColor: '#ffffff',
           color: '#336791',
           cursor: 'pointer',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '5px',
         }}>
+        {showButtonIcons && <FiSearch aria-hidden="true" />}
         {loading ? 'Searching...' : 'Search'}
       </button>
 
@@ -177,7 +182,11 @@ const DBSearchComponentBanner = ({ includeAI = false, actions }) => {
           backgroundColor: '#ffffff',
           color: '#336791',
           cursor: 'pointer',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '5px',
         }}>
+        {showButtonIcons && <FiX aria-hidden="true" />}
         Clear
       </button>
 

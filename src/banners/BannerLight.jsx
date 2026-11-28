@@ -45,7 +45,7 @@ import { FaAws } from 'react-icons/fa6';
 
 
 const iconStyle = (color, size) => ({
-  color: color === '#336791' ? 'var(--home-text, #336791)' : color,
+  color: color === '#336791' ? 'var(--home-text, #336791)' : color === '#FFFFFF' ? 'var(--banner-light-white-icon, #FFFFFF)' : color,
   fontSize: size,
   cursor: 'pointer',
 });
@@ -114,6 +114,7 @@ const BannerLight = ({
   showExternalLinks = true,
   alignIconsRight = false,
   showGitHubProfile = false,
+  whiteIconColor,
 }) => {
   const navigate = useNavigate();
   const [searchPhrase, setSearchPhrase] = useState('');
@@ -177,6 +178,7 @@ const { refreshBreakingNews } = useBreakingNewsApi();
         alignItems: 'center',
         justifyContent: alignIconsRight ? 'flex-end' : 'flex-start',
         gap: '15px',
+        '--banner-light-white-icon': whiteIconColor,
       }}
     >
       <Tooltip

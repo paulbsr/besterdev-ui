@@ -26,15 +26,28 @@ function GitHubContributions({ username, year }) {
   useEffect(() => {
     const element = containerRef.current;
     if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    let frameId = null;
+    let lastWidth;
     const update = () => {
-      const available = element.clientWidth - LABEL_ALLOWANCE;
+      frameId = null;
+      const width = element.clientWidth;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      const available = width - LABEL_ALLOWANCE;
       const size = Math.floor(available / WEEKS_SHOWN) - BLOCK_MARGIN;
       setBlockSize(Math.max(4, Math.min(12, size)));
     };
     update();
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth !== lastWidth && frameId === null) {
+        frameId = requestAnimationFrame(update);
+      }
+    });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
   }, []);
 
   return (

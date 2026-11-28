@@ -174,9 +174,7 @@ export default function Calendar() {
                         )
                       ))}
                     </div>
-                    {editing && dayEvents.some((event) => event.id === editing.id) && (
-                      <p className="calendar-event-hint">Enter to save, clear to delete, Esc to cancel</p>
-                    )}
+                    {/* <p className="calendar-event-hint">Enter to save, clear to delete, Esc to cancel</p> */}
                     {editing && formError && dayEvents.some((event) => event.id === editing.id) && (
                       <p className="calendar-error" role="alert">{formError}</p>
                     )}                    {key === selectedDate && !editing && (

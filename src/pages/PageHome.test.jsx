@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
@@ -12,7 +12,9 @@ jest.mock('../websites/WebSiteAPIProvider', () => ({
 jest.mock('../howto/HowtoAPIProvider', () => ({ useHowtoApi: () => ({ howtorootdata: [] }) }));
 jest.mock('../tasks/TaskSummaryHomepage', () => () => null);
 jest.mock('../banners/BannerWhite', () => () => null);
-jest.mock('react-github-calendar', () => ({ GitHubCalendar: () => null }));
+jest.mock('react-github-calendar', () => ({
+  GitHubCalendar: ({ blockSize }) => <div data-testid="github-calendar" data-block-size={blockSize} />,
+}));
 jest.mock('../banners/BannerLight', () => ({ __esModule: true, default: () => null, TechStackIcons: () => null }));
 jest.mock('../gradientlines/GradientLine', () => () => null);
 jest.mock('../gradientlines/GradientLineThin', () => () => null);
@@ -30,4 +32,46 @@ test('keeps the homepage in dark mode without a theme switch', async () => {
   expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
   expect(container.querySelector('.home-route')).toHaveAttribute('data-theme', 'dark');
   expect(screen.queryByRole('button', { name: /switch to .* mode/i })).not.toBeInTheDocument();
+});
+
+test('defers contribution calendar width updates and ignores height-only changes', () => {
+  OAuth2APIClient.get.mockReturnValue(new Promise(() => {}));
+  const originalResizeObserver = window.ResizeObserver;
+  let notifyResize;
+  let runFrame;
+  const disconnect = jest.fn();
+  window.ResizeObserver = jest.fn((callback) => {
+    notifyResize = callback;
+    return { observe: jest.fn(), disconnect };
+  });
+  const requestFrame = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    runFrame = callback;
+    return 42;
+  });
+  const cancelFrame = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+  try {
+    const { container, unmount } = render(<MemoryRouter><PageHome /></MemoryRouter>);
+    const section = container.querySelector('.home-github-contributions');
+    Object.defineProperty(section, 'clientWidth', { configurable: true, value: 800 });
+
+    act(() => notifyResize());
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('github-calendar')).toHaveAttribute('data-block-size', '4');
+    act(() => runFrame());
+    expect(screen.getByTestId('github-calendar')).toHaveAttribute('data-block-size', '12');
+
+    act(() => notifyResize());
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(section, 'clientWidth', { configurable: true, value: 400 });
+    act(() => notifyResize());
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    expect(cancelFrame).toHaveBeenCalledWith(42);
+  } finally {
+    window.ResizeObserver = originalResizeObserver;
+    requestFrame.mockRestore();
+    cancelFrame.mockRestore();
+  }
 });

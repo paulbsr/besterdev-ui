@@ -13,7 +13,7 @@ export default function PageDutchLanguageBook() {
       <div>
         <BannerWhiteDutchLanguage />
         <GradientLine />
-        <BannerLight />
+        <BannerLight whiteIconColor="#336791" />
         <GradientLineThin />
         <DutchLanguage_Ticker />
         <GradientLineThin />

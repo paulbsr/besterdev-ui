@@ -1,3 +1,5 @@
-.dbsearch-result-icon {
+.dbsearch-result-icon,
+.home-db-search-submit svg,
+.home-db-search-clear svg {
   color: var(--home-accent, #ff855f);
 }

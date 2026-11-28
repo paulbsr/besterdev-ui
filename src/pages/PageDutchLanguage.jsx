@@ -15,7 +15,7 @@ export default function PageDutchLanguage() {
     <div>
       <BannerWhiteDutchLanguage />
       <GradientLine />
-      <BannerLight />
+      <BannerLight whiteIconColor="#336791" />
       <GradientLineThin />
       <BreakingNews />
       <GradientLineThin />

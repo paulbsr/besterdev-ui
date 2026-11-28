@@ -231,7 +231,7 @@ export default function CombinedCreateFP({ className = '' }) {
       <div className="home-quick-add-panel">
         <div className="combined-quick-add-searches" aria-label="Search tools">
           <article className="home-search-card combined-quick-add-search-card">
-            <DBSearchComponentBanner includeAI actions={
+            <DBSearchComponentBanner includeAI showButtonIcons actions={
       <div
         className="home-quick-add-actions combined-search-actions"
         style={{
