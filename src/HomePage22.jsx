@@ -6,9 +6,10 @@ import KnowledgeHero from './graphix/knowledge-hero.svg';
 import TaskSummaryHomepage from './tasks/TaskSummaryHomepage';
 import { useWebsiteApi } from './websites/WebSiteAPIProvider';
 import { useHowtoApi } from './howto/HowtoAPIProvider';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import OAuth2APIClient from './oauth2/OAuth2APIClient';
 import { TechStackIcons } from './banners/BannerLight';
+import UpcomingEvents from './calendar/UpcomingEvents';
 import { GitHubCalendar } from 'react-github-calendar';
 import './HomePage.css';
 
@@ -300,7 +301,7 @@ export default function HomePage22(props) {
         <section className="home-panel home-github-panel" aria-labelledby="home-github-title">
           <div className="home-panel-heading home-github-heading">
             <div>
-              <h2 id="home-github-title">GitHub contributions</h2>
+              <h2 id="home-github-title"><a href="https://github.com/paulbsr" target="_blank" rel="noopener noreferrer" className="home-heading-link">GitHub contributions</a></h2>
             </div>
             <select
               className="home-github-year-select"
@@ -318,6 +319,16 @@ export default function HomePage22(props) {
             </select>
           </div>
           <GitHubContributions username="paulbsr" year={contributionYear} />
+        </section>
+
+        <section className="home-panel home-calendar-panel" aria-labelledby="home-calendar-title">
+          <div className="home-panel-heading">
+            <div>
+              <h2 id="home-calendar-title"><Link to="/calendar" className="home-heading-link">Calendar</Link></h2>
+              <p>Next 7 days</p>
+            </div>
+          </div>
+          <UpcomingEvents />
         </section>
 
         <section className="home-panel home-tasks-panel" aria-labelledby="home-tasks-title">

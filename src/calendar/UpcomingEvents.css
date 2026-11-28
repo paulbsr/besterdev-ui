@@ -1,0 +1,35 @@
+.upcoming-events,
+.upcoming-events ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-events {
+  display: grid;
+  gap: 10px;
+}
+
+.upcoming-events-date,
+.upcoming-events-date:visited {
+  color: var(--home-accent, #ff855f);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.upcoming-events ul {
+  margin-top: 4px;
+  padding-left: 14px;
+  font-size: 13px;
+}
+
+.upcoming-events ul li {
+  list-style: disc;
+}
+
+.upcoming-events-message {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}

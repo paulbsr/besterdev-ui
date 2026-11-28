@@ -79,7 +79,7 @@ function TaskRecordAccordion_forTaskEdit({
         setCheckForRecords
     ) {
         return (
-            <div>
+            <li key={childid}>
                 <div style={{ display: "flex" }}>
                     <div style={{ display: "flex", float: "right" }}>
                         <>
@@ -142,38 +142,40 @@ function TaskRecordAccordion_forTaskEdit({
                         )}
                     </div>
                 </div>
-            </div>
+            </li>
         );
     }
     if (taskRecords.length > 0) {
         if (taskRecords[0].status === "DONE") {
             return (
-                <div>
-                    <TaskRecordStatusByColourLong_forTaskEdit
-                        childid={taskRecords[0].childid}
-                        childrecord={taskRecords[0].childrecord}
-                        parentid={taskRecords[0].parentid}
-                        status={taskRecords[0].status}
-                        date={taskRecords[0].date}
-                        asms={taskRecords[0].asms}
-                        handle={taskRecords[0].handle}
-                        future={taskRecords[0].future}
-                        checkForRecords={taskRecords[0].checkForRecords}
-                        setCheckForRecords={taskRecords[0].setCheckForRecords}
-                    />
-                    <div>
-                        {taskRecords
-                            .slice(1)
-                            .map(
-                                ({
-                                    childid,
-                                    childrecord,
-                                    parentid,
-                                    date,
-                                    asms,
-                                    handle,
-                                    future,
-                                }) => (
+                <ul className="task-editor-record-list">
+                    <li>
+                        <TaskRecordStatusByColourLong_forTaskEdit
+                            childid={taskRecords[0].childid}
+                            childrecord={taskRecords[0].childrecord}
+                            parentid={taskRecords[0].parentid}
+                            status={taskRecords[0].status}
+                            date={taskRecords[0].date}
+                            asms={taskRecords[0].asms}
+                            handle={taskRecords[0].handle}
+                            future={taskRecords[0].future}
+                            checkForRecords={taskRecords[0].checkForRecords}
+                            setCheckForRecords={taskRecords[0].setCheckForRecords}
+                        />
+                    </li>
+                    {taskRecords
+                        .slice(1)
+                        .map(
+                            ({
+                                childid,
+                                childrecord,
+                                parentid,
+                                date,
+                                asms,
+                                handle,
+                                future,
+                            }) => (
+                                <li key={childid}>
                                     <TaskRecordStatusByColourLong_forTaskEdit
                                         childid={childid}
                                         childrecord={childrecord}
@@ -186,10 +188,10 @@ function TaskRecordAccordion_forTaskEdit({
                                         checkForRecords={checkForRecords}
                                         setCheckForRecords={setCheckForRecords}
                                     />
-                                )
-                            )}
-                    </div>
-                </div>
+                                </li>
+                            )
+                        )}
+                </ul>
             );
         }
     }
@@ -212,7 +214,7 @@ function TaskRecordAccordion_forTaskEdit({
                     />
                 </div>
             )}
-            <div className="Verdana">
+            <ul className="task-editor-record-list">
                 {taskRecords.map(
                     ({
                         childid,
@@ -237,7 +239,7 @@ function TaskRecordAccordion_forTaskEdit({
                             setCheckForRecords
                         )
                 )}
-            </div>
+            </ul>
         </div>
     );
 }

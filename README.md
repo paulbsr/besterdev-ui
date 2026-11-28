@@ -10,6 +10,10 @@ The problem this tool attempts to solve is knowledge entropy. Creating, managing
 
 This tool is developed using RectJS on NodeJS and hosted on the AWS Aplify free-tier platform with AuthN provided by Google's Firebase. 
 
+### Calendar
+
+The `/calendar` page loads and saves events through the API (`/api/v1/calendar/events`). Select a day and press Enter to add an event; click an event to edit it (clear the text and press Enter to delete). The home page shows the next 7 days of events.
+
 ### Contact Information
 
 Paul Bester

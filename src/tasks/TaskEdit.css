@@ -213,7 +213,13 @@
   cursor: pointer;
 }
 
-.task-editor-records .Verdana > div > div > div:last-child {
+.task-editor-record-list {
+  margin: 0;
+  padding-left: 24px;
+  list-style: disc;
+}
+
+.task-editor-record-list > li > div > div:last-child {
   min-width: 0;
   flex: 1;
 }

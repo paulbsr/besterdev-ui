@@ -1,12 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import TaskEdit from './TaskEdit';
+import TaskRecordAccordion_forTaskEdit from './TaskRecordAccordion_forTaskEdit';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), put: jest.fn() }));
-jest.mock('./TaskRecordAccordion_forTaskEdit', () => () => <div>Task progress</div>);
 
 test('displays task details immediately and preserves inline editing', async () => {
   OAuth2APIClient.get.mockResolvedValue({
@@ -25,7 +25,7 @@ test('displays task details immediately and preserves inline editing', async () 
   expect(await screen.findByRole('heading', { name: 'Update documentation' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Update documentation' })).not.toBeInTheDocument();
   expect(screen.getByText('Describe the feature')).toBeInTheDocument();
-  expect(screen.getByText('Task progress')).toBeInTheDocument();
+  expect(screen.getByText('STATUS')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Edit task' }));
   expect(screen.getByLabelText('Task name')).toHaveValue('Update documentation');
   expect(screen.getByLabelText('Requirement')).toHaveValue('Describe the feature');
@@ -44,4 +44,21 @@ test('displays task details immediately and preserves inline editing', async () 
       taskUrl: 'https://example.com',
     })
   ));
+});
+
+test.each([
+  ['active', 'WIP'],
+  ['completed', 'DONE'],
+])('displays %s progress records as a list in date order', (label, latestStatus) => {
+  const tasks = [
+    { childid: 1, childrecord: 'Earlier progress', status: 'START', date: '2025-01-01' },
+    { childid: 2, childrecord: 'Latest progress', status: latestStatus, date: '2025-02-01' },
+  ];
+
+  render(<TaskRecordAccordion_forTaskEdit parenttask={{ tasks }} taskstatus={latestStatus} />);
+
+  const items = within(screen.getByRole('list')).getAllByRole('listitem');
+  expect(items).toHaveLength(2);
+  expect(items[0]).toHaveTextContent('Latest progress');
+  expect(items[1]).toHaveTextContent('Earlier progress');
 });

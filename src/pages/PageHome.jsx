@@ -20,7 +20,7 @@ export default function PageHome() {
         <GradientLineThin />
         <CyclopediaTicker />
         <GradientLineThin />
-        <CombinedCreateFP className="home-quick-adds" />
+        <CombinedCreateFP className="home-quick-adds home-quick-adds-tight" />
         <HomePage22 />
         <Footer/>
         <ToastComponent />

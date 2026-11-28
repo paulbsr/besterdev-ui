@@ -345,6 +345,21 @@
   color: var(--task-done-text);
 }
 
+.task-selected-item .text,
+.task-selected-item .green,
+.task-selected-item .green2,
+.task-selected-item .blue,
+.task-selected-item .red,
+.task-selected-item .black,
+.task-selected-item .pink,
+.task-selected-item .grey,
+.task-selected-item .taskrecordshover,
+.task-selected-item .deadline,
+.task-selected-item .task-finished {
+  font-family: inherit;
+  font-size: inherit;
+}
+
 .task-selected-item .taskrecordshover:hover {
   border-color: transparent;
   background: transparent;

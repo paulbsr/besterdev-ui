@@ -29,6 +29,7 @@ import PageManage from './pages/PageManage';
 import PageSearch from './pages/PageSearch';
 import PageHome from './pages/PageHome';
 import PageMyCV from './pages/PageMyCV';
+import PageCalendar from './pages/PageCalendar';
 
 // Firebase
 import { initializeApp } from 'firebase/app';
@@ -124,6 +125,7 @@ const App = () => {
           <Route path="/webresourcemanage" element={<PageResources />} />
           <Route path="/peoplescorecard" element={<PagePeopleScorecard />} />
           <Route path="/taskmanage" element={<PageTaskManage />} />
+          <Route path="/calendar" element={<PageCalendar />} />
 
           {/* Editors */}
           <Route path="/taskedit/:task_id" element={<PageTaskEdit />} />

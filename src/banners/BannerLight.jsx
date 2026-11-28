@@ -39,7 +39,7 @@ import {
   BiLogoGoogle,
 } from 'react-icons/bi';
 import { BsPatchQuestion, BsPeopleFill } from 'react-icons/bs';
-import { MdManageAccounts, MdTask } from 'react-icons/md';
+import { MdCalendarMonth, MdManageAccounts, MdTask } from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
 import { FaAws } from 'react-icons/fa6';
 
@@ -59,6 +59,7 @@ const internalLinks = [
   { tooltip: 'HOWTOs', icon: <BsPatchQuestion style={navigationIconStyle(29)} />, path: '/howtomanage' },
   { tooltip: 'People Scorecard', icon: <BsPeopleFill style={navigationIconStyle(32)} />, path: '/peoplescorecard' },
   { tooltip: 'Tasks', icon: <MdTask style={navigationIconStyle(30)} />, path: '/taskmanage' },
+  { tooltip: 'Calendar', icon: <MdCalendarMonth style={navigationIconStyle(30)} />, path: '/calendar' },
   { tooltip: 'Diffie-Hellman Key Exchange', icon: <GiHouseKeys style={navigationIconStyle(32)} />, path: '/dhkeyexchange' },
   { tooltip: 'MyCV', icon: <FaUserTie style={navigationIconStyle(26)} />, path: '/mycv' },
   { tooltip: 'Candidate Hunt', icon: <FaPeopleArrows style={navigationIconStyle(30)} />, path: '/hunt' },

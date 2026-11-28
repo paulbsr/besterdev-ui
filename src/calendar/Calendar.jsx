@@ -1,0 +1,208 @@
+import { useEffect, useState } from 'react';
+import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { MdCalendarMonth, MdChevronLeft, MdChevronRight } from 'react-icons/md';
+
+const EVENTS_URL = '/api/v1/calendar/events';
+const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function dateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export default function Calendar() {
+  const [today, setToday] = useState(() => new Date());
+  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [title, setTitle] = useState('');
+  const [calendar, setCalendar] = useState({ events: [], error: '' });
+  const [formError, setFormError] = useState('');
+  const [editing, setEditing] = useState(null);
+  const firstDayOffset = (month.getDay() + 6) % 7;
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cellCount = Math.ceil((firstDayOffset + daysInMonth) / 7) * 7;
+
+  const changeMonth = (offset) => {
+    setMonth(new Date(month.getFullYear(), month.getMonth() + offset, 1));
+    setSelectedDate(null);
+    setEditing(null);
+    setTitle('');
+    setFormError('');
+  };
+
+  const selectDate = (date) => {
+    const key = dateKey(date);
+    if (key === selectedDate) return;
+    setSelectedDate(key);
+    setEditing(null);
+    setTitle('');
+    setFormError('');
+  };
+
+  const monthStart = dateKey(new Date(month.getFullYear(), month.getMonth(), 1));
+  const monthEnd = dateKey(new Date(month.getFullYear(), month.getMonth() + 1, 0));
+
+  useEffect(() => {
+    let cancelled = false;
+    OAuth2APIClient.get(EVENTS_URL, { params: { from: monthStart, to: monthEnd } })
+      .then((response) => {
+        if (!cancelled) setCalendar({ events: response.data, error: '' });
+      })
+      .catch((error) => {
+        console.error('Unable to load calendar events:', error);
+        if (!cancelled) setCalendar({ events: [], error: 'Unable to load calendar events. Please try again.' });
+      });
+    return () => { cancelled = true; };
+  }, [monthStart, monthEnd]);
+
+  const addEvent = async (event) => {
+    event.preventDefault();
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setFormError('Enter an event name.');
+      return;
+    }
+    try {
+      const response = await OAuth2APIClient.post(EVENTS_URL, { date: selectedDate, title: trimmedTitle });
+      setCalendar((current) => ({ ...current, events: [...current.events, response.data] }));
+      setTitle('');
+      setFormError('');
+    } catch (error) {
+      console.error('Unable to save calendar event:', error);
+      setFormError('Unable to save this event. Please try again.');
+    }
+  };
+  const startEdit = (calendarEvent) => {
+    setSelectedDate(calendarEvent.date);
+    setEditing({ id: calendarEvent.id, title: calendarEvent.title });
+    setTitle('');
+    setFormError('');
+  };
+
+  const saveEdit = async () => {
+    const trimmedTitle = editing.title.trim();
+    const original = calendar.events.find((item) => item.id === editing.id);
+    try {
+      if (!trimmedTitle) {
+        await OAuth2APIClient.delete(`${EVENTS_URL}/${editing.id}`);
+        setCalendar((current) => ({ ...current, events: current.events.filter((item) => item.id !== editing.id) }));
+      } else if (trimmedTitle !== original.title) {
+        const response = await OAuth2APIClient.put(`${EVENTS_URL}/${editing.id}`, { date: original.date, title: trimmedTitle });
+        setCalendar((current) => ({
+          ...current,
+          events: current.events.map((item) => (item.id === editing.id ? response.data : item)),
+        }));
+      }
+      setEditing(null);
+      setFormError('');
+    } catch (error) {
+      console.error('Unable to update calendar event:', error);
+      setFormError('Unable to update this event. Please try again.');
+    }
+  };
+  return (
+    <main className="calendar-page">
+      <header className="calendar-header">
+        <div className="calendar-heading">
+          <span className="calendar-icon" aria-hidden="true"><MdCalendarMonth /></span>
+          <div>
+            <p className="calendar-eyebrow">PERSONAL PLANNING</p>
+            <h1>Calendar</h1>
+            <p className="calendar-subtitle">Select a day to add and view events.</p>
+          </div>
+        </div>
+        
+      </header>
+
+      {calendar.error && <p className="calendar-error" role="alert">{calendar.error}</p>}
+
+        <section className="calendar-panel" aria-label="Monthly calendar">
+          <div className="calendar-toolbar">
+            <h2 aria-live="polite">{monthFormat.format(month)}</h2>
+            <div className="calendar-navigation">
+              <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month"><MdChevronLeft aria-hidden="true" /></button>
+              <button type="button" onClick={() => {
+                const now = new Date();
+                setToday(now);
+                setMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                selectDate(now);
+              }}>Today</button>
+              <button type="button" onClick={() => changeMonth(1)} aria-label="Next month"><MdChevronRight aria-hidden="true" /></button>
+            </div>
+          </div>
+          <div className="calendar-grid-scroll">
+            <div className="calendar-grid">
+              {weekdays.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
+              {Array.from({ length: cellCount }, (_, index) => {
+                const day = index - firstDayOffset + 1;
+                if (day < 1 || day > daysInMonth) return <div className="calendar-blank" key={`blank-${index}`} />;
+                const date = new Date(month.getFullYear(), month.getMonth(), day);
+                const key = dateKey(date);
+                const dayEvents = calendar.events.filter((event) => event.date === key);
+                const eventNames = dayEvents.map((event) => event.title).join(', ');
+                return (
+                  <div key={key} onClick={() => selectDate(date)} className={`calendar-day${key === selectedDate ? ' is-selected' : ''}${key === dateKey(today) ? ' is-today' : ''}`}>
+                    <button
+                      type="button"
+                      className="calendar-day-select"
+                      aria-label={`${dateFormat.format(date)}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}${eventNames ? `: ${eventNames}` : ''}`}
+                      aria-pressed={key === selectedDate}
+                    >
+                      <span className="calendar-day-number">{day}</span>
+                    </button>
+                    <div className="calendar-day-events">
+                      {dayEvents.map((event) => (
+                        editing?.id === event.id ? (
+                          <input
+                            key={event.id}
+                            className="calendar-event-edit"
+                            aria-label="Edit event name"
+                            value={editing.title}
+                            onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.nativeEvent.isComposing) saveEdit();
+                              if (e.key === 'Escape') { setEditing(null); setFormError(''); }
+                            }}
+                            maxLength={200}
+                            autoFocus
+                          />
+                        ) : (
+                          <button type="button" className="calendar-event" key={event.id} onClick={(e) => { e.stopPropagation(); startEdit(event); }} title="Click to edit">
+                            {event.title}
+                          </button>
+                        )
+                      ))}
+                    </div>
+                    {editing && dayEvents.some((event) => event.id === editing.id) && (
+                      <p className="calendar-event-hint">Enter to save, clear to delete, Esc to cancel</p>
+                    )}
+                    {editing && formError && dayEvents.some((event) => event.id === editing.id) && (
+                      <p className="calendar-error" role="alert">{formError}</p>
+                    )}                    {key === selectedDate && !editing && (
+                      <form className="calendar-event-form" onSubmit={addEvent} aria-label={`Add event on ${dateFormat.format(date)}`}>
+                        <input
+                          aria-label="Event name"
+                          value={title}
+                          onChange={(event) => setTitle(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' && !event.nativeEvent.isComposing) addEvent(event);
+                          }}
+                          maxLength={200}
+                          placeholder="Event name"
+                                                    autoFocus
+                        />
+                        {formError && <p className="calendar-error" role="alert">{formError}</p>}
+                        {/* <span className="calendar-event-hint">Press Enter to save</span> */}
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+    </main>
+  );
+}

@@ -221,6 +221,18 @@
   box-shadow: none !important;
 }
 
+.home-route .home-quick-adds.home-quick-adds-tight {
+  margin-bottom: 0 !important;
+}
+
+.home-heading-link,
+.home-heading-link:visited,
+.home-heading-link:hover {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
 .combined-quick-adds {
   box-sizing: border-box;
   width: 100%;
