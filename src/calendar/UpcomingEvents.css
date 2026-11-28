@@ -54,8 +54,109 @@
   font: inherit;
 }
 
+.upcoming-event-form {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.upcoming-event-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.upcoming-event-fields > select,
+.upcoming-event-fields > input {
+  min-width: 0;
+  flex: 0 0 106px;
+  width: 106px;
+}
+
+.upcoming-event-fields > textarea {
+  min-width: 0;
+  flex: 1 1 0;
+  width: auto;
+}
+
+.upcoming-event-fields textarea {
+  height: 28px;
+  resize: none;
+}
+
+.upcoming-event-times {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.upcoming-event-times .event-time-selects select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.upcoming-event-times .event-time-field {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  color: var(--home-muted, #a0aec0);
+  font-size: 11px;
+}
+
+.event-time-selects {
+  display: flex;
+  gap: 4px;
+}
+
+.event-time-selects select {
+  min-width: 0;
+  flex: 1;
+}
+
+.upcoming-event-form textarea {
+  resize: vertical;
+}
+
+.upcoming-event-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.upcoming-event-actions button {
+  padding: 3px 10px;
+  border: 1px solid var(--home-border, #293447);
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.upcoming-event-actions button:hover:not(:disabled) {
+  border-color: var(--home-accent, #ff855f);
+  color: var(--home-accent, #ff855f);
+}
+
+.upcoming-event-actions .upcoming-event-delete {
+  margin-left: auto;
+}
+
+.upcoming-event-time {
+  margin-right: 6px;
+  color: var(--home-muted, #a0aec0);
+  font-size: 12px;
+}
+
+.upcoming-event-description {
+  display: block;
+  color: var(--home-muted, #a0aec0);
+  font-size: 12px;
+}
+
 .upcoming-event:focus-visible,
-.upcoming-event-edit:focus-visible {
+.upcoming-event-edit:focus-visible,
+.upcoming-event-actions button:focus-visible {
   outline: 2px solid var(--home-accent, #ff855f);
   outline-offset: 2px;
 }

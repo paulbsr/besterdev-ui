@@ -42,37 +42,72 @@ test('shows an empty message when there are no events', async () => {
   expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
 });
 
-test('edits an event on Enter and cancels changes on Escape', async () => {
-  OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] });
-  OAuth2APIClient.put.mockResolvedValue({ data: { id: 1, date: '2024-02-16', title: 'Dental appointment' } });
+test('lists events by day with later start times first and all-day events last', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [
+    { id: 1, date: '2024-02-16', title: 'All day' },
+    { id: 2, date: '2024-02-16', title: 'Morning', startTime: '09:00:00', endTime: '10:00:00' },
+    { id: 3, date: '2024-02-16', title: 'Evening', startTime: '18:30:00' },
+  ] });
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
-  const input = screen.getByRole('textbox', { name: 'Edit event name' });
-  expect(input).toHaveFocus();
-  fireEvent.change(input, { target: { value: '  Dental appointment  ' } });
-  fireEvent.keyDown(input, { key: 'Enter' });
-  expect(await screen.findByRole('button', { name: 'Dental appointment' })).toBeInTheDocument();
+  await screen.findByText('Friday 16 February');
+  const titles = screen.getAllByRole('button').map((button) => button.textContent);
+  expect(titles).toEqual(['18:30Evening', '09:00–10:00Morning', 'All day']);
+});
+
+test('edits every field of an event and saves with the form', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [
+    { id: 1, date: '2024-02-16', title: 'Dentist', startTime: '09:00:00', endTime: '10:00:00', description: 'Old' },
+  ] });
+  OAuth2APIClient.put.mockResolvedValue({ data: {
+    id: 1, date: '2024-02-16', title: 'Dental appointment', startTime: '11:45:00', endTime: '12:00:00', description: 'Bring forms',
+  } });
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: /Dentist/ }));
+  const form = screen.getByRole('form', { name: 'Edit event' });
+  expect(screen.getByRole('textbox', { name: 'Custom event name' })).toHaveFocus();
+  expect(screen.getByLabelText('From hour')).toHaveValue('09');
+  expect(Array.from(screen.getByLabelText('From minutes').options).map((o) => o.value)).toEqual(['00', '15', '30', '45']);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Custom event name' }), { target: { value: '  Dental appointment  ' } });
+  fireEvent.change(screen.getByLabelText('From hour'), { target: { value: '11' } });
+  fireEvent.change(screen.getByLabelText('From minutes'), { target: { value: '45' } });
+  fireEvent.change(screen.getByLabelText('To hour'), { target: { value: '12' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Event description' }), { target: { value: ' Bring forms ' } });
+  fireEvent.submit(form);
+
+  expect(await screen.findByRole('button', { name: /Dental appointment/ })).toHaveTextContent('11:45–12:00');
   expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', {
     date: '2024-02-16',
     title: 'Dental appointment',
+    startTime: '11:45',
+    endTime: '12:00',
+    description: 'Bring forms',
   });
-
-  fireEvent.click(screen.getByRole('button', { name: 'Dental appointment' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Edit event name' }), { target: { value: 'Cancelled' } });
-  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit event name' }), { key: 'Escape' });
-  expect(screen.getByRole('button', { name: 'Dental appointment' })).toBeInTheDocument();
-  expect(OAuth2APIClient.put).toHaveBeenCalledTimes(1);
 });
 
-test('deletes a cleared event and shows the empty state', async () => {
+test('cancels with Escape and rejects an end time before the start time', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] });
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
+  fireEvent.change(screen.getByLabelText('From hour'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('To hour'), { target: { value: '09' } });
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('end time must be after');
+  expect(OAuth2APIClient.put).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Custom event name' }), { key: 'Escape' });
+  expect(screen.getByRole('button', { name: 'Dentist' })).toBeInTheDocument();
+});
+
+test('deletes an event with the Delete button', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] });
   OAuth2APIClient.delete.mockResolvedValue({});
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Edit event name' }), { target: { value: ' ' } });
-  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit event name' }), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
   expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
   expect(OAuth2APIClient.delete).toHaveBeenCalledWith('/api/v1/calendar/events/1');
 });
@@ -86,12 +121,32 @@ test('keeps the edit and reports a failed save so it can be retried', async () =
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Edit event name' }), { target: { value: 'New appointment' } });
-  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit event name' }), { key: 'Enter' });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Custom event name' }), { target: { value: 'New appointment' } });
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update this event');
-  expect(screen.getByRole('textbox', { name: 'Edit event name' })).toHaveValue('New appointment');
-  fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit event name' }), { key: 'Enter' });
+  expect(screen.getByRole('textbox', { name: 'Custom event name' })).toHaveValue('New appointment');
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
   expect(await screen.findByRole('button', { name: 'New appointment' })).toBeInTheDocument();
   await waitFor(() => expect(OAuth2APIClient.put).toHaveBeenCalledTimes(2));
   jest.restoreAllMocks();
+});
+
+test('picks a name from the dropdown and lets Other take a custom value', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] });
+  OAuth2APIClient.put.mockResolvedValue({ data: { id: 1, date: '2024-02-16', title: 'Helen' } });
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
+  const select = screen.getByRole('combobox', { name: 'Event name' });
+  expect(Array.from(select.options).map((option) => option.text)).toEqual(
+    ['Select a name', 'Paul', 'Helen', 'Daniel', 'David', 'Other…'],
+  );
+  expect(select).toHaveValue('__other__');
+  expect(screen.getByRole('textbox', { name: 'Custom event name' })).toHaveValue('Dentist');
+
+  fireEvent.change(select, { target: { value: 'Helen' } });
+  expect(screen.queryByRole('textbox', { name: 'Custom event name' })).not.toBeInTheDocument();
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
+  expect(await screen.findByRole('button', { name: 'Helen' })).toBeInTheDocument();
+  expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', expect.objectContaining({ title: 'Helen' }));
 });

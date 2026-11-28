@@ -86,8 +86,8 @@ test('preserves a calendar edit when the contribution year changes', async () =>
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
-  fireEvent.change(screen.getByRole('textbox', { name: 'Edit event name' }), { target: { value: 'Updated appointment' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Custom event name' }), { target: { value: 'Updated appointment' } });
   fireEvent.change(screen.getByRole('combobox', { name: 'Contribution year' }), { target: { value: '2025' } });
 
-  expect(screen.getByRole('textbox', { name: 'Edit event name' })).toHaveValue('Updated appointment');
+  expect(screen.getByRole('textbox', { name: 'Custom event name' })).toHaveValue('Updated appointment');
 });

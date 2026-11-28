@@ -270,6 +270,64 @@
   font-size: 12px;
 }
 
+.calendar-event-form select,
+.calendar-event-form textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--home-border, #293447);
+  border-radius: 8px;
+  background: var(--home-bg, #0c111b);
+  color: var(--home-text, #e6ebf2);
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.calendar-event-times {
+  display: flex;
+  gap: 6px;
+}
+
+.calendar-event-times .event-time-field {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  color: var(--home-muted, #a0aec0);
+  font-size: 11px;
+}
+
+.calendar-event-times .event-time-selects {
+  display: flex;
+  gap: 4px;
+}
+
+.calendar-event-times .event-time-selects select {
+  min-width: 0;
+  flex: 1;
+}
+
+.calendar-event-add {
+  padding: 6px 12px;
+  border: 1px solid var(--home-border, #293447);
+  border-radius: 8px;
+  background: #1d293a;
+  color: var(--home-text, #e6ebf2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calendar-event-add:hover {
+  border-color: var(--home-accent, #ff855f);
+  color: var(--home-accent, #ff855f);
+}
+
+.calendar-event-time {
+  opacity: 0.8;
+}
+
 .calendar-event-form input:disabled {
   cursor: not-allowed;
   opacity: 0.6;

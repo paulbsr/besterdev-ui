@@ -31,13 +31,17 @@ test('loads the visible month and saves a new event on Enter', async () => {
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Thursday, 29 February 2024, 0 events' }));
-  fireEvent.change(screen.getByLabelText('Event name'), { target: { value: '  Leap day meeting  ' } });
-  fireEvent.keyDown(screen.getByLabelText('Event name'), { key: 'Enter', code: 'Enter' });
+  fireEvent.change(screen.getByLabelText('Event name'), { target: { value: '__other__' } });
+  fireEvent.change(screen.getByLabelText('Custom event name'), { target: { value: '  Leap day meeting  ' } });
+  fireEvent.submit(screen.getByRole('form', { name: /Add event on/ }));
 
   expect(await screen.findByRole('button', { name: /29 February 2024, 1 event: Leap day meeting/ })).toBeInTheDocument();
   expect(OAuth2APIClient.post).toHaveBeenCalledWith('/api/v1/calendar/events', {
     date: '2024-02-29',
     title: 'Leap day meeting',
+    startTime: null,
+    endTime: null,
+    description: null,
   });
 });
 
@@ -47,14 +51,14 @@ test('validates blank names and reports save failures', async () => {
   render(<Calendar />);
   fireEvent.click(screen.getByRole('button', { name: 'Thursday, 29 February 2024, 0 events' }));
 
-  fireEvent.keyDown(screen.getByLabelText('Event name'), { key: 'Enter' });
+  fireEvent.submit(screen.getByRole('form', { name: /Add event on/ }));
   expect(screen.getByRole('alert')).toHaveTextContent('Enter an event name.');
   expect(OAuth2APIClient.post).not.toHaveBeenCalled();
 
-  fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Meeting' } });
-  fireEvent.keyDown(screen.getByLabelText('Event name'), { key: 'Enter' });
+  fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Helen' } });
+  fireEvent.submit(screen.getByRole('form', { name: /Add event on/ }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Unable to save this event'));
-  expect(screen.getByLabelText('Event name')).toHaveValue('Meeting');
+  expect(screen.getByLabelText('Event name')).toHaveValue('Helen');
 });
 
 test('shows an error when events cannot be loaded', async () => {
@@ -77,7 +81,7 @@ test('clicking an event edits it on Enter, deletes it when cleared, and cancels 
   fireEvent.change(screen.getByLabelText('Edit event name'), { target: { value: ' New ' } });
   fireEvent.keyDown(screen.getByLabelText('Edit event name'), { key: 'Enter' });
   expect(await screen.findByText('New')).toBeInTheDocument();
-  expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', { date: '2024-02-10', title: 'New' });
+  expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', { date: '2024-02-10', title: 'New', startTime: null, endTime: null, description: null });
 
   fireEvent.click(screen.getByText('Remove me'));
   fireEvent.change(screen.getByLabelText('Edit event name'), { target: { value: '' } });
