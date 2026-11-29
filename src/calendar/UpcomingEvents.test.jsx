@@ -7,7 +7,7 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
-  default: { get: jest.fn(), put: jest.fn(), delete: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
 
 beforeEach(() => {
@@ -28,8 +28,8 @@ test('requests the next 7 days and groups events by date', async () => {
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   expect(await screen.findByText('Friday 16 February')).toBeInTheDocument();
-  expect(screen.getByText('Dentist')).toBeInTheDocument();
-  expect(screen.getByText('Lunch')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Dentist/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Lunch/ })).toBeInTheDocument();
   expect(screen.getByText('Wednesday 21 February')).toBeInTheDocument();
   expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/calendar/events', {
     params: { from: '2024-02-15', to: '2024-02-21' },
@@ -42,7 +42,7 @@ test('shows an empty message when there are no events', async () => {
   expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
 });
 
-test('lists events by day with later start times first and all-day events last', async () => {
+test('lists events by day with earliest start times first and all-day events last', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [
     { id: 1, date: '2024-02-16', title: 'All day' },
     { id: 2, date: '2024-02-16', title: 'Morning', startTime: '09:00:00', endTime: '10:00:00' },
@@ -51,8 +51,8 @@ test('lists events by day with later start times first and all-day events last',
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   await screen.findByText('Friday 16 February');
-  const titles = screen.getAllByRole('button').map((button) => button.textContent);
-  expect(titles).toEqual(['18:30Evening', '09:00–10:00Morning', 'All day']);
+  const titles = screen.getAllByRole('button').map((button) => button.textContent).filter(Boolean);
+  expect(titles).toEqual(['09:00–10:00Morning', '18:30Evening', 'All day']);
 });
 
 test('edits every field of an event and saves with the form', async () => {
@@ -123,7 +123,7 @@ test('keeps the edit and reports a failed save so it can be retried', async () =
   fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Custom event name' }), { target: { value: 'New appointment' } });
   fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update this event');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save this event');
   expect(screen.getByRole('textbox', { name: 'Custom event name' })).toHaveValue('New appointment');
   fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
   expect(await screen.findByRole('button', { name: 'New appointment' })).toBeInTheDocument();
@@ -149,4 +149,29 @@ test('picks a name from the dropdown and lets Other take a custom value', async 
   fireEvent.submit(screen.getByRole('form', { name: 'Edit event' }));
   expect(await screen.findByRole('button', { name: 'Helen' })).toBeInTheDocument();
   expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', expect.objectContaining({ title: 'Helen' }));
+});
+
+test('the + next to a date adds a new event on that day', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-16', title: 'Dentist' }] });
+  OAuth2APIClient.post.mockResolvedValue({ data: { id: 2, date: '2024-02-16', title: 'Daniel', startTime: '08:30:00' } });
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Add event on Friday 16 February' }));
+  expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+  fireEvent.submit(screen.getByRole('form', { name: 'Add event' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter an event name.');
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Event name' }), { target: { value: 'Daniel' } });
+  fireEvent.change(screen.getByLabelText('From hour'), { target: { value: '08' } });
+  fireEvent.change(screen.getByLabelText('From minutes'), { target: { value: '30' } });
+  fireEvent.submit(screen.getByRole('form', { name: 'Add event' }));
+
+  expect(await screen.findByRole('button', { name: /Daniel/ })).toHaveTextContent('08:30');
+  expect(OAuth2APIClient.post).toHaveBeenCalledWith('/api/v1/calendar/events', {
+    date: '2024-02-16',
+    title: 'Daniel',
+    startTime: '08:30',
+    endTime: null,
+    description: null,
+  });
 });

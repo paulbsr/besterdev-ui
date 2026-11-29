@@ -1,4 +1,4 @@
-// Days ascending; within a day, later start times first and all-day events last.
+// Days ascending; within a day, earliest start time first and all-day events last.
 export function compareEvents(a, b) {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
   const aTime = a.startTime || '';
@@ -6,7 +6,7 @@ export function compareEvents(a, b) {
   if (aTime !== bTime) {
     if (!aTime) return 1;
     if (!bTime) return -1;
-    return aTime < bTime ? 1 : -1;
+    return aTime < bTime ? -1 : 1;
   }
   return a.id - b.id;
 }

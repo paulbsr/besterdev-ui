@@ -61,6 +61,18 @@ test('validates blank names and reports save failures', async () => {
   expect(screen.getByLabelText('Event name')).toHaveValue('Helen');
 });
 
+test('shows an event description and the + button opens the add form for that day', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [
+    { id: 1, date: '2024-02-10', title: 'Dentist', startTime: '09:00:00', description: 'Bring forms' },
+  ] });
+  render(<Calendar />);
+
+  expect(await screen.findByText('Bring forms')).toBeInTheDocument();
+  expect(screen.queryByRole('form', { name: /Add event on/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Add event on Thursday, 29 February 2024' }));
+  expect(screen.getByRole('form', { name: 'Add event on Thursday, 29 February 2024' })).toBeInTheDocument();
+});
+
 test('shows an error when events cannot be loaded', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   OAuth2APIClient.get.mockRejectedValue(new Error('fail'));
@@ -68,28 +80,32 @@ test('shows an error when events cannot be loaded', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load calendar events');
 });
 
-test('clicking an event edits it on Enter, deletes it when cleared, and cancels on Escape', async () => {
+test('clicking an event opens all fields for editing, saves, deletes and cancels', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [
-    { id: 1, date: '2024-02-10', title: 'Old' },
+    { id: 1, date: '2024-02-10', title: 'Old', startTime: '09:00:00', description: 'Desc' },
     { id: 2, date: '2024-02-11', title: 'Remove me' },
   ] });
-  OAuth2APIClient.put.mockResolvedValue({ data: { id: 1, date: '2024-02-10', title: 'New' } });
+  OAuth2APIClient.put.mockResolvedValue({ data: { id: 1, date: '2024-02-10', title: 'New', startTime: '10:15:00', description: 'Desc' } });
   OAuth2APIClient.delete.mockResolvedValue({});
   render(<Calendar />);
 
   fireEvent.click(await screen.findByText('Old'));
-  fireEvent.change(screen.getByLabelText('Edit event name'), { target: { value: ' New ' } });
-  fireEvent.keyDown(screen.getByLabelText('Edit event name'), { key: 'Enter' });
+  const form = screen.getByRole('form', { name: 'Edit event' });
+  expect(screen.getByLabelText('From hour')).toHaveValue('09');
+  expect(screen.getByLabelText('Event description')).toHaveValue('Desc');
+  fireEvent.change(screen.getByLabelText('Custom event name'), { target: { value: ' New ' } });
+  fireEvent.change(screen.getByLabelText('From hour'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText('From minutes'), { target: { value: '15' } });
+  fireEvent.submit(form);
   expect(await screen.findByText('New')).toBeInTheDocument();
-  expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', { date: '2024-02-10', title: 'New', startTime: null, endTime: null, description: null });
+  expect(OAuth2APIClient.put).toHaveBeenCalledWith('/api/v1/calendar/events/1', { date: '2024-02-10', title: 'New', startTime: '10:15', endTime: null, description: 'Desc' });
 
   fireEvent.click(screen.getByText('Remove me'));
-  fireEvent.change(screen.getByLabelText('Edit event name'), { target: { value: '' } });
-  fireEvent.keyDown(screen.getByLabelText('Edit event name'), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
   await waitFor(() => expect(screen.queryByText('Remove me')).not.toBeInTheDocument());
   expect(OAuth2APIClient.delete).toHaveBeenCalledWith('/api/v1/calendar/events/2');
 
   fireEvent.click(screen.getByText('New'));
-  fireEvent.keyDown(screen.getByLabelText('Edit event name'), { key: 'Escape' });
-  expect(screen.queryByLabelText('Edit event name')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('form', { name: 'Edit event' })).not.toBeInTheDocument();
 });

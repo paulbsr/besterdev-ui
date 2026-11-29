@@ -10,12 +10,44 @@
   gap: 10px;
 }
 
+.upcoming-events > li {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
 .upcoming-events-date,
 .upcoming-events-date:visited {
   color: var(--home-accent, #ff855f);
   text-decoration: none;
   font-weight: 700;
   font-size: 13px;
+}
+
+.upcoming-events-heading,
+.upcoming-events-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upcoming-events-add {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--home-muted, #a0aec0);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.upcoming-events-add:hover:not(:disabled),
+.upcoming-events-add:focus-visible {
+  color: var(--home-accent, #ff855f);
 }
 
 .upcoming-events ul {
@@ -25,17 +57,35 @@
 }
 
 .upcoming-events ul li {
-  list-style: disc;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  list-style: none;
+}
+
+.upcoming-events ul li::before {
+  content: "•";
+  flex: 0 0 auto;
+}
+
+.upcoming-events ul li.is-editing::before {
+  content: none;
 }
 
 .upcoming-event {
+  display: grid;
+  grid-template-columns: 110px 84px minmax(0, 1fr);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
-  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -55,6 +105,8 @@
 }
 
 .upcoming-event-form {
+  min-width: 0;
+  flex: 1;
   display: grid;
   gap: 6px;
   margin: 4px 0;
@@ -73,15 +125,10 @@
   width: 106px;
 }
 
-.upcoming-event-fields > textarea {
+.upcoming-event-fields > input[aria-label="Event description"] {
   min-width: 0;
   flex: 1 1 0;
   width: auto;
-}
-
-.upcoming-event-fields textarea {
-  height: 28px;
-  resize: none;
 }
 
 .upcoming-event-times {
@@ -113,10 +160,6 @@
   flex: 1;
 }
 
-.upcoming-event-form textarea {
-  resize: vertical;
-}
-
 .upcoming-event-actions {
   display: flex;
   gap: 6px;
@@ -142,16 +185,11 @@
   margin-left: auto;
 }
 
-.upcoming-event-time {
-  margin-right: 6px;
-  color: var(--home-muted, #a0aec0);
-  font-size: 12px;
-}
-
+.upcoming-event-time,
+.upcoming-event-title,
 .upcoming-event-description {
-  display: block;
-  color: var(--home-muted, #a0aec0);
-  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .upcoming-event:focus-visible,
@@ -179,4 +217,70 @@
   margin: 0;
   font-size: 13px;
   opacity: 0.8;
+}
+
+.day-timeline {
+  margin: 4px 0 6px;
+}
+
+.day-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.day-timeline-name {
+  flex: 0 0 70px;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.day-timeline-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.day-timeline-block {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 4px;
+  border-radius: 4px;
+}
+
+.day-timeline-scale {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.day-timeline-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.day-timeline-scale span:first-child {
+  transform: none;
+}
+
+.day-timeline-scale span:last-child {
+  transform: translateX(-100%);
+}
+
+.upcoming-event-time {
+  padding-right: 14px;
+}
+
+.upcoming-event-title {
+  padding-right: 14px;
 }

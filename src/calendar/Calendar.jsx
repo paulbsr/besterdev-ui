@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
-import { MdCalendarMonth, MdChevronLeft, MdChevronRight } from 'react-icons/md';
-import { eventPayload, formatTimeRange, sortEvents } from './eventUtils';
+import { MdAdd, MdCalendarMonth, MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import { eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
 import EventNameField from './EventNameField';
 import EventTimeField from './EventTimeField';
 
@@ -92,29 +92,57 @@ export default function Calendar() {
   };
   const startEdit = (calendarEvent) => {
     setSelectedDate(calendarEvent.date);
-    setEditing({ id: calendarEvent.id, title: calendarEvent.title });
+    setEditing({
+      id: calendarEvent.id,
+      title: calendarEvent.title || '',
+      startTime: shortTime(calendarEvent.startTime),
+      endTime: shortTime(calendarEvent.endTime),
+      description: calendarEvent.description || '',
+    });
     resetForm();
   };
 
-  const saveEdit = async () => {
+  const saveEdit = async (event) => {
+    event.preventDefault();
     const trimmedTitle = editing.title.trim();
     const original = calendar.events.find((item) => item.id === editing.id);
+    if (!trimmedTitle) {
+      setFormError('Enter an event name.');
+      return;
+    }
+    if (editing.endTime && (!editing.startTime || editing.endTime < editing.startTime)) {
+      setFormError('The end time must be after the start time.');
+      return;
+    }
     try {
-      if (!trimmedTitle) {
-        await OAuth2APIClient.delete(`${EVENTS_URL}/${editing.id}`);
-        setCalendar((current) => ({ ...current, events: current.events.filter((item) => item.id !== editing.id) }));
-      } else if (trimmedTitle !== original.title) {
-        const response = await OAuth2APIClient.put(`${EVENTS_URL}/${editing.id}`,         eventPayload({ ...original, title: trimmedTitle }));
-        setCalendar((current) => ({
-          ...current,
-                  events: sortEvents(current.events.map((item) => (item.id === editing.id ? response.data : item))),
-        }));
-      }
+      const response = await OAuth2APIClient.put(`${EVENTS_URL}/${editing.id}`, eventPayload({
+        ...original,
+        title: trimmedTitle,
+        startTime: editing.startTime,
+        endTime: editing.endTime,
+        description: editing.description,
+      }));
+      setCalendar((current) => ({
+        ...current,
+        events: sortEvents(current.events.map((item) => (item.id === editing.id ? response.data : item))),
+      }));
       setEditing(null);
       setFormError('');
     } catch (error) {
       console.error('Unable to update calendar event:', error);
       setFormError('Unable to update this event. Please try again.');
+    }
+  };
+
+  const deleteEdit = async () => {
+    try {
+      await OAuth2APIClient.delete(`${EVENTS_URL}/${editing.id}`);
+      setCalendar((current) => ({ ...current, events: current.events.filter((item) => item.id !== editing.id) }));
+      setEditing(null);
+      setFormError('');
+    } catch (error) {
+      console.error('Unable to delete calendar event:', error);
+      setFormError('Unable to delete this event. Please try again.');
     }
   };
   return (
@@ -167,26 +195,46 @@ export default function Calendar() {
                     >
                       <span className="calendar-day-number">{day}</span>
                     </button>
+                    <button
+                      type="button"
+                      className="calendar-day-add"
+                      aria-label={`Add event on ${dateFormat.format(date)}`}
+                      onClick={(e) => { e.stopPropagation(); setEditing(null); selectDate(date); }}
+                    >
+                      <MdAdd aria-hidden="true" />
+                    </button>
                     <div className="calendar-day-events">
                       {dayEvents.map((event) => (
                         editing?.id === event.id ? (
-                          <input
+                          <form
                             key={event.id}
-                            className="calendar-event-edit"
-                            aria-label="Edit event name"
-                            value={editing.title}
-                            onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.nativeEvent.isComposing) saveEdit();
-                              if (e.key === 'Escape') { setEditing(null); setFormError(''); }
-                            }}
-                            maxLength={200}
-                            autoFocus
-                          />
-                        ) : (
+                            className="calendar-event-form"
+                            aria-label="Edit event"
+                            onSubmit={saveEdit}
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => { if (e.key === 'Escape') { setEditing(null); setFormError(''); } }}
+                          >
+                            <EventNameField value={editing.title} onChange={(value) => setEditing({ ...editing, title: value })} autoFocus />
+                            <div className="calendar-event-times">
+                              <EventTimeField label="From" value={editing.startTime} onChange={(value) => setEditing({ ...editing, startTime: value })} />
+                              <EventTimeField label="To" value={editing.endTime} onChange={(value) => setEditing({ ...editing, endTime: value })} />
+                            </div>
+                            <textarea
+                              aria-label="Event description"
+                              value={editing.description}
+                              onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                              maxLength={1000}
+                              rows={2}
+                              placeholder="Description"
+                            />
+                            <button type="submit" className="calendar-event-add">Save</button>
+                            <button type="button" className="calendar-event-add" onClick={() => { setEditing(null); setFormError(''); }}>Cancel</button>
+                            <button type="button" className="calendar-event-add" onClick={deleteEdit}>Delete</button>
+                          </form>                        ) : (
                           <button type="button" className="calendar-event" key={event.id} onClick={(e) => { e.stopPropagation(); startEdit(event); }} title="Click to edit">
                             {formatTimeRange(event) && <span className="calendar-event-time">{formatTimeRange(event)} </span>}
                             {event.title}
+                            {event.description && <span className="calendar-event-description"> {event.description}</span>}
                           </button>
                         )
                       ))}
