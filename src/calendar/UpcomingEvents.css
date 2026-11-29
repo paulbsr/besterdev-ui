@@ -1,5 +1,6 @@
 .upcoming-events,
-.upcoming-events ul {
+.upcoming-events ul,
+.upcoming-events ol {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -50,31 +51,34 @@
   color: var(--home-accent, #ff855f);
 }
 
-.upcoming-events ul {
+.upcoming-events ol {
   margin-top: 4px;
   padding-left: 14px;
   font-size: 13px;
+  counter-reset: upcoming-event;
 }
 
-.upcoming-events ul li {
+.upcoming-events ol li {
   display: flex;
   align-items: baseline;
   gap: 6px;
   list-style: none;
+  counter-increment: upcoming-event;
 }
 
-.upcoming-events ul li::before {
-  content: "•";
-  flex: 0 0 auto;
+.upcoming-events ol li::before {
+  content: counter(upcoming-event) ")";
+  flex: 0 0 2.5em;
+  text-align: right;
 }
 
-.upcoming-events ul li.is-editing::before {
+.upcoming-events ol li.is-editing::before {
   content: none;
 }
 
 .upcoming-event {
   display: grid;
-  grid-template-columns: 110px 84px minmax(0, 1fr);
+  grid-template-columns: 96px 67px minmax(0, 1fr);
   min-width: 0;
   flex: 1;
   overflow: hidden;
@@ -91,6 +95,10 @@
 
 .upcoming-event:hover {
   color: var(--home-accent, #ff855f);
+}
+
+.upcoming-event.is-past > span {
+  text-decoration: line-through;
 }
 
 .upcoming-event-edit {
@@ -226,12 +234,12 @@
 .day-timeline-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 3.2px;
   margin-bottom: 3px;
 }
 
 .day-timeline-name {
-  flex: 0 0 70px;
+  flex: 0 0 42px;
   font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -277,10 +285,7 @@
   transform: translateX(-100%);
 }
 
-.upcoming-event-time {
-  padding-right: 14px;
-}
-
+.upcoming-event-time,
 .upcoming-event-title {
-  padding-right: 14px;
+  padding-right: 6px;
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 import UpcomingEvents from './UpcomingEvents';
@@ -40,6 +40,25 @@ test('shows an empty message when there are no events', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
   expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
+});
+
+test('marks events as past when their end time is reached', async () => {
+  jest.setSystemTime(new Date(2024, 1, 15, 11, 59, 59));
+  OAuth2APIClient.get.mockResolvedValue({ data: [
+    { id: 1, date: '2024-02-15', title: 'Finished', startTime: '10:00:00', endTime: '11:30:00' },
+    { id: 2, date: '2024-02-15', title: 'Ending', startTime: '11:00:00', endTime: '12:00:00' },
+    { id: 3, date: '2024-02-16', title: 'Tomorrow', startTime: '10:00:00', endTime: '11:30:00' },
+    { id: 4, date: '2024-02-15', title: 'No end time', startTime: '10:00:00' },
+  ] });
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  expect(await screen.findByRole('button', { name: /Finished/ })).toHaveClass('is-past');
+  expect(screen.getByRole('button', { name: /Ending/ })).not.toHaveClass('is-past');
+  expect(screen.getByRole('button', { name: /Tomorrow/ })).not.toHaveClass('is-past');
+  expect(screen.getByRole('button', { name: /No end time/ })).not.toHaveClass('is-past');
+
+  act(() => { jest.advanceTimersByTime(1000); });
+  expect(screen.getByRole('button', { name: /Ending/ })).toHaveClass('is-past');
 });
 
 test('lists events by day with earliest start times first and all-day events last', async () => {

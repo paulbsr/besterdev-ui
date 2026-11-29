@@ -22,10 +22,16 @@ function formatDateKey(key) {
 
 export default function UpcomingEvents() {
   const [state, setState] = useState({ status: 'loading', events: [] });
+  const [now, setNow] = useState(() => Date.now());
   // editing.id is null while a new event is being added.
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -186,13 +192,13 @@ export default function UpcomingEvents() {
               <AddButton label={`Add event on ${heading}`} onClick={() => startAdd(date)} disabled={saving} />
             </div>
             <DayTimeline events={byDate[date]} />
-            <ul>
+            <ol>
               {byDate[date].map((event) => (
                 <li key={event.id} className={editing?.id === event.id ? 'is-editing' : undefined}>
                   {editing?.id === event.id ? renderForm() : (
                     <button
                       type="button"
-                      className="upcoming-event"
+                      className={`upcoming-event${event.endTime && new Date(`${event.date}T${event.endTime}`).getTime() <= now ? ' is-past' : ''}`}
                       title="Click to edit"
                       disabled={saving}
                       onClick={() => startEdit(event)}
@@ -205,7 +211,7 @@ export default function UpcomingEvents() {
                 </li>
               ))}
               {adding && editing.date === date && <li className="is-editing">{renderForm()}</li>}
-            </ul>
+            </ol>
           </li>
         );
       })}
