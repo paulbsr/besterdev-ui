@@ -1,4 +1,5 @@
 import { VscCopy } from "react-icons/vsc";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { toast } from 'react-toastify';
 import { useState } from 'react';
 import axios from 'axios';
@@ -6,6 +7,10 @@ import axios from 'axios';
 function BearerToken() {
   const [vendorToken, setVendorToken] = useState(null);
   const [auth0Token, setAuth0Token] = useState(null);
+  const [decodedVendor, setDecodedVendor] = useState(null);
+  const [decodedAuth0, setDecodedAuth0] = useState(null);
+  const [showDecodedVendor, setShowDecodedVendor] = useState(false);
+  const [showDecodedAuth0, setShowDecodedAuth0] = useState(false);
 
   const handleVendorClick = async () => {
     try {
@@ -49,6 +54,57 @@ function BearerToken() {
     });
   };
 
+  const decodeJWT = (token) => {
+    try {
+      if (!token) {
+        toast.error("No token to decode");
+        return null;
+      }
+
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        toast.error("Invalid JWT token format");
+        return null;
+      }
+
+      const decoded = {
+        header: JSON.parse(atob(parts[0])),
+        payload: JSON.parse(atob(parts[1])),
+        signature: parts[2],
+      };
+
+      return decoded;
+    } catch (error) {
+      console.error('Decode error:', error);
+      toast.error("Failed to decode token");
+      return null;
+    }
+  };
+
+  const handleDecodeVendor = () => {
+    if (!vendorToken?.BearerToken) {
+      toast.error("No vendor token available");
+      return;
+    }
+    const decoded = decodeJWT(vendorToken.BearerToken);
+    if (decoded) {
+      setDecodedVendor(decoded);
+      setShowDecodedVendor(true);
+    }
+  };
+
+  const handleDecodeAuth0 = () => {
+    if (!auth0Token?.BearerToken) {
+      toast.error("No Auth0 token available");
+      return;
+    }
+    const decoded = decodeJWT(auth0Token.BearerToken);
+    if (decoded) {
+      setDecodedAuth0(decoded);
+      setShowDecodedAuth0(true);
+    }
+  };
+
   const boxStyle = {
     marginLeft: "10px",
     marginRight: "10px",
@@ -83,7 +139,7 @@ function BearerToken() {
 
       {/* Vendor Token */}
       <div onClick={handleVendorClick} style={boxStyle}>
-        GET Bearer Token from local Vendor:
+        GET Bearer JWT from local Vendor:
         <VscCopy
           onClick={(e) => {
             e.stopPropagation();
@@ -92,12 +148,55 @@ function BearerToken() {
           size={18}
           style={{ color: '#4D4D4D', cursor: 'pointer', marginLeft: "4px" }}
         />
+                <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDecodeVendor();
+          }}
+          style={{
+            marginLeft: "8px",
+            padding: "4px 8px",
+            border: "1px solid #336791",
+            borderRadius: "4px",
+            backgroundColor: "#FFFFFF",
+            color: "#336791",
+            cursor: "pointer",
+            fontSize: "11px",
+            fontWeight: "500",
+          }}
+        >
+          Decode
+        </button>
+
         <span style={tokenStyle}>{vendorToken?.BearerToken}</span>
       </div>
 
+            {/* Vendor Token Decoded Display */}
+      {showDecodedVendor && decodedVendor && (
+        <div style={{ marginLeft: "10px", marginRight: "10px", marginBottom: "12px", padding: "12px", borderRadius: "6px", backgroundColor: "#f5f5f5", border: "1px solid #ddd" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+            <strong style={{ color: "#333", fontSize: "12px" }}>Decoded Vendor Token</strong>
+            <button
+              onClick={() => setShowDecodedVendor(false)}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "#666" }}
+            >
+              {showDecodedVendor ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+            </button>
+          </div>
+          <div style={{ fontSize: "11px", fontFamily: "monospace", whiteSpace: "pre-wrap", wordBreak: "break-word", color: "#333", maxHeight: "300px", overflowY: "auto", backgroundColor: "#fff", padding: "8px", borderRadius: "4px", border: "1px solid #ddd" }}>
+            <strong>Header:</strong>
+            {JSON.stringify(decodedVendor.header, null, 2)}
+            {"\n\n"}<strong>Payload:</strong>
+            {JSON.stringify(decodedVendor.payload, null, 2)}
+            {"\n\n"}<strong>Signature:</strong>
+            {decodedVendor.signature}
+          </div>
+        </div>
+      )}
+
       {/* Auth0 Token */}
       <div onClick={handleAuth0Click} style={boxStyle}>
-        GET Bearer Token from Auth0:
+        GET Bearer JWTfrom Auth0:
         <VscCopy
           onClick={(e) => {
             e.stopPropagation();
@@ -106,8 +205,49 @@ function BearerToken() {
           size={18}
           style={{ color: '#4D4D4D', cursor: 'pointer', marginLeft: "4px" }}
         />
+                <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDecodeAuth0();
+          }}
+          style={{
+            marginLeft: "8px",
+            padding: "4px 8px",
+            border: "1px solid #336791",
+            borderRadius: "4px",
+            backgroundColor: "#FFFFFF",
+            color: "#336791",
+            cursor: "pointer",
+            fontSize: "11px",
+            fontWeight: "500",
+          }}
+        >
+          Decode
+        </button>
         <span style={tokenStyle}>{auth0Token?.BearerToken}</span>
       </div>
+            {/* Auth0 Token Decoded Display */}
+      {showDecodedAuth0 && decodedAuth0 && (
+        <div style={{ marginLeft: "10px", marginRight: "10px", marginBottom: "12px", padding: "12px", borderRadius: "6px", backgroundColor: "#f5f5f5", border: "1px solid #ddd" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+            <strong style={{ color: "#333", fontSize: "12px" }}>Decoded Auth0 Token</strong>
+            <button
+              onClick={() => setShowDecodedAuth0(false)}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "#666" }}
+            >
+              {showDecodedAuth0 ? <FiEyeOff size={16} /> : <FiEye size={16} />}
+            </button>
+          </div>
+          <div style={{ fontSize: "11px", fontFamily: "monospace", whiteSpace: "pre-wrap", wordBreak: "break-word", color: "#333", maxHeight: "300px", overflowY: "auto", backgroundColor: "#fff", padding: "8px", borderRadius: "4px", border: "1px solid #ddd" }}>
+            <strong>Header:</strong>
+            {JSON.stringify(decodedAuth0.header, null, 2)}
+            {"\n\n"}<strong>Payload:</strong>
+            {JSON.stringify(decodedAuth0.payload, null, 2)}
+            {"\n\n"}<strong>Signature:</strong>
+            {decodedAuth0.signature}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -118,6 +118,31 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
     setLoading(false);
   };
 
+  const handleSaveAiResponse = async () => {
+    if (!searchQuery.trim() || !aiResponse.trim()) {
+      toast.error('Search query and response are required');
+      return;
+    }
+
+    try {
+      await OAuth2APIClient.post(
+        'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/cyclopedia/create',
+        {
+          cyclopediaName: searchQuery,
+          cyclopediaDesc: aiResponse,
+          cyclopediaUrl: '',
+        }
+      );
+      toast.success('ChatGPT response saved to Cyclopedia');
+      setSearchQuery('');
+      setAiResponse('');
+      setCheckForRecords(!checkForRecords);
+    } catch (error) {
+      console.error('Error saving AI response:', error);
+      toast.error('Failed to save response');
+    }
+  };
+
   const highlightKeyword = (text, keyword) => {
     const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const parts = text.split(new RegExp(`(${escapedKeyword})`, 'gi'));
@@ -197,6 +222,23 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
         <div className="home-ask-ai-response combined-search-response">
           <b>ChatGPT</b>
           <div>{aiResponse}</div>
+                    <button
+            type="button"
+            onClick={handleSaveAiResponse}
+            style={{
+              marginTop: '10px',
+              height: '27.5px',
+              border: '1px solid #336791',
+              borderRadius: '6px',
+              backgroundColor: '#336791',
+              color: '#FFFFFF',
+              cursor: 'pointer',
+              padding: '4px 12px',
+              fontSize: '14px',
+            }}
+          >
+            Save to Cyclopedia
+          </button>
         </div>
       )}
 
