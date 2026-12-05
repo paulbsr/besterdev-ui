@@ -196,7 +196,7 @@ function BearerToken() {
 
       {/* Auth0 Token */}
       <div onClick={handleAuth0Click} style={boxStyle}>
-        GET Bearer JWTfrom Auth0:
+        GET Bearer JWT from Auth0:
         <VscCopy
           onClick={(e) => {
             e.stopPropagation();

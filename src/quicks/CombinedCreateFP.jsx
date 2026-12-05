@@ -9,6 +9,7 @@ import {
   TbBrandOauth,
 } from "react-icons/tb";
 import { MdTask } from "react-icons/md";
+import { TbHash } from "react-icons/tb";
 
 import { useCyclopediaApi } from "../cyclopedia/CyclopediaAPIProvider";
 import { useWebsiteApi } from "../websites/WebSiteAPIProvider";
@@ -220,6 +221,46 @@ export default function CombinedCreateFP({ className = '' }) {
     }
   };
 
+  /* ---------------- SHA-256 Hashing ---------------- */
+
+  const [sha256, setSha256] = useState({
+    input: "",
+    output: "",
+  });
+
+  const hashSHA256 = async (value) => {
+    try {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(value);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      setSha256((p) => ({
+        ...p,
+        output: hashHex,
+      }));
+    } catch (err) {
+      console.error("SHA-256 hashing error:", err);
+      toast.error("Failed to hash value");
+    }
+  };
+
+  const handleSha256Change = (e) => {
+    const value = e.target.value;
+    setSha256((p) => ({
+      ...p,
+      input: value,
+    }));
+    if (value) {
+      hashSHA256(value);
+    } else {
+      setSha256((p) => ({
+        ...p,
+        output: "",
+      }));
+    }
+  };
+
   /* -------------------------------------------------------
      Render
   ------------------------------------------------------- */
@@ -283,6 +324,15 @@ export default function CombinedCreateFP({ className = '' }) {
             label="WebSocket"
             active={open === "ws"}
             onClick={() => toggle("ws")}
+          />
+        </div>
+
+        <div className="tickerfp">
+          <SectionButton
+            icon={TbHash}
+            label="SHA-256"
+            active={open === "sha256"}
+            onClick={() => toggle("sha256")}
           />
         </div>
 
@@ -503,6 +553,64 @@ export default function CombinedCreateFP({ className = '' }) {
 
       {open === "oauth" && <Card><BearerToken /></Card>}
       {open === "ws" && <Card><WebSocketComponent /></Card>}
+      {open === "sha256" && (
+        <Card>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr) auto", gap: 12, width: "100%", maxWidth: 906 }}>
+            <Field label="Input Value">
+              <input
+                type="text"
+                placeholder="Enter text to hash"
+                style={{ ...inputStyle, width: "100%", padding: "8px", boxSizing: "border-box" }}
+                value={sha256.input}
+                onChange={handleSha256Change}
+              />
+            </Field>
+            <Field label="SHA-256 Hash">
+              <div
+                style={{
+                  ...inputStyle,
+                  height: "27.5px",
+                  width: "100%",
+                  padding: "8px",
+                  boxSizing: "border-box",
+                  backgroundColor: "#f9f9f9",
+                  fontFamily: "monospace",
+                  fontSize: 12,
+                  whiteSpace: "nowrap",
+                  //overflowX: "auto",
+                  display: "flex",
+                  alignItems: "center",
+                  color: sha256.output ? "#333" : "#999",
+                }}
+              >
+                {sha256.output || "Hash will appear here..."}
+              </div>
+            </Field>
+            {sha256.output && (
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(sha256.output);
+                  toast.success("Hash copied to clipboard");
+                }}
+                style={{
+                  height: "27.5px",
+                  border: "1px solid #336791",
+                  borderRadius: "6px",
+                  backgroundColor: "#ffffff",
+                  color: "#336791",
+                  cursor: "pointer",
+                  width: "120px",
+                  alignSelf: "start",
+                  marginTop: 21,
+                }}
+              >
+                Copy Hash
+              </button>
+            )}
+          </div>
+        </Card>
+      )}
       <ConsoleFrame />
       </div>
     </div>
