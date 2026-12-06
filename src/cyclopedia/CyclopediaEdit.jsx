@@ -4,6 +4,7 @@ import './CyclopediaEdit.css';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { GiSpiderWeb, GiGiftOfKnowledge } from 'react-icons/gi';
 import { FiEdit2, FiExternalLink, FiSave, FiX } from 'react-icons/fi';
+import { Dialog, DialogContent } from '@mui/material';
 import { toast } from 'react-toastify';
 import { CyclopediaImageUpload } from './CyclopediaImageUpload';
 
@@ -12,6 +13,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   const [form, setForm] = useState({
     cyclopediaName: '',
     cyclopediaDesc: '',
@@ -43,6 +45,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
 
   /* ------------------ initial load ------------------ */
   useEffect(() => {
+    setImageOpen(false);
     fetchRecord();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cyclopediaId]);
@@ -239,11 +242,45 @@ export default function CyclopediaEdit({ cyclopediaId }) {
             )}
 
             {record.cyclopediaImageEntity?.cyclopediaImage && (
-              <img
-                className="cyclopedia-edit-inline-image"
-                src={`data:image/jpeg;base64,${record.cyclopediaImageEntity.cyclopediaImage}`}
-                alt={record.cyclopediaName || 'Cyclopedia entry'}
-              />
+              <>
+                <button
+                  type="button"
+                  className="cyclopedia-edit-image-button"
+                  aria-label="View image full size"
+                  onClick={() => setImageOpen(true)}
+                >
+                  <img
+                    className="cyclopedia-edit-inline-image"
+                    src={`data:image/jpeg;base64,${record.cyclopediaImageEntity.cyclopediaImage}`}
+                    alt={record.cyclopediaName || 'Cyclopedia entry'}
+                  />
+                </button>
+                <Dialog
+                  open={imageOpen}
+                  onClose={() => setImageOpen(false)}
+                  fullScreen
+                  PaperProps={{
+                    className: 'cyclopedia-edit-lightbox',
+                    'aria-label': 'Full size Cyclopedia image',
+                    'aria-labelledby': undefined,
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="cyclopedia-edit-lightbox-close"
+                    aria-label="Close full size image"
+                    onClick={() => setImageOpen(false)}
+                  >
+                    <FiX aria-hidden="true" />
+                  </button>
+                  <DialogContent className="cyclopedia-edit-lightbox-content">
+                    <img
+                      src={`data:image/jpeg;base64,${record.cyclopediaImageEntity.cyclopediaImage}`}
+                      alt={record.cyclopediaName || 'Cyclopedia entry'}
+                    />
+                  </DialogContent>
+                </Dialog>
+              </>
             )}
 
             <section className="cyclopedia-edit-description">

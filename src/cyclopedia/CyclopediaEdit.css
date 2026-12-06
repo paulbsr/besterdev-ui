@@ -138,13 +138,60 @@
   overflow-wrap: anywhere;
 }
 
+.cyclopedia-edit-image-button {
+  display: block;
+  max-width: 100%;
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.cyclopedia-edit-image-button:focus-visible,
+.cyclopedia-edit-lightbox-close:focus-visible {
+  outline: 2px solid var(--home-accent, #ff855f);
+  outline-offset: 3px;
+}
+
 .cyclopedia-edit-inline-image {
   display: block;
   max-width: 100%;
   max-height: 520px;
-  margin: 24px 0;
   border-radius: 12px;
   object-fit: contain;
+}
+
+.MuiPaper-root.cyclopedia-edit-lightbox {
+  background: #0c111b;
+}
+
+.cyclopedia-edit-lightbox-close {
+  align-self: flex-end;
+  margin: 12px 16px 0;
+  padding: 8px;
+  border: 1px solid var(--home-border, #293447);
+  border-radius: 8px;
+  background: #1d293a;
+  color: var(--home-text, #e6ebf2);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 0;
+}
+
+.MuiDialogContent-root.cyclopedia-edit-lightbox-content {
+  display: flex;
+  overflow: auto;
+  padding: 16px;
+}
+
+.cyclopedia-edit-lightbox-content img {
+  display: block;
+  flex: 0 0 auto;
+  max-width: none;
+  max-height: none;
+  margin: auto;
 }
 
 .cyclopedia-edit-upload-panel {

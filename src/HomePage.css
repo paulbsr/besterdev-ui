@@ -422,7 +422,8 @@
   background: var(--home-bg) !important;
 }
 
-.home-route[data-theme="dark"] .home-quick-adds .cyclopedia-quick-add-form > button {
+.home-route[data-theme="dark"] .home-quick-adds .cyclopedia-quick-add-form > button,
+.home-route[data-theme="dark"] .home-quick-adds .cyclopedia-quick-add-actions > button {
   background: #1d293a !important;
 }
 

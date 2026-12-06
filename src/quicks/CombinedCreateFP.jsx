@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
   GiGiftOfKnowledge,
@@ -12,6 +12,7 @@ import { MdTask } from "react-icons/md";
 import { TbHash } from "react-icons/tb";
 
 import { useCyclopediaApi } from "../cyclopedia/CyclopediaAPIProvider";
+import { uploadCyclopediaImage } from "../cyclopedia/CyclopediaImageUpload";
 import { useWebsiteApi } from "../websites/WebSiteAPIProvider";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient";
 
@@ -87,6 +88,15 @@ export const inputStyle = {
   cursor: 'pointer',
 };
 
+const cyclopediaButtonStyle = {
+  height: '27.5px',
+  border: '1px solid #336791',
+  borderRadius: '6px',
+  backgroundColor: '#ffffff',
+  color: '#336791',
+  cursor: 'pointer',
+};
+
 /* -------------------------------------------------------
    Main Component
 ------------------------------------------------------- */
@@ -106,12 +116,17 @@ export default function CombinedCreateFP({ className = '' }) {
     desc: "",
     url: "",
   });
+  const [cyclopediaImage, setCyclopediaImage] = useState(null);
+  const [savingCyclopedia, setSavingCyclopedia] = useState(false);
+  const cyclopediaImageRef = useRef(null);
 
   const submitCyclopedia = async (e) => {
     e.preventDefault();
+    if (savingCyclopedia) return;
 
+    setSavingCyclopedia(true);
     try {
-      await OAuth2APIClient.post(
+      const response = await OAuth2APIClient.post(
         `${API_BASE}/cyclopedia/create`,
         {
           cyclopediaName: cyclopedia.name,
@@ -120,12 +135,29 @@ export default function CombinedCreateFP({ className = '' }) {
         }
       );
 
-      toast.success("Cyclopedia entry saved");
+      const createdId = response.data?.cyclopediaId ?? response.data?.id;
+      if (cyclopediaImage && createdId) {
+        try {
+          await uploadCyclopediaImage(cyclopediaImage, createdId, cyclopedia.name);
+          toast.success("Cyclopedia entry saved with an image");
+        } catch (imageError) {
+          console.error("Cyclopedia entry created, but image upload failed:", imageError);
+          toast.warning("Cyclopedia entry saved, but its image could not be uploaded");
+        }
+      } else if (cyclopediaImage) {
+        toast.warning("Cyclopedia entry saved, but the API did not return its ID for image upload");
+      } else {
+        toast.success("Cyclopedia entry saved");
+      }
       setCyclopedia({ name: "", desc: "", url: "" });
+      setCyclopediaImage(null);
+      if (cyclopediaImageRef.current) cyclopediaImageRef.current.value = "";
       // setRefreshCyclopediarootdata((v) => !v);
     } catch (err) {
       console.error('In <CombinedCreateFP> is jou Cyclopedia onSubmit error:', err);
       toast.error("Failed to save cyclopedia entry");
+    } finally {
+      setSavingCyclopedia(false);
     }
   };
 
@@ -344,51 +376,63 @@ export default function CombinedCreateFP({ className = '' }) {
       {open === "cyclopedia" && (
         <Card>
           <form onSubmit={submitCyclopedia} className="grid-2 cyclopedia-quick-add-form">
-            <input
-              placeholder="Cyclopedia Name"
-              style={{ ...inputStyle, width: '570px', marginRight: '10px' }}
-              value={cyclopedia.name}
-              onChange={(e) =>
-                setCyclopedia((p) => ({
-                  ...p,
-                  name: e.target.value,
-                }))
-              }
-              required
-            />
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+              <input
+                placeholder="Cyclopedia Name"
+                style={{ ...inputStyle, flex: '1 1 260px', width: '100%', maxWidth: '570px', boxSizing: 'border-box' }}
+                value={cyclopedia.name}
+                disabled={savingCyclopedia}
+                onChange={(e) =>
+                  setCyclopedia((p) => ({
+                    ...p,
+                    name: e.target.value,
+                  }))
+                }
+                required
+              />
 
-            <input
-              placeholder="Supporting URL"
-              style={{ ...inputStyle, width: '645px', marginRight: '10px', background: '#FFFFFF' }}
-              value={cyclopedia.url}
-              onChange={(e) =>
-                setCyclopedia((p) => ({
-                  ...p,
-                  url: e.target.value,
-                }))
-              }
-            />
-
-
-            <button type="submit"
-              style={{
-                marginTop: '10px',
-                height: '27.5px',
-                border: '1px solid #336791',
-                borderRadius: '6px',
-                backgroundColor: '#ffffff',
-                color: '#336791',
-                cursor: 'pointer',
-                width: '60px'
-              }}
-            >Save</button>
-
+              <input
+                placeholder="Supporting URL"
+                style={{ ...inputStyle, flex: '1.2075 1 313.95px', width: '100%', maxWidth: '778.8375px', boxSizing: 'border-box', background: '#FFFFFF' }}
+                value={cyclopedia.url}
+                disabled={savingCyclopedia}
+                onChange={(e) =>
+                  setCyclopedia((p) => ({
+                    ...p,
+                    url: e.target.value,
+                  }))
+                }
+              />
+              <div className="cyclopedia-quick-add-actions" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
+                <input
+                  ref={cyclopediaImageRef}
+                  type="file"
+                  accept="image/*"
+                  aria-label="Image (optional)"
+                  hidden
+                  disabled={savingCyclopedia}
+                  onChange={(e) => setCyclopediaImage(e.target.files[0] || null)}
+                />
+                <button
+                  type="button"
+                  disabled={savingCyclopedia}
+                  onClick={() => cyclopediaImageRef.current.click()}
+                  style={{ ...cyclopediaButtonStyle, width: '110px' }}
+                >
+                  Attach image
+                </button>
+                <button type="submit" disabled={savingCyclopedia}
+                  style={{ ...cyclopediaButtonStyle, width: '60px' }}
+                >Save</button>
+              </div>
+            </div>
             <Field>
               <textarea
                 placeholder="Description"
-                style={{ ...inputStyle, marginTop: '10px', borderRadius: '6px', border: '1px solid #336791' }}
+                style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: '10px', borderRadius: '6px', border: '1px solid #336791' }}
                 rows={3}
                 value={cyclopedia.desc}
+                disabled={savingCyclopedia}
                 onChange={(e) =>
                   setCyclopedia((p) => ({
                     ...p,
@@ -398,6 +442,21 @@ export default function CombinedCreateFP({ className = '' }) {
                 required
               />
             </Field>
+            {cyclopediaImage && (
+              <div>
+                <span>Selected: {cyclopediaImage.name}</span>{" "}
+                <button
+                  type="button"
+                  disabled={savingCyclopedia}
+                  onClick={() => {
+                    setCyclopediaImage(null);
+                    if (cyclopediaImageRef.current) cyclopediaImageRef.current.value = "";
+                  }}
+                >
+                  Remove image
+                </button>
+              </div>
+            )}
           </form>
         </Card>
       )}
