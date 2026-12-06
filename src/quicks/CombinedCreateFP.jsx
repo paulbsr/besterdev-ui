@@ -439,7 +439,6 @@ export default function CombinedCreateFP({ className = '' }) {
                     desc: e.target.value,
                   }))
                 }
-                required
               />
             </Field>
             {cyclopediaImage && (

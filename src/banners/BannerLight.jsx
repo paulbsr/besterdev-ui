@@ -37,11 +37,14 @@ import {
   BiLogoHeroku,
   BiLogoGithub,
   BiLogoGoogle,
+  SiBrevo,
 } from 'react-icons/bi';
 import { BsPatchQuestion, BsPeopleFill } from 'react-icons/bs';
 import { MdCalendarMonth, MdManageAccounts, MdTask } from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
 import { FaAws } from 'react-icons/fa6';
+import { TbCircleLetterB } from "react-icons/tb";
+import { TbLetterH } from "react-icons/tb";
 
 
 const iconStyle = (color, size) => ({
@@ -85,6 +88,8 @@ const externalLinks = [
   { tooltip: 'HashiCorp Vault', icon: <SiVault style={iconStyle('#FED81C', 30)} />, href: 'https://portal.cloud.hashicorp.com' },
   { tooltip: 'Auth0', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
   { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: 'https:///besterdev-api-13a0246c9cf2.herokuapp.com/swagger-ui/index.html' },
+  { tooltip: 'Brevo SMTP', icon: <TbCircleLetterB style={iconStyle('#0B996F', 37)} />, href: 'https://app.brevo.com' },
+  { tooltip: 'Hosting Ireland', icon: <TbLetterH style={iconStyle('#1FA5DE', 30)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
 ];
 
 const renderExternalLinks = (links) => links.map(({ tooltip, icon, href }) => (

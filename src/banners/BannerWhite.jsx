@@ -2,9 +2,11 @@ import { TbLetterA } from "react-icons/tb";
 import { TbLetterT } from "react-icons/tb";
 import { TbLetterR } from "react-icons/tb";
 import { TbLetterI } from "react-icons/tb";
+import { TbLetterISmall } from "react-icons/tb";
 import { TbLetterB } from "react-icons/tb";
 import { TbLetterO } from "react-icons/tb";
 import { TbLetterE } from "react-icons/tb";
+import { TbLetterESmall } from "react-icons/tb";
 import { TbLetterD } from "react-icons/tb";
 import { TbLetterC } from "react-icons/tb";
 import { TbLetterS } from "react-icons/tb";
@@ -16,6 +18,7 @@ import { TbLetterG } from "react-icons/tb";
 import { TbLetterN } from "react-icons/tb";
 import { TbLetterP } from "react-icons/tb";
 import { TbLetterY } from "react-icons/tb";
+import { LuDot } from "react-icons/lu";
 import { Link } from 'react-router-dom';
 import bannerAvatar from './banner-avatar.jpeg';
 import './BannerWhite.css';
@@ -36,10 +39,15 @@ const BannerWhite = () => {
       <TbLetterS className="home-banner-bester-letter home-banner-name-letter" style={{color: '#336791', fontSize: '40px' }}/>
       <TbLetterT className="home-banner-bester-letter home-banner-name-letter" style={{color: '#336791', fontSize: '40px' }}/>
       <TbLetterE className="home-banner-bester-letter home-banner-name-letter" style={{color: '#336791', fontSize: '40px' }}/>
-      <TbLetterR className="home-banner-bester-letter home-banner-name-letter" style={{color: '#336791', fontSize: '40px' }}/>
-      <TbLetterD className="home-banner-brand-letter" style={{color: '#D5441C', fontSize: '40px' }}/>
-      <TbLetterE className="home-banner-brand-letter" style={{color: '#D5441C', fontSize: '40px' }}/>
-      <TbLetterV className="home-banner-brand-letter banner-white-brand-end" style={{color: '#D5441C', fontSize: '40px', marginRight: "400px" }}/>
+      <TbLetterR className="home-banner-bester-letter home-banner-name-letter" style={{color: '#336791', fontSize: '40px' }}/>. i e
+      {/* <TbLetterD className="home-banner-brand-letter" style={{color: '#D5441C', fontSize: '40px' }}/> */}
+      {/* <TbLetterE className="home-banner-brand-letter" style={{color: '#D5441C', fontSize: '40px' }}/> */}
+      {/* <TbLetterV className="home-banner-brand-letter banner-white-brand-end" style={{color: '#D5441C', fontSize: '40px', marginRight: "400px" }}/> */}
+
+&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
 
       < TbLetterC className="home-banner-brand-letter" style={{color: '#D5441C', fontSize: '9px' }}/>
       < TbLetterO className="home-banner-bester-letter" style={{color: '#336791', fontSize: '10px' }}/>
