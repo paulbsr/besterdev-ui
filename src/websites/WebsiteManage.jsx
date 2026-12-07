@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { toast } from 'react-toastify';
 import { FaPen, FaCheck, FaRegTrashAlt } from 'react-icons/fa';
@@ -17,17 +17,9 @@ function WebsiteManage() {
   const [websiteUrl, setWebsiteUrl] = useState('');
   const [websiteCat, setWebsiteCat] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const descriptionEditRef = useRef(null);
   const { websiterootdata, loading, error, setRefreshWebsiterootdata } = useWebsiteApi();
 
   const reload = () => setRefreshWebsiterootdata((value) => !value);
-
-  useEffect(() => {
-    const textarea = descriptionEditRef.current;
-    if (!textarea) return;
-    textarea.style.height = 'auto';
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }, [editing, websiteDesc]);
 
   if (loading) return <div className="cyclopedia-manage-page cyclopedia-manage-state">Loading resources...</div>;
   if (error) return <div className="cyclopedia-manage-page cyclopedia-manage-state">Unable to load resources: {error.message}</div>;
@@ -82,7 +74,7 @@ function WebsiteManage() {
     const term = searchTerm.toLowerCase();
     return (
       row.websiteName?.toLowerCase().includes(term) ||
-      row.websiteDesc?.toLowerCase().includes(term) ||
+      // row.websiteDesc?.toLowerCase().includes(term) ||
       row.websiteCat?.toLowerCase().includes(term) ||
       row.websiteUrl?.toLowerCase().includes(term)
     );
@@ -125,7 +117,7 @@ function WebsiteManage() {
             <tr>
               <th scope="col">Actions</th>
               <th scope="col">Name</th>
-              <th scope="col">Description</th>
+              {/* <th scope="col">Description</th> */}
               <th scope="col">URL</th>
               <th scope="col">Category</th>
             </tr>
@@ -151,19 +143,19 @@ function WebsiteManage() {
                     <a className="cyclopedia-entry-name web-resource-name-display" href={row.websiteUrl} target="_blank" rel="noreferrer">{row.websiteName}</a>
                   )}
                 </td>
-                <td>
+                {/* <td>
                   {row.websiteId === editing ? (
-                    <textarea ref={descriptionEditRef} className="cyclopedia-inline-input cyclopedia-inline-textarea web-resource-description-edit" aria-label={`Edit description for ${row.websiteName}`} rows={3} value={websiteDesc} onChange={(event) => setWebsiteDesc(event.target.value)} />
+                    <textarea className="cyclopedia-inline-input cyclopedia-inline-textarea web-resource-description-edit" aria-label={`Edit description for ${row.websiteName}`} rows={3} value={websiteDesc} onChange={(event) => setWebsiteDesc(event.target.value)} />
                   ) : (
                     <span className="cyclopedia-entry-description">{row.websiteDesc}</span>
                   )}
-                </td>
+                </td> */}
                 <td>
                   {row.websiteId === editing ? (
                     <textarea
                       className="cyclopedia-inline-input web-resource-url-edit"
                       aria-label={`Edit URL for ${row.websiteName}`}
-                      rows={3}
+                      rows={1}
                       wrap="soft"
                       value={websiteUrl}
                       onChange={(event) => setWebsiteUrl(event.target.value)}
@@ -182,7 +174,7 @@ function WebsiteManage() {
               </tr>
             ))}
             {filteredWebsites.length === 0 && (
-              <tr><td className="cyclopedia-empty-state" colSpan={5}>{searchTerm ? 'No resources match your search.' : 'No web resources yet.'}</td></tr>
+              <tr><td className="cyclopedia-empty-state" colSpan={4}>{searchTerm ? 'No resources match your search.' : 'No web resources yet.'}</td></tr>
             )}
           </tbody>
         </table>

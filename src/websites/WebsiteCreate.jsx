@@ -61,10 +61,10 @@ export default function WebSiteCreate({ onCreated }) {
             <span>Category</span>
             <input className="cyclopedia-form-input" placeholder="Tools, websites, books..." type="text" value={website_cat} onChange={(event) => setWebsite_cat(event.target.value)} />
           </label>
-          <label className="cyclopedia-form-field cyclopedia-form-field-wide">
+          {/* <label className="cyclopedia-form-field cyclopedia-form-field-wide">
             <span>Description <span aria-hidden="true">*</span></span>
             <textarea className="cyclopedia-form-input cyclopedia-form-textarea" placeholder="Add a clear, concise description" rows={3} value={website_desc} onChange={(event) => setWebsite_desc(event.target.value)} required />
-          </label>
+          </label> */}
           <label className="cyclopedia-form-field cyclopedia-form-field-wide">
             <span>Resource URL <span aria-hidden="true">*</span></span>
             <input className="cyclopedia-form-input" placeholder="https://" type="url" value={website_url} onChange={(event) => setWebsite_url(event.target.value)} required />
