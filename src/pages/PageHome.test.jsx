@@ -1,11 +1,12 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import PageHome from './PageHome';
 
-jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn() }));
+jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), post: jest.fn() }));
 jest.mock('../websites/WebSiteAPIProvider', () => ({
   useWebsiteApi: () => ({ websiterootdata: [], loading: false, error: null }),
 }));
@@ -25,6 +26,10 @@ jest.mock('../cyclopedia/CyclopediaTicker', () => () => null);
 jest.mock('../quicks/CombinedCreateFP', () => () => null);
 jest.mock('../dutchlanguage/DutchLanguage_Ticker', () => () => null);
 
+beforeEach(() => {
+  OAuth2APIClient.post.mockReset().mockResolvedValue({});
+});
+
 test('keeps the homepage in dark mode without a theme switch', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
   const { container } = render(<MemoryRouter><PageHome /></MemoryRouter>);
@@ -32,6 +37,20 @@ test('keeps the homepage in dark mode without a theme switch', async () => {
   expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
   expect(container.querySelector('.home-route')).toHaveAttribute('data-theme', 'dark');
   expect(screen.queryByRole('button', { name: /switch to .* mode/i })).not.toBeInTheDocument();
+});
+
+test('notifies the API once for each homepage mount', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [] });
+  OAuth2APIClient.post.mockResolvedValue({});
+
+  render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
+
+  expect(OAuth2APIClient.post).toHaveBeenCalledTimes(1);
+  expect(OAuth2APIClient.post).toHaveBeenCalledWith(
+    '/api/v1/homepage/visit',
+    null,
+    { caller: 'PageHome/visit' }
+  );
 });
 
 test('defers contribution calendar width updates and ignores height-only changes', () => {
