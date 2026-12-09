@@ -1,14 +1,15 @@
 {
   "files": {
-    "main.css": "/static/css/main.49738d13.css",
-    "main.js": "/static/js/main.6905d010.js",
+    "main.css": "/static/css/main.422f2e65.css",
+    "main.js": "/static/js/main.0e4e03c1.js",
+    "static/js/20.227605da.chunk.js": "/static/js/20.227605da.chunk.js",
     "static/media/DCU.png": "/static/media/DCU.a0c94c2efd9b9c9ab5dd.png",
     "static/media/TUS.png": "/static/media/TUS.9ffa51a168292acee453.png",
     "static/media/LYIT.png": "/static/media/LYIT.dad0265902a0ba6f4a22.png",
     "static/media/HP.png": "/static/media/HP.5a6cb151c8bde031c942.png",
     "static/media/TUS2.png": "/static/media/TUS2.c772b732e78f4638076f.png",
     "static/media/Testimonial_TB.png": "/static/media/Testimonial_TB.1aae596f73f8fbf385ab.png",
-    "static/media/Darknet12.png": "/static/media/Darknet12.3757fca6f685cf50cfaa.png",
+    "static/media/banner-avatar.jpeg": "/static/media/banner-avatar.577e09dea01b4638fd3b.jpeg",
     "static/media/DH-AESSecretKey.jpg": "/static/media/DH-AESSecretKey.28c2d64ddb139e02abcd.jpg",
     "static/media/DELL.png": "/static/media/DELL.b3230ae5b5b9aa6664cf.png",
     "static/media/DH-SHA256Digest.jpg": "/static/media/DH-SHA256Digest.8399e4fdf348ce8ab2ae.jpg",
@@ -32,7 +33,7 @@
     "index.html": "/index.html"
   },
   "entrypoints": [
-    "static/css/main.49738d13.css",
-    "static/js/main.6905d010.js"
+    "static/css/main.422f2e65.css",
+    "static/js/main.0e4e03c1.js"
   ]
 }

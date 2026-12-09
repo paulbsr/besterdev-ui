@@ -5,7 +5,7 @@ import HowtoStepCreate from './HowtoStepCreate';
 import HowtoUrlCreate from './HowtoUrlCreate';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
-function HowtoStepAccordion({ howto_ids, onResourceCreated }) {
+function HowtoStepAccordion({ howto_ids }) {
   const [checkForRecords, setCheckForRecords] = useState(false);
   const [howtodata, setHowtoData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -74,7 +74,6 @@ function HowtoStepAccordion({ howto_ids, onResourceCreated }) {
           howto_idb={howto_ids}
           howto_name={howtodata.howto_name}
           setCheckForRecords={setCheckForRecords}
-          onResourceCreated={onResourceCreated}
         />
       </div>
 

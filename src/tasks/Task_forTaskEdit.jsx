@@ -97,14 +97,17 @@ export default function Task_forTaskEdit({
             <div className="task-editor-card-header">
                 <div className="task-editor-heading">
                     <div className="task-editor-meta">
-                        <span>Task #{id}</span>
+                        {!editing && <span>Task #{id}</span>}
                         <span className={`task-editor-status task-editor-status-${(taskstatus || '').toLowerCase()}`}>{taskstatus}</span>
                     </div>
                     {editing ? (
-                        <label className="task-editor-field">
-                            <span>Task name</span>
-                            <textarea required defaultValue={taskname} onChange={(e) => setName(e.target.value)} rows={2} />
-                        </label>
+                        <div className="task-editor-edit-title-line">
+                            <span>Task #{id}</span>
+                            <label className="task-editor-field">
+                                <span>Task name</span>
+                                <textarea required defaultValue={taskname} onChange={(e) => setName(e.target.value)} rows={2} />
+                            </label>
+                        </div>
                     ) : (
                         <h2 className="task-editor-task-name">{taskname}</h2>
                     )}

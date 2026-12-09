@@ -122,6 +122,22 @@
   font-size: 12px;
 }
 
+.task-editor-edit-title-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.task-editor-edit-title-line > span {
+  flex: 0 0 auto;
+  color: var(--home-muted, #a0aec0);
+  font-size: 12px;
+}
+
+.task-editor-edit-title-line .task-editor-field {
+  flex: 1;
+}
+
 .task-editor-status {
   padding: 4px 8px;
   border-radius: 6px;

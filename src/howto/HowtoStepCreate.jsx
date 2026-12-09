@@ -56,9 +56,9 @@ export default function HowtoStepCreate({
         <span className="howto-create-indicator" aria-hidden="true">{isExpanded ? '−' : '+'}</span>
       </button>
       {isExpanded && (
-        <form className="howto-create-form" onSubmit={handleSubmit}>
+        <form className="howto-create-form howto-step-create-form" onSubmit={handleSubmit}>
           <label className="howto-edit-field howto-step-number-field">
-            <span>Step number</span>
+            <span>Step#</span>
             <input
               type="number"
               min="1"

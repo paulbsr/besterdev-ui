@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Tooltip } from '@mui/material';
 import { AiOutlineEdit } from 'react-icons/ai';
 import { GiCheckMark } from 'react-icons/gi';
@@ -34,6 +34,14 @@ export default function HowtoStep({
   const [stepname, setName] = useState(step_name);
   const [stepurl, setStepURL] = useState(step_url);
   const [stepobjective, setStepObjective] = useState(step_obj);
+  const stepObjectiveTextareaRef = useRef(null);
+
+  useEffect(() => {
+    const textarea = stepObjectiveTextareaRef.current;
+    if (!editing || !textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [editing, stepobjective]);
 
   const handleEdit = () => {
     setStepNumber(step_number);
@@ -118,21 +126,23 @@ export default function HowtoStep({
         <div className="howto-step-content" id={`howto-step-content-${step_id}`}>
           {editing ? (
             <div className="howto-step-edit-fields">
-              <label className="howto-edit-field">
-                <span>Step number</span>
+              <label className="howto-edit-field howto-step-edit-number-field">
+                <span>Step#</span>
                 <input value={stepnumber ?? ''} onChange={(event) => setStepNumber(event.target.value)} required />
               </label>
-              <label className="howto-edit-field howto-edit-field-wide">
+              <label className="howto-edit-field">
                 <span>Step name</span>
                 <input value={stepname ?? ''} onChange={(event) => setName(event.target.value)} required />
               </label>
-              <label className="howto-edit-field howto-edit-field-wide">
+              <label className="howto-edit-field">
                 <span>Supporting URL</span>
                 <input value={stepurl ?? ''} onChange={(event) => setStepURL(event.target.value)} required />
               </label>
               <label className="howto-edit-field howto-edit-field-wide">
                 <span>Step objective</span>
                 <textarea
+                  ref={stepObjectiveTextareaRef}
+                  className="howto-step-objective-input"
                   rows={3}
                   value={stepobjective ?? ''}
                   onChange={(event) => setStepObjective(event.target.value)}

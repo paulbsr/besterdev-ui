@@ -7,7 +7,6 @@ export default function HowtoUrlCreate({
   howto_idb,
   howto_name,
   setCheckForRecords,
-  onResourceCreated,
 }) {
   const [isExpanded, setExpanded] = useState(false);
   const [websiteName, setWebsiteName] = useState('');
@@ -28,7 +27,6 @@ export default function HowtoUrlCreate({
         }
       );
       setCheckForRecords((value) => !value);
-      onResourceCreated();
       toast.success(`${websiteName} added to this guide.`);
       setWebsiteName('');
       setWebsiteUrl('');

@@ -547,7 +547,7 @@ export default function CombinedCreateFP({ className = '' }) {
 
             <input
               placeholder="Task Description"
-              style={{ ...inputStyle, width: '570px', marginRight: '10px' }}
+              style={{ ...inputStyle, width: '770px', marginRight: '10px' }}
               value={task.requirement}
               onChange={(e) =>
                 setTask((p) => ({
