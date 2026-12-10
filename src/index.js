@@ -30,6 +30,7 @@ import PageSearch from './pages/PageSearch';
 import PageHome from './pages/PageHome';
 import PageMyCV from './pages/PageMyCV';
 import PageCalendar from './pages/PageCalendar';
+import AudioIntelligence from './transcription/AudioIntelligence';
 
 // Firebase
 import { initializeApp } from 'firebase/app';
@@ -136,6 +137,7 @@ const App = () => {
           <Route path="/mycv" element={<PageMyCV />} />
           <Route path="/dhkeyexchange" element={<PageDHKeyExchange />} />
           <Route path="/swagger" element={<PageSwagger />} />
+          <Route path="/transcription" element={<AudioIntelligence />} />
 
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/dutchlanguage" replace />} />

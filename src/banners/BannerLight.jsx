@@ -40,7 +40,7 @@ import {
   SiBrevo,
 } from 'react-icons/bi';
 import { BsPatchQuestion, BsPeopleFill } from 'react-icons/bs';
-import { MdCalendarMonth, MdManageAccounts, MdTask } from 'react-icons/md';
+import { MdCalendarMonth, MdManageAccounts, MdRecordVoiceOver, MdTask } from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
 import { FaAws } from 'react-icons/fa6';
 import { TbCircleLetterB } from "react-icons/tb";
@@ -64,6 +64,7 @@ const internalLinks = [
   { tooltip: 'People Scorecard', icon: <BsPeopleFill style={navigationIconStyle(32)} />, path: '/peoplescorecard' },
   { tooltip: 'Tasks', icon: <MdTask style={navigationIconStyle(30)} />, path: '/taskmanage' },
   { tooltip: 'Calendar', icon: <MdCalendarMonth style={navigationIconStyle(30)} />, path: '/calendar' },
+  { tooltip: 'Audio Intelligence', icon: <MdRecordVoiceOver style={navigationIconStyle(30)} />, path: '/transcription' },
   { tooltip: 'Diffie-Hellman Key Exchange', icon: <GiHouseKeys style={navigationIconStyle(32)} />, path: '/dhkeyexchange' },
   { tooltip: 'MyCV', icon: <FaUserTie style={navigationIconStyle(26)} />, path: '/mycv' },
   { tooltip: 'Candidate Hunt', icon: <FaPeopleArrows style={navigationIconStyle(30)} />, path: '/hunt' },
@@ -281,7 +282,14 @@ const { refreshBreakingNews } = useBreakingNewsApi();
     data-tooltip-id="banner-light-tooltip"
     data-tooltip-content={tooltip}
     onClick={() => navigate(path)}
+    onKeyDown={(event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        navigate(path);
+      }
+    }}
     role="button"
+    aria-label={tooltip}
     tabIndex={0}
   >
     {icon}
