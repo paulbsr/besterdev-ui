@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient.jsx";
 import BannerWhite from "../banners/BannerWhite";
 import BannerLight from "../banners/BannerLight";
@@ -9,10 +9,35 @@ import CyclopediaTicker from "../cyclopedia/CyclopediaTicker";
 import CombinedCreateFP from "../quicks/CombinedCreateFP";
 import Footer from "../Footer";
 import ToastComponent from "../ToastComponent";
+import BrowserAudioRecorder from "./BrowserAudioRecorder";
 import "../HomePage.css";
 import "./AudioIntelligence.css";
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const TRANSCRIPTIONS_URL = "/api/v1/transcription";
+
+const formatDuration = (seconds) => {
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) {
+        return "Not available";
+    }
+
+    const totalSeconds = Math.floor(seconds);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const remainder = totalSeconds % 60;
+    return hours > 0
+        ? `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`
+        : `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+};
+
+const formatFileSize = (bytes) => {
+    if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes < 0) {
+        return "Not available";
+    }
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+};
 
 const formatTranscriptSentences = (text) => {
     const trimmedText = text.trim();
@@ -32,6 +57,14 @@ const formatTranscriptSentences = (text) => {
         .join("\n");
 };
 
+const getErrorMessage = (error) => {
+    return (
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "An unexpected error occurred."
+    );
+};
 
 // =====================================================
 // ANALYSIS DISPLAY
@@ -113,6 +146,11 @@ function AnalysisDisplay({ data }) {
 function AudioIntelligence() {
 
     const [file, setFile] = useState(null);
+    const [recordedFile, setRecordedFile] = useState(null);
+    const [recordedDuration, setRecordedDuration] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState("");
+    const [recorderActive, setRecorderActive] = useState(false);
+    const fileInputRef = useRef(null);
     const [consentConfirmed, setConsentConfirmed] = useState(false);
 
     const [status, setStatus] = useState("Not started");
@@ -121,17 +159,96 @@ function AudioIntelligence() {
     const [analysis, setAnalysis] = useState(null);
 
     const [isProcessing, setIsProcessing] = useState(false);
+    const [availableTranscriptions, setAvailableTranscriptions] = useState([]);
+    const [transcriptionsLoading, setTranscriptionsLoading] = useState(true);
+    const [transcriptionsError, setTranscriptionsError] = useState("");
+    const [selectedTranscriptionId, setSelectedTranscriptionId] = useState(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [detailError, setDetailError] = useState("");
+    const detailRequestRef = useRef(0);
+
+    const fetchAvailableTranscriptions = useCallback(async () => {
+        setTranscriptionsLoading(true);
+        setTranscriptionsError("");
+
+        try {
+            const response = await OAuth2APIClient.get(TRANSCRIPTIONS_URL, {
+                caller: "AudioIntelligence"
+            });
+            const data = response.data;
+            const transcriptions = Array.isArray(data)
+                ? data
+                : data?.transcriptions || data?.content || data?.data;
+
+            if (!Array.isArray(transcriptions)) {
+                throw new Error("The API returned an unexpected transcriptions response.");
+            }
+
+            setAvailableTranscriptions(transcriptions);
+        } catch (error) {
+            setTranscriptionsError(getErrorMessage(error));
+        } finally {
+            setTranscriptionsLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchAvailableTranscriptions();
+        return () => { detailRequestRef.current += 1; };
+    }, [fetchAvailableTranscriptions]);
+
+    const selectTranscription = async (id) => {
+        const requestId = ++detailRequestRef.current;
+        setSelectedTranscriptionId(String(id));
+        setDetailLoading(true);
+        setDetailError("");
+        setTranscript("");
+        setAnalysis(null);
+
+        try {
+            const response = await OAuth2APIClient.get(
+                `${TRANSCRIPTIONS_URL}/${encodeURIComponent(id)}`,
+                { caller: "AudioIntelligence" }
+            );
+            const detail = response.data;
+            if (!detail || typeof detail !== "object" || Array.isArray(detail)) {
+                throw new Error("The API returned an unexpected transcription response.");
+            }
+            if (detailRequestRef.current !== requestId) return;
+
+            if (detail.transcriptText != null && typeof detail.transcriptText !== "string") {
+                throw new Error("The API returned an invalid transcript.");
+            }
+            setTranscript(formatTranscriptSentences(detail.transcriptText || ""));
+            const analysisFields = ["summary", "keyPoints", "decisions", "actionItems", "topics", "entities"];
+            const savedAnalysis = Object.fromEntries(
+                analysisFields.filter(key => detail[key] != null).map(key => [key, detail[key]])
+            );
+            setAnalysis(Object.keys(savedAnalysis).length ? savedAnalysis : null);
+        } catch (error) {
+            if (detailRequestRef.current === requestId) {
+                setDetailError(getErrorMessage(error));
+            }
+        } finally {
+            if (detailRequestRef.current === requestId) {
+                setDetailLoading(false);
+            }
+        }
+    };
 
 
     // =================================================
     // FILE SELECTION
     // =================================================
 
-    const handleFileChange = (event) => {
-
-        const selectedFile = event.target.files[0] || null;
-
+    const selectFile = (selectedFile, recorded = false, durationSeconds = null) => {
+        detailRequestRef.current += 1;
+        setSelectedTranscriptionId(null);
+        setDetailLoading(false);
+        setDetailError("");
         setFile(selectedFile);
+        setRecordedFile(recorded ? selectedFile : null);
+        setRecordedDuration(recorded ? durationSeconds : null);
 
         // Reset previous processing results.
         setTranscript("");
@@ -141,22 +258,19 @@ function AudioIntelligence() {
         setStatusPhase("idle");
     };
 
-
-    // =================================================
-    // ERROR HANDLING
-    // =================================================
-
-    const getErrorMessage = (error) => {
-
-        return (
-            error.response?.data?.message ||
-            error.response?.data?.error ||
-            error.message ||
-            "An unexpected error occurred."
-        );
+    const handleFileChange = (event) => {
+        selectFile(event.target.files[0] || null);
     };
 
-
+    useEffect(() => {
+        if (!recordedFile) {
+            setPreviewUrl("");
+            return undefined;
+        }
+        const url = URL.createObjectURL(recordedFile);
+        setPreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [recordedFile]);
     // =================================================
     // BROWSER VALIDATION
     // =================================================
@@ -198,16 +312,21 @@ function AudioIntelligence() {
 
     const handleGo = async () => {
 
-        if (isProcessing || !validateFile()) {
+        if (isProcessing || recorderActive || !validateFile()) {
             return;
         }
 
+        detailRequestRef.current += 1;
+        setSelectedTranscriptionId(null);
+        setDetailLoading(false);
+        setDetailError("");
         setIsProcessing(true);
         setStatusPhase("processing");
 
         setTranscript("");
         setAnalysis(null);
 
+        let currentStep = "creating recording";
         try {
 
             // -----------------------------------------
@@ -216,13 +335,19 @@ function AudioIntelligence() {
 
             setStatus("1/5 Creating recording...");
 
+            const uploadFilename = recordedFile === file
+                ? `recording-${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("")}.${file.name.split(".").pop()}`
+                : file.name;
             const createResponse = await OAuth2APIClient.post(
                 "/api/v1/transcription",
                 {
                     title: file.name.substring(0, 255),
-                    originalFilename: file.name,
+                    originalFilename: uploadFilename,
                     contentType: file.type || "application/octet-stream",
                     fileSize: file.size,
+                    ...(recordedFile === file && recordedDuration !== null
+                        ? { durationSeconds: recordedDuration }
+                        : {}),
                     consentConfirmed: true
                 },
                 {
@@ -246,6 +371,7 @@ function AudioIntelligence() {
             // STEP 2: UPLOAD DIRECTLY TO S3
             // -----------------------------------------
 
+            currentStep = "uploading the file";
             setStatus("2/5 Uploading file to AWS S3 Storage.....");
 
             const s3Response = await fetch(uploadUrl, {
@@ -264,6 +390,7 @@ function AudioIntelligence() {
             // STEP 3: VERIFY S3 UPLOAD
             // -----------------------------------------
 
+            currentStep = "verifying the upload";
             setStatus("3/5 Verifying upload to AWS S3 Storage...");
 
             await OAuth2APIClient.post(
@@ -279,6 +406,7 @@ function AudioIntelligence() {
             // STEP 4: TRANSCRIBE USING GROQ
             // -----------------------------------------
 
+            currentStep = "transcribing audio";
             setStatus("4/5 Transcribing audio using Groq...");
 
             const transcriptionResponse = await OAuth2APIClient.post(
@@ -311,6 +439,7 @@ function AudioIntelligence() {
             // STEP 5: ANALYSE USING OPENAI
             // -----------------------------------------
 
+            currentStep = "analysing the transcript";
             setStatus(
                 `5/5 Analysing transcript using OpenAI... (${wordCount} words, ${language})`
             );
@@ -327,6 +456,7 @@ function AudioIntelligence() {
 
             setStatus("Transcription completed successfully.");
             setStatusPhase("success");
+            await fetchAvailableTranscriptions();
 
         } catch (error) {
 
@@ -336,7 +466,7 @@ function AudioIntelligence() {
             );
 
             setStatus(
-                `Processing failed: ${getErrorMessage(error)}`
+                `Processing failed while ${currentStep}: ${getErrorMessage(error)}`
             );
             setStatusPhase("error");
 
@@ -369,7 +499,7 @@ function AudioIntelligence() {
                         <div>
                             <p className="home-eyebrow">TRANSCRIPTION</p>
                             <h1>Audio Intelligence</h1>
-                            <p>Upload, transcribe, and analyse an audio recording.</p>
+                            <p>Upload or record, transcribe, and analyse audio.</p>
                         </div>
                     </header>
 
@@ -377,30 +507,45 @@ function AudioIntelligence() {
                         <div className="audio-intelligence-input-column">
                             <section className="home-panel audio-intelligence-panel" aria-labelledby="audio-recording-heading">
                                 <div className="home-panel-heading">
-                                    <h2 id="audio-recording-heading">Audio recording</h2>
-                                    <p>Choose an audio file and confirm consent before processing.</p>
+                                    <h2 id="audio-recording-heading">Select an Audio Recording</h2>
+                                    {/* <p>Choose an audio file or record a conversation, then confirm consent before processing.</p> */}
                                 </div>
 
+                                <BrowserAudioRecorder
+                                    disabled={isProcessing}
+                                    maxFileSize={MAX_FILE_SIZE}
+                                    onActiveChange={setRecorderActive}
+                                    onStart={() => {
+                                        fileInputRef.current.value = "";
+                                        selectFile(null);
+                                    }}
+                                    onRecording={(recording, durationSeconds) => selectFile(recording, true, durationSeconds)}
+                                >
+                                    <input
+                                        id="audio-intelligence-file"
+                                        ref={fileInputRef}
+                                        type="file"
+                                        aria-label="Select audio file"
+                                        onChange={handleFileChange}
+                                        disabled={isProcessing || recorderActive}
+                                        accept="audio/*"
+                                    />
+                                </BrowserAudioRecorder>
                                 <div className="audio-intelligence-field">
-                                    {/* <label htmlFor="audio-intelligence-file">Select audio file</label> */}
-                                    <div className="audio-intelligence-file-picker-row">
-                                        <input
-                                            id="audio-intelligence-file"
-                                            type="file"
-                                            aria-label="Select audio file"
-                                            onChange={handleFileChange}
-                                            disabled={isProcessing}
-                                            accept="audio/*"
-                                        />
-                                        {file && (
-                                            <div className="audio-intelligence-file-metadata">
-                                                <span>Size: {(file.size / 1024 / 1024).toFixed(2)} MB</span>
-                                                <span>Format: {file.type || "Not specified"}</span>
-                                            </div>
-                                        )}
-                                    </div>
+                                    {file && (
+                                        <div className="audio-intelligence-file-metadata">
+                                            <span>Size: {(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                                            <span>Format: {file.type || "Not specified"}</span>
+                                        </div>
+                                    )}
                                     <small>Maximum file size: 25 MB</small>
                                 </div>
+                                {previewUrl && (
+                                    <div className="audio-intelligence-preview">
+                                        <span>Recording playback</span>
+                                        <audio aria-label="Recording playback" controls src={previewUrl} />
+                                    </div>
+                                )}
 
                                 <label className="audio-intelligence-consent">
                                     <input
@@ -409,7 +554,7 @@ function AudioIntelligence() {
                                         onChange={(e) =>
                                             setConsentConfirmed(e.target.checked)
                                         }
-                                        disabled={isProcessing}
+                                        disabled={isProcessing || recorderActive}
                                     />
                                     <span>
                                         I confirm that I have the necessary consent to
@@ -421,7 +566,7 @@ function AudioIntelligence() {
                                     <button
                                         className="audio-intelligence-submit"
                                         onClick={handleGo}
-                                        disabled={!file || !consentConfirmed || isProcessing}
+                                        disabled={!file || !consentConfirmed || isProcessing || recorderActive}
                                     >
                                         {isProcessing ? "Processing..." : "Start processing"}
                                     </button>
@@ -440,7 +585,7 @@ function AudioIntelligence() {
                             <section className="home-panel audio-intelligence-results audio-intelligence-transcript-panel">
                                 <div className="home-panel-heading">
                                     <h2>Transcript</h2>
-                                    <p>The recognized speech appears here when transcription completes.</p>
+                                    {/* <p>The recognized speech appears here when transcription completes.</p> */}
                                 </div>
                                 <div className="audio-intelligence-transcript">
                                     {transcript ? (
@@ -449,7 +594,9 @@ function AudioIntelligence() {
                                         ))
                                     ) : (
                                         <p className="audio-intelligence-transcript-empty">
-                                            Your transcript will appear here...
+                                            {selectedTranscriptionId && !detailLoading && !detailError
+                                                ? "No transcript is available for this recording."
+                                                : "Your transcript will appear here..."}
                                         </p>
                                     )}
                                 </div>
@@ -457,13 +604,74 @@ function AudioIntelligence() {
                         </div>
 
                         <div className="audio-intelligence-output-column">
+                            <section className="home-panel audio-intelligence-results" aria-labelledby="available-transcriptions-heading">
+                                <div className="home-panel-heading">
+                                    <h2 id="available-transcriptions-heading">Available Transcriptions</h2>
+                                    {/* <p>Transcripts already available in your account.</p> */}
+                                </div>
+                                {detailLoading && <p aria-live="polite">Loading selected transcription...</p>}
+                                {detailError && <p role="alert">Could not load transcription: {detailError}</p>}
+                                {transcriptionsLoading ? (
+                                    <p aria-live="polite">Loading transcriptions...</p>
+                                ) : transcriptionsError ? (
+                                    <p role="alert">Could not load transcriptions: {transcriptionsError}</p>
+                                ) : availableTranscriptions.length === 0 ? (
+                                    <p>No transcriptions are available yet.</p>
+                                ) : (
+                                    <div className="audio-intelligence-transcriptions-table-wrap">
+                                        <table className="audio-intelligence-transcriptions-table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">ID</th>
+                                                    <th scope="col">Name</th>
+                                                    <th scope="col">Date</th>
+                                                    <th scope="col">Duration</th>
+                                                    <th scope="col">Size</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {availableTranscriptions.map((item, index) => {
+                                                    const id = item.id ?? item.recordingId ?? item.uuid;
+                                                    const name = item.title || item.originalFilename || item.filename || item.name || `Transcription ${index + 1}`;
+                                                    const date = item.createdAt || item.createdDate || item.uploadedAt || item.date || "—";
+                                                    const displayDate = String(date).replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}).*$/, "$1");
+                                                    const rowKey = id == null ? `missing-${index}` : String(id);
+
+                                                    return (
+                                                        <tr key={rowKey} className={selectedTranscriptionId === rowKey ? "is-selected" : undefined}>
+                                                            <td>{id ?? "—"}</td>
+                                                            <td>
+                                                                <button
+                                                                    type="button"
+                                                                    className="audio-intelligence-transcription-name"
+                                                                    aria-pressed={selectedTranscriptionId === rowKey}
+                                                                    disabled={id == null || isProcessing}
+                                                                    onClick={() => selectTranscription(id)}
+                                                                >
+                                                                    {name}
+                                                                </button>
+                                                            </td>
+                                                            <td>{displayDate}</td>
+                                                            <td>{formatDuration(item.durationSeconds)}</td>
+                                                            <td>{formatFileSize(item.fileSize)}</td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </section>
+
                             <section className="home-panel audio-intelligence-results">
                                 <div className="home-panel-heading">
                                     <h2>Analysis results</h2>
-                                    <p>Structured insights generated from the transcript.</p>
+                                    {/* <p>Structured insights generated from the transcript.</p> */}
                                 </div>
                                 <div className="audio-intelligence-analysis">
-                                    <AnalysisDisplay data={analysis} />
+                                    {selectedTranscriptionId && !detailLoading && !detailError && !analysis
+                                        ? <p>No analysis is available for this recording.</p>
+                                        : <AnalysisDisplay data={analysis} />}
                                 </div>
                             </section>
                         </div>

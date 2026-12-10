@@ -14,6 +14,10 @@ This tool is developed using RectJS on NodeJS and hosted on the AWS Aplify free-
 
 The `/calendar` page loads and saves events through the API (`/api/v1/calendar/events`). Select a day and press Enter to add an event; click an event to edit it (clear the text and press Enter to delete). The home page shows the next 7 days of events.
 
+### Audio Intelligence
+
+Upload an audio file or record a conversation in the browser, then preview the recording, confirm consent and start processing. Recording requires microphone permission and HTTPS (or localhost). Chrome and Edge typically record WebM/Opus; recordings exceeding 25 MB are discarded. Obtain everyone's consent before recording.
+
 ### Contact Information
 
 Paul Bester

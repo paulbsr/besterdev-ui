@@ -1,12 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import AudioIntelligence from './AudioIntelligence';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
-  default: { post: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../banners/BannerWhite', () => () => null);
 jest.mock('../banners/BannerLight', () => () => null);
@@ -26,11 +26,115 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+beforeEach(() => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [] });
+});
+
 function selectFile() {
   fireEvent.change(screen.getByLabelText('Select audio file'), {
     target: { files: [new File(['audio'], 'recording.mp3', { type: 'audio/mpeg' })] },
   });
 }
+
+test('lists available transcriptions and loads a selected transcript and analysis', async () => {
+  OAuth2APIClient.get.mockResolvedValueOnce({
+    data: [
+      {
+        id: 'one',
+        title: 'Meeting notes',
+        createdAt: '2026-12-10T20:18:42.123Z',
+        durationSeconds: 3725,
+        fileSize: 1572864,
+      },
+      {
+        id: 'two',
+        originalFilename: 'interview.mp3',
+        createdAt: '2025-02-02',
+        durationSeconds: 0,
+        fileSize: 512,
+      },
+      {
+        id: 'three',
+        title: 'Unprocessed recording',
+      },
+    ],
+  }).mockResolvedValueOnce({
+    data: {
+      recordingId: 'one',
+      transcriptText: 'First available transcript.',
+      summary: 'Meeting agenda details.',
+      keyPoints: ['Discussed the schedule.'],
+    },
+  });
+
+  render(<AudioIntelligence />);
+
+  const table = await screen.findByRole('table');
+  expect(within(table).getAllByRole('columnheader').map(header => header.textContent)).toEqual([
+    'ID',
+    'Name',
+    'Date',
+    'Duration',
+    'Size',
+  ]);
+  expect(within(table).getByText('one')).toBeInTheDocument();
+  expect(within(table).getByText('2026-12-10T20:18')).toBeInTheDocument();
+  expect(within(table).getByText('2025-02-02')).toBeInTheDocument();
+  expect(within(table).getByText('1:02:05')).toBeInTheDocument();
+  expect(within(table).getByText('1.50 MB')).toBeInTheDocument();
+  expect(within(table).getByText('00:00')).toBeInTheDocument();
+  expect(within(table).getByText('512 B')).toBeInTheDocument();
+  expect(within(table).getAllByText('Not available')).toHaveLength(2);
+  expect(within(table).getByRole('button', { name: 'Meeting notes' })).toBeInTheDocument();
+  expect(within(table).getByRole('button', { name: 'interview.mp3' })).toBeInTheDocument();
+
+  fireEvent.click(within(table).getByRole('button', { name: 'Meeting notes' }));
+  expect(await screen.findByText('First available transcript.')).toBeInTheDocument();
+  expect(screen.getByText('Meeting agenda details.')).toBeInTheDocument();
+  expect(screen.getByText('Discussed the schedule.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Summary' })).toBeInTheDocument();
+  expect(within(table).getByRole('button', { name: 'Meeting notes' })).toHaveAttribute('aria-pressed', 'true');
+  expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/transcription', {
+    caller: 'AudioIntelligence',
+  });
+  expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/transcription/one', {
+    caller: 'AudioIntelligence',
+  });
+});
+
+test('reports detail request failures and missing saved results', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [{ recordingId: 35, title: 'Meeting' }] })
+    .mockRejectedValueOnce(new Error('Network unavailable'))
+    .mockResolvedValueOnce({ data: { recordingId: 35, transcriptText: null, summary: null } });
+
+  render(<AudioIntelligence />);
+  const name = await screen.findByRole('button', { name: 'Meeting' });
+  fireEvent.click(name);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load transcription: Network unavailable');
+  fireEvent.click(name);
+  expect(await screen.findByText('No transcript is available for this recording.')).toBeInTheDocument();
+  expect(screen.getByText('No analysis is available for this recording.')).toBeInTheDocument();
+  expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/transcription/35', {
+    caller: 'AudioIntelligence',
+  });
+});
+
+test('keeps the most recently selected transcription when responses arrive out of order', async () => {
+  let resolveFirst;
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [{ id: 1, title: 'First' }, { id: 2, title: 'Second' }] })
+    .mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve; }))
+    .mockResolvedValueOnce({ data: { transcriptText: 'Second transcript.', summary: 'Second summary.' } });
+
+  render(<AudioIntelligence />);
+  fireEvent.click(await screen.findByRole('button', { name: 'First' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Second' }));
+  expect(await screen.findByText('Second transcript.')).toBeInTheDocument();
+  await act(async () => resolveFirst({ data: { transcriptText: 'First transcript.', summary: 'First summary.' } }));
+  expect(screen.getByText('Second summary.')).toBeInTheDocument();
+  expect(screen.queryByText('First transcript.')).not.toBeInTheDocument();
+});
 
 test('shows idle, processing and success states and resets on file selection', async () => {
   let resolveCreate;
@@ -42,7 +146,7 @@ test('shows idle, processing and success states and resets on file selection', a
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
 
   render(<AudioIntelligence />);
-  const recordingCard = within(screen.getByRole('region', { name: 'Audio recording' }));
+  const recordingCard = within(screen.getByRole('region', { name: 'Select an Audio Recording' }));
   expect(recordingCard.getByRole('status')).toBeInTheDocument();
   expect(recordingCard.getByRole('button', { name: 'Start processing' })).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--idle');
@@ -75,5 +179,194 @@ test('shows an error state when processing fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Start processing' }));
 
   await waitFor(() => expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--error'));
-  expect(screen.getByRole('status')).toHaveTextContent('Processing failed: Upload failed');
+  expect(screen.getByRole('status')).toHaveTextContent('Processing failed while creating recording: Upload failed');
+});
+
+describe('browser recording', () => {
+  let originalMediaDevices;
+  let originalMediaRecorder;
+  let originalCreateObjectURL;
+  let originalRevokeObjectURL;
+  let originalCrypto;
+  let recorder;
+  let track;
+
+  beforeEach(() => {
+    originalMediaDevices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    originalMediaRecorder = global.MediaRecorder;
+    originalCreateObjectURL = URL.createObjectURL;
+    originalRevokeObjectURL = URL.revokeObjectURL;
+    originalCrypto = Object.getOwnPropertyDescriptor(global, 'crypto');
+    let randomByte = 0;
+    Object.defineProperty(global, 'crypto', {
+      configurable: true,
+      value: { getRandomValues: array => array.fill(randomByte++) },
+    });
+    track = { stop: jest.fn() };
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: jest.fn().mockResolvedValue({ getTracks: () => [track] }) },
+    });
+    global.MediaRecorder = class {
+      static isTypeSupported(type) { return type === 'audio/webm;codecs=opus'; }
+      constructor(stream, options) {
+        this.mimeType = options.mimeType;
+        this.state = 'inactive';
+        recorder = this;
+      }
+      start() { this.state = 'recording'; }
+      pause() { this.state = 'paused'; }
+      resume() { this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        if (this.finalChunk) this.ondataavailable?.({ data: this.finalChunk });
+        this.onstop?.();
+      }
+      emit(data) { this.ondataavailable({ data }); }
+    };
+    URL.createObjectURL = jest.fn(() => 'blob:recording');
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  afterEach(() => {
+    cleanup();
+    if (originalMediaDevices) Object.defineProperty(navigator, 'mediaDevices', originalMediaDevices);
+    else delete navigator.mediaDevices;
+    global.MediaRecorder = originalMediaRecorder;
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
+    if (originalCrypto) Object.defineProperty(global, 'crypto', originalCrypto);
+    else delete global.crypto;
+  });
+
+  test('places recording controls before the file picker in the same bar', async () => {
+    render(<AudioIntelligence />);
+    await screen.findByText('No transcriptions are available yet.');
+    const bar = within(screen.getByRole('group', { name: 'Recording and file selection' }));
+    const controls = bar.getAllByRole('button');
+    expect(controls.map(button => button.textContent)).toEqual(['Record', 'Pause', 'Stop']);
+    expect(controls[2].compareDocumentPosition(bar.getByLabelText('Select audio file')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('records, previews and submits through the existing workflow', async () => {
+    OAuth2APIClient.post
+      .mockResolvedValueOnce({ data: { recordingId: '123', uploadUrl: 'https://example.test/upload' } })
+      .mockResolvedValueOnce({ data: {} })
+      .mockResolvedValueOnce({ data: { transcriptText: 'Hello.' } })
+      .mockResolvedValueOnce({ data: {} });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true });
+
+    const { unmount } = render(<AudioIntelligence />);
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await screen.findByRole('button', { name: 'Pause' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pause' })).toBeEnabled());
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({ audio: true });
+    expect(screen.getByLabelText('Select audio file')).toBeDisabled();
+    expect(screen.getByText('Recording in progress')).toBeInTheDocument();
+    now.mockReturnValue(61000);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(recorder.state).toBe('paused');
+    expect(screen.getByText('Recording paused')).toBeInTheDocument();
+    expect(screen.queryByText('Recording in progress')).not.toBeInTheDocument();
+    now.mockReturnValue(90000);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(recorder.state).toBe('recording');
+    expect(screen.getByText('Recording in progress')).toBeInTheDocument();
+    recorder.finalChunk = new Blob(['audio'], { type: 'audio/webm;codecs=opus' });
+    now.mockReturnValue(93000);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    now.mockRestore();
+    expect(track.stop).toHaveBeenCalled();
+    expect(screen.queryByText('Recording in progress')).not.toBeInTheDocument();
+    expect(await screen.findByLabelText('Recording playback')).toHaveAttribute('src', 'blob:recording');
+    expect(screen.getByRole('button', { name: 'Start processing' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Start processing' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--success'));
+    expect(OAuth2APIClient.post.mock.calls[0][1]).toMatchObject({
+      contentType: 'audio/webm;codecs=opus',
+      fileSize: 5,
+      durationSeconds: 63,
+      consentConfirmed: true,
+    });
+    expect(OAuth2APIClient.post.mock.calls[0][1].originalFilename).toMatch(/^recording-[0-9a-f]{32}\.webm$/);
+    expect(global.fetch.mock.calls[0][1].body).toBeInstanceOf(File);
+    unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recording');
+  });
+
+  test('uses a new upload filename when retrying the same browser recording', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    OAuth2APIClient.post.mockRejectedValue(new Error('Internal Server Error'));
+    render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled());
+    recorder.finalChunk = new Blob(['audio'], { type: 'audio/webm;codecs=opus' });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    await screen.findByLabelText('Recording playback');
+    fireEvent.click(screen.getByRole('checkbox'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start processing' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--error'));
+    const firstFilename = OAuth2APIClient.post.mock.calls[0][1].originalFilename;
+    fireEvent.click(screen.getByRole('button', { name: 'Start processing' }));
+    await waitFor(() => expect(OAuth2APIClient.post).toHaveBeenCalledTimes(2));
+    const secondFilename = OAuth2APIClient.post.mock.calls[1][1].originalFilename;
+    expect(firstFilename).toMatch(/^recording-[0-9a-f]{32}\.webm$/);
+    expect(secondFilename).toMatch(/^recording-[0-9a-f]{32}\.webm$/);
+    expect(secondFilename).not.toBe(firstFilename);
+  });
+
+  test('rejects oversized recordings and releases the microphone', async () => {
+    render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled());
+    act(() => recorder.emit({ size: 25 * 1024 * 1024 + 1 }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('exceeded the 25 MB limit'));
+    expect(track.stop).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Start processing' })).toBeDisabled();
+  });
+
+  test('reports microphone permission errors', async () => {
+    navigator.mediaDevices.getUserMedia.mockRejectedValue(new Error('Permission denied'));
+    render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Permission denied');
+    expect(screen.getByLabelText('Select audio file')).toBeEnabled();
+  });
+
+  test('clears the preview and consent when choosing a different file', async () => {
+    render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled());
+    recorder.finalChunk = new Blob(['audio'], { type: 'audio/webm;codecs=opus' });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    await screen.findByLabelText('Recording playback');
+    fireEvent.click(screen.getByRole('checkbox'));
+    selectFile();
+    expect(screen.queryByLabelText('Recording playback')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:recording');
+  });
+
+  test('releases the microphone on unmount while recording', async () => {
+    const { unmount } = render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled());
+    unmount();
+    expect(recorder.state).toBe('inactive');
+    expect(track.stop).toHaveBeenCalled();
+  });
+
+  test('releases the microphone if permission resolves after unmount', async () => {
+    let resolveStream;
+    navigator.mediaDevices.getUserMedia.mockReturnValue(new Promise(resolve => { resolveStream = resolve; }));
+    const { unmount } = render(<AudioIntelligence />);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    unmount();
+    resolveStream({ getTracks: () => [track] });
+    await waitFor(() => expect(track.stop).toHaveBeenCalled());
+  });
 });
