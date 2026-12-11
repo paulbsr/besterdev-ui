@@ -245,7 +245,7 @@ export default function Task({
                                 onChange={(e) => setName(e.target.value)}
                                 size="small"
                                 style={{
-                                    width: 800,
+                                    width: 400,
                                     height: "18px",
                                     marginBottom: "15px",
                                     marginTop: "5px",

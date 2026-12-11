@@ -231,8 +231,8 @@
 
 .task-editor-record-list {
   margin: 0;
-  padding-left: 24px;
-  list-style: disc;
+  padding-left: 0;
+  list-style: none;
 }
 
 .task-editor-record-list > li > div > div:last-child {
@@ -241,7 +241,7 @@
 }
 
 .task-editor-records .black { color: #c1c3c6; }
-.task-editor-records .blue { color: #a8c9ec; }
+.task-editor-records .blue { color: #4d86dd; }
 .task-editor-records .green { color: #87cf8a; }
 .task-editor-records .red { color: #f29b9b; }
 .task-editor-records .taskrecordshover {

@@ -97,15 +97,16 @@ export default function Task_forTaskEdit({
             <div className="task-editor-card-header">
                 <div className="task-editor-heading">
                     <div className="task-editor-meta">
-                        {!editing && <span>Task #{id}</span>}
+                        {!editing && <span></span>}
                         <span className={`task-editor-status task-editor-status-${(taskstatus || '').toLowerCase()}`}>{taskstatus}</span>
+                        <span>Task #{id}</span>
                     </div>
                     {editing ? (
                         <div className="task-editor-edit-title-line">
-                            <span>Task #{id}</span>
+
                             <label className="task-editor-field">
                                 <span>Task name</span>
-                                <textarea required defaultValue={taskname} onChange={(e) => setName(e.target.value)} rows={2} />
+                                <textarea required defaultValue={taskname} onChange={(e) => setName(e.target.value)} rows={1} />
                             </label>
                         </div>
                     ) : (
@@ -135,19 +136,19 @@ export default function Task_forTaskEdit({
 
                 <div className="task-editor-content">
                     <div className="task-editor-field">
-                        <span>Requirement</span>
+                        <span><b>Requirement</b></span>
                         {editing ? (
-                            <textarea aria-label="Requirement" required defaultValue={taskrequirement} onChange={(e) => setRequirement(e.target.value)} rows={8} />
+                            <textarea aria-label="Requirement" required defaultValue={taskrequirement} onChange={(e) => setRequirement(e.target.value)} rows={2} />
                         ) : <p>{taskrequirement}</p>}
                     </div>
                     <div className="task-editor-field">
-                        <span>URL</span>
+                        <span><b>URL</b></span>
                         {editing ? (
-                            <textarea aria-label="URL" required defaultValue={taskUrl} onChange={(e) => setTaskurl(e.target.value)} rows={2} />
+                            <textarea aria-label="URL" required defaultValue={taskUrl} onChange={(e) => setTaskurl(e.target.value)} rows={1} />
                         ) : <a href={taskUrl} target="_blank" rel="noopener noreferrer">{taskUrl}</a>}
                     </div>
                     <div className="task-editor-records">
-                        <h2>Progress and status</h2>
+                        <h2><b>Progress and status</b></h2>
                         <TaskRecordAccordion_forTaskEdit
                             project_handle={project_handle}
                             taskstatus={taskstatus}

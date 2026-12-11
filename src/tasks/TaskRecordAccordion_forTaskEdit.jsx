@@ -101,7 +101,7 @@ function TaskRecordAccordion_forTaskEdit({
                             ) : status !== "DONE" ? (
                                 <Tooltip title={`Edit Task Record: ${childid}`} placement="top-end">
                                     <div onClick={() => { handleEdit(childid, childrecord); }}>
-                                        <BsPencil style={{ color: "#336791", fontSize: "15px", cursor: 'pointer' }} />
+                                        <BsPencil style={{ color: "#C0C0C0", fontSize: "12px", cursor: 'pointer' }} />
                                     </div>
                                 </Tooltip>
                             ) : null}

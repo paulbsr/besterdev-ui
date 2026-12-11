@@ -105,7 +105,7 @@ function TaskRecordAccordion({
                             ) : status !== "DONE" ? (
                                 <Tooltip title={`Edit Task Record: ${childid}`} placement="top-end">
                                     <div onClick={() => { handleEdit(childid, childrecord); }}>
-                                        <BsPencil style={{ color: "#C0C0C0", fontSize: "15px", cursor: 'pointer' }} />
+                                        <BsPencil style={{ color: "#C0C0C0", fontSize: "10px", cursor: 'pointer' }} />
                                     </div>
                                 </Tooltip>
                             ) : null}
@@ -202,7 +202,7 @@ function TaskRecordAccordion({
             <div style={{ color: getStatusByColourTaskText(taskstatus) }} onClick={toggleAccordion}>
                 <u>STATUS</u>:&nbsp;
                 <Tooltip title="Dit werk nie hier nie sonder 'n div" placement="top-end">
-                    <BiSolidMessageRoundedAdd style={{ color: "#C0C0C0", fontSize: "20px" }} />
+                    <BiSolidMessageRoundedAdd style={{ color: "#C0C0C0", fontSize: "20px", cursor: "pointer"}} />
                 </Tooltip>
             </div>
             {isExpanded && (

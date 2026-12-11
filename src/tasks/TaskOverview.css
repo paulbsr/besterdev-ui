@@ -102,7 +102,7 @@
 }
 
 .task-metric-wip strong {
-  color: #7c9fdb;
+  color: #4d86dd;
 }
 
 .task-metric-problem strong {
@@ -301,7 +301,7 @@
 }
 
 .task-selected-status.task-status-wip {
-  color: #7c9fdb;
+  color: #4d86dd;
 }
 
 .task-selected-status.task-status-problem {
@@ -322,7 +322,7 @@
   --task-done-text: #87cf8a;
   --task-problem-text: var(--task-issue-color);
   --task-start-text: #9aa4b2;
-  --task-wip-text: #a8c9ec;
+  --task-wip-text: #4d86dd;
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--home-border, #293447);
