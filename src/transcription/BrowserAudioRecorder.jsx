@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { FaMicrophone, FaPause, FaPlay, FaStop } from "react-icons/fa";
 
 function BrowserAudioRecorder({ disabled, maxFileSize, onActiveChange, onStart, onRecording, children }) {
     const [phase, setPhase] = useState("idle");
@@ -166,12 +167,19 @@ function BrowserAudioRecorder({ disabled, maxFileSize, onActiveChange, onStart, 
             {/* <h3>Make an Audio Recording</h3> */}
             <div className="audio-intelligence-recorder-controls" role="group" aria-label="Recording and file selection">
                 <button type="button" className="audio-intelligence-submit" onClick={startRecording} disabled={disabled || phase !== "idle"}>
+                    <FaMicrophone className="audio-intelligence-button-icon" aria-hidden="true" />
                     {phase === "requesting" ? "Waiting for microphone..." : "Record"}
                 </button>
                 <button type="button" className="audio-intelligence-submit" onClick={pauseOrResume} disabled={!active}>
+                    {phase === "paused"
+                        ? <FaPlay className="audio-intelligence-button-icon" aria-hidden="true" />
+                        : <FaPause className="audio-intelligence-button-icon" aria-hidden="true" />}
                     {phase === "paused" ? "Resume" : "Pause"}
                 </button>
-                <button type="button" className="audio-intelligence-submit" onClick={stopRecording} disabled={!active}>Stop</button>
+                <button type="button" className="audio-intelligence-submit" onClick={stopRecording} disabled={!active}>
+                    <FaStop className="audio-intelligence-button-icon" aria-hidden="true" />
+                    Stop
+                </button>
                 {children}
             </div>
             <div aria-live="polite">
