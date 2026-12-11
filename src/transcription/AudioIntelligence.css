@@ -77,12 +77,8 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--home-text);
+  color: transparent;
   font: inherit;
-}
-
-.audio-intelligence-recorder-controls input[type="file"]::file-selector-button {
-  margin-right: 12px;
 }
 
 .audio-intelligence-recorder-controls input[type="file"]::file-selector-button,

@@ -20,14 +20,11 @@ import { TbLetterP } from "react-icons/tb";
 import { TbLetterY } from "react-icons/tb";
 import { LuDot } from "react-icons/lu";
 import { Link } from 'react-router-dom';
-import bannerAvatar from './banner-avatar.jpeg';
-import './BannerWhite.css';
 
 const BannerWhite = () => {
   return (
-    <div className="banner-white banner-white-with-avatar">
+    <div className="banner-white">
       <div>&nbsp;</div>
-      <img className="banner-white-avatar" src={bannerAvatar} alt="Hooded hacker avatar" />
       <div className="home-banner-content">
 
       <Link to="/home" className="home-brand-mark" aria-label="Home" data-tooltip-id="insert" data-tooltip-content="Home">

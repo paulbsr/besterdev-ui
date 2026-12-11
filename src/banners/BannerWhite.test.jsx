@@ -4,9 +4,9 @@ import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import BannerWhite from './BannerWhite';
 
-test('displays the supplied avatar without changing the home link', () => {
+test('does not display an avatar and keeps the home link', () => {
   render(<MemoryRouter><BannerWhite /></MemoryRouter>);
 
-  expect(screen.getByAltText('Hooded hacker avatar')).toHaveAttribute('src', 'banner-avatar.jpeg');
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/home');
 });

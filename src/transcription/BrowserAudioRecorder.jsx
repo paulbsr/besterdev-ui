@@ -163,8 +163,7 @@ function BrowserAudioRecorder({ disabled, maxFileSize, onActiveChange, onStart, 
 
     return (
         <div className="audio-intelligence-recorder">
-            <h3>Make an Audio Recording</h3>
-            <p>Make sure everyone has consented before recording. Microphone access requires HTTPS or localhost.</p>
+            {/* <h3>Make an Audio Recording</h3> */}
             <div className="audio-intelligence-recorder-controls" role="group" aria-label="Recording and file selection">
                 <button type="button" className="audio-intelligence-submit" onClick={startRecording} disabled={disabled || phase !== "idle"}>
                     {phase === "requesting" ? "Waiting for microphone..." : "Record"}

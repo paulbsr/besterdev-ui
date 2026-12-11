@@ -10,7 +10,7 @@ import CombinedCreateFP from "../quicks/CombinedCreateFP";
 import Footer from "../Footer";
 import ToastComponent from "../ToastComponent";
 import { toast } from "react-toastify";
-import { FaPlusCircle } from "react-icons/fa";
+import { FaPlusCircle, FaPlay } from "react-icons/fa";
 import BrowserAudioRecorder from "./BrowserAudioRecorder";
 import "../HomePage.css";
 import "./AudioIntelligence.css";
@@ -235,6 +235,12 @@ function AudioIntelligence() {
     const [detailError, setDetailError] = useState("");
     const detailRequestRef = useRef(0);
 
+    const [audioUrl, setAudioUrl] = useState("");
+    const [audioFilename, setAudioFilename] = useState("");
+    const [audioLoading, setAudioLoading] = useState(false);
+    const [audioError, setAudioError] = useState("");
+    const audioRequestRef = useRef(0);
+
     const fetchAvailableTranscriptions = useCallback(async () => {
         setTranscriptionsLoading(true);
         setTranscriptionsError("");
@@ -300,6 +306,41 @@ function AudioIntelligence() {
         } finally {
             if (detailRequestRef.current === requestId) {
                 setDetailLoading(false);
+            }
+        }
+    };
+
+
+    const listenToRecording = async (id, filename) => {
+        if (id == null) return;
+
+        const requestId = ++audioRequestRef.current;
+        setAudioUrl("");
+        setAudioFilename(filename || `Recording ${id}`);
+        setAudioLoading(true);
+        setAudioError("");
+
+        try {
+            const response = await OAuth2APIClient.get(
+                `${TRANSCRIPTIONS_URL}/audio-url/${encodeURIComponent(id)}`,
+                { caller: "AudioIntelligence" }
+            );
+
+            if (audioRequestRef.current !== requestId) return;
+
+            const url = response.data?.audioUrl;
+            if (!url) {
+                throw new Error("The API did not return an audio playback URL.");
+            }
+
+            setAudioUrl(url);
+        } catch (error) {
+            if (audioRequestRef.current === requestId) {
+                setAudioError(getErrorMessage(error));
+            }
+        } finally {
+            if (audioRequestRef.current === requestId) {
+                setAudioLoading(false);
             }
         }
     };
@@ -711,6 +752,7 @@ function AudioIntelligence() {
                                                     <th scope="col">Date</th>
                                                     <th scope="col">Duration</th>
                                                     <th scope="col">Size</th>
+                                                    <th scope="col">Listen</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -738,6 +780,25 @@ function AudioIntelligence() {
                                                             <td>{displayDate}</td>
                                                             <td>{formatDuration(item.durationSeconds)}</td>
                                                             <td>{formatFileSize(item.fileSize)}</td>
+                                                            <td>
+                                                                <button
+                                                                    type="button"
+                                                                    title={`Listen to ${name}`}
+                                                                    aria-label={`Listen to ${name}`}
+                                                                    disabled={id == null || audioLoading}
+                                                                    onClick={() => listenToRecording(id, name)}
+                                                                    style={{
+                                                                        background: "none",
+                                                                        border: "none",
+                                                                        cursor: id == null || audioLoading ? "not-allowed" : "pointer",
+                                                                        color: "var(--home-accent, #d5441c)",
+                                                                        padding: "5px",
+                                                                        opacity: id == null || audioLoading ? 0.5 : 1
+                                                                    }}
+                                                                >
+                                                                    <FaPlay />
+                                                                </button>
+                                                            </td>
                                                         </tr>
                                                     );
                                                 })}
@@ -746,6 +807,32 @@ function AudioIntelligence() {
                                     </div>
                                 )}
                             </section>
+
+                            {(audioLoading || audioError || audioUrl) && (
+                                <section className="home-panel audio-intelligence-results" aria-labelledby="audio-playback-heading">
+                                    <div className="home-panel-heading">
+                                        <h2 id="audio-playback-heading">Conversation playback</h2>
+                                        {audioFilename && <p>{audioFilename}</p>}
+                                    </div>
+
+                                    {audioLoading && <p aria-live="polite">Loading audio...</p>}
+                                    {audioError && <p role="alert">Could not load audio: {audioError}</p>}
+                                    {audioUrl && (
+                                        <audio
+                                            key={audioUrl}
+                                            controls
+                                            autoPlay
+                                            preload="auto"
+                                            src={audioUrl}
+                                            aria-label={`Playback of ${audioFilename}`}
+                                            style={{ width: "100%" }}
+                                            onError={() => setAudioError("The audio could not be played.")}
+                                        >
+                                            Your browser does not support audio playback.
+                                        </audio>
+                                    )}
+                                </section>
+                            )}
 
                             <section className="home-panel audio-intelligence-results">
                                 <div className="home-panel-heading">
