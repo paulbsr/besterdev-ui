@@ -9,6 +9,8 @@ import CyclopediaTicker from "../cyclopedia/CyclopediaTicker";
 import CombinedCreateFP from "../quicks/CombinedCreateFP";
 import Footer from "../Footer";
 import ToastComponent from "../ToastComponent";
+import { toast } from "react-toastify";
+import { FaPlusCircle } from "react-icons/fa";
 import BrowserAudioRecorder from "./BrowserAudioRecorder";
 import "../HomePage.css";
 import "./AudioIntelligence.css";
@@ -57,6 +59,13 @@ const formatTranscriptSentences = (text) => {
         .join("\n");
 };
 
+const getExtension = (name) => {
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? name.slice(dot) : "";
+};
+
+const stripExtension = (name) => name.slice(0, name.length - getExtension(name).length);
+
 const getErrorMessage = (error) => {
     return (
         error.response?.data?.message ||
@@ -69,6 +78,35 @@ const getErrorMessage = (error) => {
 // =====================================================
 // ANALYSIS DISPLAY
 // =====================================================
+
+const createTaskFromActionItem = async (description) => {
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 7);
+    try {
+        const response = await OAuth2APIClient.post(
+            "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/tasks/create",
+            {
+                taskname: description,
+                taskrequirement: "TBC",
+                taskowner: "Bester",
+                tasktargetdate: targetDate,
+                taskcreatedate: new Date(),
+                taskstatus: "START",
+                asms: "113092",
+                projecthandle: "Random Tasks",
+                tasknextstep: "",
+            }
+        );
+        if (response.status === 200) {
+            toast.success("Task created.");
+        } else {
+            toast.error("Task not created.");
+        }
+    } catch (error) {
+        console.error("Failed to create task:", error);
+        toast.error("Task could not be created.");
+    }
+};
 
 function AnalysisDisplay({ data }) {
 
@@ -126,12 +164,41 @@ function AnalysisDisplay({ data }) {
         return String(value);
     };
 
+    const renderActionItems = (items) => (
+        <ul style={{ listStyle: "none", paddingLeft: 0 }}>
+            {items.map((item, index) => {
+                const description = typeof item === "string" ? item : item?.description;
+                if (!description) {
+                    return <li key={index}>{renderValue(item)}</li>;
+                }
+                const { description: _description, ...rest } = typeof item === "object" ? item : {};
+                return (
+                    <li key={index}>
+                        <button
+                            type="button"
+                            title="Create task"
+                            aria-label="Create task from this action item"
+                            onClick={() => createTaskFromActionItem(description)}
+                            style={{ background: "none", border: "none", cursor: "pointer",                             color: "var(--home-accent, #d5441c)", marginRight: "8px", padding: 0, verticalAlign: "middle" }}
+                        >
+                                                        <FaPlusCircle size="calc(1em + 2px)" />
+                        </button>
+                        <span>{description}</span>
+                        {Object.keys(rest).length > 0 && renderValue(rest)}
+                    </li>
+                );
+            })}
+        </ul>
+    );
+
     return (
         <div>
             {Object.entries(data).map(([key, value]) => (
                 <div key={key} style={{ marginBottom: "15px" }}>
                     <h4>{formatLabel(key)}</h4>
-                    {renderValue(value)}
+                    {key === "actionItems" && Array.isArray(value) && value.length > 0
+                        ? renderActionItems(value)
+                        : renderValue(value)}
                 </div>
             ))}
         </div>
@@ -146,6 +213,7 @@ function AnalysisDisplay({ data }) {
 function AudioIntelligence() {
 
     const [file, setFile] = useState(null);
+    const [recordingName, setRecordingName] = useState("");
     const [recordedFile, setRecordedFile] = useState(null);
     const [recordedDuration, setRecordedDuration] = useState(null);
     const [previewUrl, setPreviewUrl] = useState("");
@@ -247,6 +315,7 @@ function AudioIntelligence() {
         setDetailLoading(false);
         setDetailError("");
         setFile(selectedFile);
+        setRecordingName(selectedFile ? stripExtension(selectedFile.name) : "");
         setRecordedFile(recorded ? selectedFile : null);
         setRecordedDuration(recorded ? durationSeconds : null);
 
@@ -335,13 +404,16 @@ function AudioIntelligence() {
 
             setStatus("1/5 Creating recording...");
 
+            const extension = getExtension(file.name);
+            const baseName = recordingName.trim() || stripExtension(file.name);
+            const finalName = `${baseName}${extension}`;
             const uploadFilename = recordedFile === file
                 ? `recording-${Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("")}.${file.name.split(".").pop()}`
-                : file.name;
+                : finalName;
             const createResponse = await OAuth2APIClient.post(
                 "/api/v1/transcription",
                 {
-                    title: file.name.substring(0, 255),
+                    title: finalName.substring(0, 255),
                     originalFilename: uploadFilename,
                     contentType: file.type || "application/octet-stream",
                     fileSize: file.size,
@@ -507,7 +579,7 @@ function AudioIntelligence() {
                         <div className="audio-intelligence-input-column">
                             <section className="home-panel audio-intelligence-panel" aria-labelledby="audio-recording-heading">
                                 <div className="home-panel-heading">
-                                    <h2 id="audio-recording-heading">Select an Audio Recording</h2>
+                                    <h2 id="audio-recording-heading">Make or Select an Audio Recording</h2>
                                     {/* <p>Choose an audio file or record a conversation, then confirm consent before processing.</p> */}
                                 </div>
 
@@ -575,9 +647,21 @@ function AudioIntelligence() {
                                         role="status"
                                         aria-live="polite"
                                     >
-                                        <p className="audio-intelligence-status-message">
-                                            {status}
-                                        </p>
+                                        {file && statusPhase === "idle" ? (
+                                            <input
+                                                type="text"
+                                                className="audio-intelligence-filename-input"
+                                                aria-label="Recording name"
+                                                value={recordingName}
+                                                maxLength={255}
+                                                onChange={(e) => setRecordingName(e.target.value)}
+                                                style={{ width: "100%" }}
+                                            />
+                                        ) : (
+                                            <p className="audio-intelligence-status-message">
+                                                {status}
+                                            </p>
+                                        )}
                                     </section>
                                 </div>
                             </section>
