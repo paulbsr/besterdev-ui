@@ -81,6 +81,19 @@ function BearerToken() {
     }
   };
 
+  const formatPayload = (payload) => {
+    const formatted = { ...payload };
+    ["iat", "exp", "nbf"].forEach((claim) => {
+      if (typeof formatted[claim] === "number") {
+        formatted[claim] = new Date(formatted[claim] * 1000).toLocaleString("en-IE", {
+          dateStyle: "medium",
+          timeStyle: "medium",
+        });
+      }
+    });
+    return formatted;
+  };
+
   const handleDecodeVendor = () => {
     if (!vendorToken?.BearerToken) {
       toast.error("No vendor token available");
@@ -187,7 +200,7 @@ function BearerToken() {
             <strong>Header:</strong>
             {JSON.stringify(decodedVendor.header, null, 2)}
             {"\n\n"}<strong>Payload:</strong>
-            {JSON.stringify(decodedVendor.payload, null, 2)}
+            {JSON.stringify(formatPayload(decodedVendor.payload), null, 2)}
             {"\n\n"}<strong>Signature:</strong>
             {decodedVendor.signature}
           </div>
@@ -242,7 +255,7 @@ function BearerToken() {
             <strong>Header:</strong>
             {JSON.stringify(decodedAuth0.header, null, 2)}
             {"\n\n"}<strong>Payload:</strong>
-            {JSON.stringify(decodedAuth0.payload, null, 2)}
+            {JSON.stringify(formatPayload(decodedAuth0.payload), null, 2)}
             {"\n\n"}<strong>Signature:</strong>
             {decodedAuth0.signature}
           </div>

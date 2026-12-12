@@ -11,8 +11,8 @@ jest.mock('../MouseoverPopover', () => ({ see }) => <div>{see}</div>);
 
 test('opens the editor for the selected task', () => {
   const tasks = [
-    { id: 12, asms: 113092, taskstatus: 'START', taskname: 'First task' },
-    { id: 34, asms: 113092, taskstatus: 'START', taskname: 'Second task' },
+    { id: 12, asms: 188118, taskstatus: 'START', taskname: 'First task' },
+    { id: 34, asms: 188118, taskstatus: 'START', taskname: 'Second task' },
   ];
   function EditPage() {
     const { task_id } = useParams();
@@ -28,6 +28,18 @@ test('opens the editor for the selected task', () => {
         </Routes>
       </TaskContext.Provider>
     </MemoryRouter>
+  );
+
+  expect(screen.getByRole('heading', { name: 'Project status' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'BesterDev User Stories' })).toBeInTheDocument();
+
+  const projectPanel = screen.getByRole('heading', { name: 'Project status' }).closest('section');
+  const selectedPanel = screen.getByRole('heading', { name: 'BesterDev User Stories' }).closest('section');
+  const metrics = screen.getByLabelText('Task counts');
+
+  expect(projectPanel.closest('.task-status-row')).toContainElement(metrics);
+  expect(projectPanel.compareDocumentPosition(selectedPanel)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
   );
 
   expect(screen.getByRole('link', { name: 'Open task editor for First task' })).toHaveAttribute('href', '/taskedit/12');

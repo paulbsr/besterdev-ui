@@ -70,6 +70,7 @@
 .task-overview-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(88px, 1fr));
+  align-content: start;
   gap: 8px;
 }
 
@@ -129,9 +130,20 @@
 
 .task-overview-board {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 16px;
+}
+
+.task-status-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(472px, 520px);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.task-status-row .task-overview-metrics {
+  align-self: stretch;
 }
 
 .task-projects-panel,
@@ -486,7 +498,7 @@
 
   .task-overview-metrics {
     width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .task-overview-metric {
@@ -515,7 +527,4 @@
     font-size: 25px;
   }
 
-  .task-overview-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }

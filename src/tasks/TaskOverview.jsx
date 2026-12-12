@@ -65,8 +65,8 @@ export default function TaskOverview({
 }) {
   const allTask = useContext(TaskContext) || [];
   const [currentStatus, setCurrentStatus] = useState("START");
-  const [currentAsms, setCurrentAsms] = useState("113092");
-  const [currentName, setCurrentName] = useState("NetworkSecurity");
+  const [currentAsms, setCurrentAsms] = useState("188118");
+  const [currentName, setCurrentName] = useState("BesterDev User Stories");
 
   const statusCounts = allTask.reduce(
     (counts, task) => {
@@ -185,29 +185,6 @@ export default function TaskOverview({
             </p>
           </div>
         </div>
-
-        <div className="task-overview-metrics" aria-label="Task counts">
-          <div className="task-overview-metric">
-            <strong>{allTask.length}</strong>
-            <span>All tasks</span>
-          </div>
-          <div className="task-overview-metric task-metric-start">
-            <strong>{statusCounts.START}</strong>
-            <span>Start</span>
-          </div>
-          <div className="task-overview-metric task-metric-wip">
-            <strong>{statusCounts.WIP}</strong>
-            <span>In progress</span>
-          </div>
-          <div className="task-overview-metric task-metric-problem">
-            <strong>{statusCounts.PROBLEM}</strong>
-            <span>Issues</span>
-          </div>
-          <div className="task-overview-metric task-metric-done">
-            <strong>{statusCounts.DONE}</strong>
-            <span>Done</span>
-          </div>
-        </div>
       </header>
 
       <section className="task-create-panel">
@@ -218,36 +195,61 @@ export default function TaskOverview({
       </section>
 
       <div className="task-overview-board">
-        <section className="task-projects-panel">
-          <div className="task-panel-heading">
-            <div>
-              <h2>Project status</h2>
-              <p>Select a status count to view its tasks.</p>
+        <div className="task-status-row">
+          <section className="task-projects-panel">
+            <div className="task-panel-heading">
+              <div>
+                <h2>Project status</h2>
+                <p>Select a status count to view its tasks.</p>
+              </div>
+            </div>
+            <div className="task-project-matrix-scroll">
+              <table className="Table8 Table8hover task-project-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">Project</th>
+                    {statuses.map((status) => (
+                      <th scope="col" key={status.key}>{status.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from(projectCounters.entries()).map(([projectName, project]) => (
+                    <tr key={projectName}>
+                      <th scope="row">{projectName}</th>
+                      {statuses.map((status) =>
+                        renderStatusCell(projectName, project, status)
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div className="task-overview-metrics" aria-label="Task counts">
+            <div className="task-overview-metric">
+              <strong>{allTask.length}</strong>
+              <span>All tasks</span>
+            </div>
+            <div className="task-overview-metric task-metric-start">
+              <strong>{statusCounts.START}</strong>
+              <span>Start</span>
+            </div>
+            <div className="task-overview-metric task-metric-wip">
+              <strong>{statusCounts.WIP}</strong>
+              <span>In progress</span>
+            </div>
+            <div className="task-overview-metric task-metric-problem">
+              <strong>{statusCounts.PROBLEM}</strong>
+              <span>Issues</span>
+            </div>
+            <div className="task-overview-metric task-metric-done">
+              <strong>{statusCounts.DONE}</strong>
+              <span>Done</span>
             </div>
           </div>
-          <div className="task-project-matrix-scroll">
-            <table className="Table8 Table8hover task-project-matrix">
-              <thead>
-                <tr>
-                  <th scope="col">Project</th>
-                  {statuses.map((status) => (
-                    <th scope="col" key={status.key}>{status.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from(projectCounters.entries()).map(([projectName, project]) => (
-                  <tr key={projectName}>
-                    <th scope="row">{projectName}</th>
-                    {statuses.map((status) =>
-                      renderStatusCell(projectName, project, status)
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        </div>
 
         <section className="task-selected-panel">
           <header className="task-panel-heading task-selected-heading">
@@ -291,7 +293,7 @@ export default function TaskOverview({
               <div className="task-overview-empty">
                 No {currentStatus.toLowerCase()} tasks for this project.
               </div>
-            )}
+                    )}
           </div>
         </section>
       </div>
