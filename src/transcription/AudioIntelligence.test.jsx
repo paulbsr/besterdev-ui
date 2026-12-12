@@ -64,6 +64,8 @@ test('lists available transcriptions and loads a selected transcript and analysi
       transcriptText: 'First available transcript.',
       summary: 'Meeting agenda details.',
       keyPoints: ['Discussed the schedule.'],
+      topics: ['Scheduling'],
+      entities: [{ name: 'Acme', type: 'organization' }],
     },
   });
 
@@ -76,6 +78,7 @@ test('lists available transcriptions and loads a selected transcript and analysi
     'Date',
     'Duration',
     'Size',
+    'Listen',
   ]);
   expect(within(table).getByText('one')).toBeInTheDocument();
   expect(within(table).getByText('2026-12-10T20:18')).toBeInTheDocument();
@@ -93,6 +96,10 @@ test('lists available transcriptions and loads a selected transcript and analysi
   expect(screen.getByText('Meeting agenda details.')).toBeInTheDocument();
   expect(screen.getByText('Discussed the schedule.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Summary' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
+  expect(screen.getByText('Scheduling')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Entities' })).toBeInTheDocument();
+  expect(screen.getByText('Acme')).toBeInTheDocument();
   expect(within(table).getByRole('button', { name: 'Meeting notes' })).toHaveAttribute('aria-pressed', 'true');
   expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/transcription', {
     caller: 'AudioIntelligence',
@@ -146,7 +153,7 @@ test('shows idle, processing and success states and resets on file selection', a
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
 
   render(<AudioIntelligence />);
-  const recordingCard = within(screen.getByRole('region', { name: 'Select an Audio Recording' }));
+  const recordingCard = within(screen.getByRole('region', { name: 'Make or Select an Audio Recording' }));
   expect(recordingCard.getByRole('status')).toBeInTheDocument();
   expect(recordingCard.getByRole('button', { name: 'Start processing' })).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--idle');
@@ -246,6 +253,36 @@ describe('browser recording', () => {
     const controls = bar.getAllByRole('button');
     expect(controls.map(button => button.textContent)).toEqual(['Record', 'Pause', 'Stop']);
     expect(controls[2].compareDocumentPosition(bar.getByLabelText('Select audio file')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('warns before leaving while recording or paused, and removes the warning when stopped or unmounted', async () => {
+    const shouldWarn = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    const { unmount } = render(<AudioIntelligence />);
+    expect(shouldWarn()).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pause' })).toBeEnabled());
+    expect(shouldWarn()).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(shouldWarn()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(shouldWarn()).toBe(true);
+
+    recorder.finalChunk = new Blob(['audio'], { type: 'audio/webm;codecs=opus' });
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    await screen.findByLabelText('Recording playback');
+    expect(shouldWarn()).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pause' })).toBeEnabled());
+    expect(shouldWarn()).toBe(true);
+    unmount();
+    expect(shouldWarn()).toBe(false);
   });
 
   test('records, previews and submits through the existing workflow', async () => {

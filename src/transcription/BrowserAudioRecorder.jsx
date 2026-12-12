@@ -36,6 +36,16 @@ function BrowserAudioRecorder({ disabled, maxFileSize, onActiveChange, onStart, 
         return () => clearInterval(timer);
     }, [phase]);
 
+    useEffect(() => {
+        if (phase !== "recording" && phase !== "paused" && phase !== "stopping") return undefined;
+        const warnBeforeUnload = (event) => {
+            event.preventDefault();
+            event.returnValue = "";
+        };
+        window.addEventListener("beforeunload", warnBeforeUnload);
+        return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+    }, [phase]);
+
     const startRecording = async () => {
         if (pendingRef.current) return;
         setError("");

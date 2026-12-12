@@ -79,8 +79,6 @@ const getErrorMessage = (error) => {
 // ANALYSIS DISPLAY
 // =====================================================
 
-const HIDDEN_ANALYSIS_FIELDS = ["topics", "entities"];
-
 const createTaskFromActionItem = async (description) => {
     const targetDate = new Date();
     targetDate.setDate(targetDate.getDate() + 7);
@@ -195,7 +193,7 @@ function AnalysisDisplay({ data }) {
 
     return (
         <div>
-            {Object.entries(data).filter(([key]) => !HIDDEN_ANALYSIS_FIELDS.includes(key)).map(([key, value]) => (
+            {Object.entries(data).map(([key, value]) => (
                 <div key={key} style={{ marginBottom: "15px" }}>
                     <h4>{formatLabel(key)}</h4>
                     {key === "actionItems" && Array.isArray(value) && value.length > 0
@@ -296,7 +294,7 @@ function AudioIntelligence() {
                 throw new Error("The API returned an invalid transcript.");
             }
             setTranscript(formatTranscriptSentences(detail.transcriptText || ""));
-            const analysisFields = ["summary", "keyPoints", "decisions", "actionItems"];
+            const analysisFields = ["summary", "keyPoints", "decisions", "actionItems", "topics", "entities"];
             const savedAnalysis = Object.fromEntries(
                 analysisFields.filter(key => detail[key] != null).map(key => [key, detail[key]])
             );
