@@ -63,6 +63,66 @@ test('clears the conversation search query and results', async () => {
   expect(screen.queryByText('No matching conversations found.')).not.toBeInTheDocument();
 });
 
+test('highlights literal submitted phrases in search excerpts', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [] })
+    .mockResolvedValueOnce({
+      data: {
+        results: [
+          { recordingId: 'one', content: 'C++ planning and c++ review.' },
+          { recordingId: 'two', content: 'A related conversation.' },
+        ],
+      },
+    })
+    .mockResolvedValueOnce({
+      data: { results: [{ recordingId: 'two', content: 'A related conversation.' }] },
+    });
+
+  render(<AudioIntelligence />);
+  const searchInput = screen.getByLabelText('Search conversations');
+  fireEvent.change(searchInput, { target: { value: '  C++  ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  const firstMatch = await screen.findByText('C++', { selector: 'mark' });
+  const excerpt = firstMatch.closest('p');
+  expect(Array.from(excerpt.querySelectorAll('mark'), mark => mark.textContent)).toEqual(['C++', 'c++']);
+  expect(screen.getByText('A related conversation.').querySelector('mark')).toBeNull();
+
+  fireEvent.change(searchInput, { target: { value: 'related' } });
+  expect(excerpt.querySelectorAll('mark')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(await screen.findByText('related', { selector: 'mark' })).toBeInTheDocument();
+  expect(screen.queryByText('C++', { selector: 'mark' })).not.toBeInTheDocument();
+});
+
+test('highlights the submitted search phrase in an opened transcript and clears it', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [{ id: 'one', title: 'Meeting' }] })
+    .mockResolvedValueOnce({
+      data: { results: [{ recordingId: 'one', content: 'C++ planning.' }] },
+    })
+    .mockResolvedValueOnce({
+      data: { transcriptText: 'C++ planning. We discussed c++ again.' },
+    });
+
+  render(<AudioIntelligence />);
+  const searchInput = screen.getByLabelText('Search conversations');
+  fireEvent.change(searchInput, { target: { value: 'C++' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Open conversation' }));
+
+  const transcript = screen.getByRole('heading', { name: 'Transcript' })
+    .closest('section').querySelector('.audio-intelligence-transcript');
+  await waitFor(() => expect(transcript.querySelectorAll('mark')).toHaveLength(2));
+  expect(Array.from(transcript.querySelectorAll('mark'), mark => mark.textContent)).toEqual(['C++', 'c++']);
+  const transcriptText = transcript.textContent;
+  fireEvent.change(searchInput, { target: { value: 'planning' } });
+  expect(transcript.querySelectorAll('mark')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(transcript.querySelectorAll('mark')).toHaveLength(0);
+  expect(transcript.textContent).toBe(transcriptText);
+});
+
 test('filters conversation search results by recording', async () => {
   OAuth2APIClient.get
     .mockResolvedValueOnce({

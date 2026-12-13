@@ -76,6 +76,43 @@
   content: none;
 }
 
+.upcoming-events .calendar-task {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.upcoming-events .calendar-task--start {
+  color: #c1c3c6;
+}
+
+.upcoming-events .calendar-task--wip {
+  color: #83b7ff;
+}
+
+.upcoming-events .calendar-task--problem {
+  color: #f29b9b;
+}
+
+.upcoming-events .calendar-task strong {
+  font-weight: inherit;
+}
+
+.upcoming-events .calendar-task .calendar-task-details {
+  display: inline;
+  color: inherit;
+}
+
+.upcoming-events .calendar-task:focus-visible {
+  outline: 2px solid var(--home-accent, #ff855f);
+  outline-offset: 2px;
+}
+
 .upcoming-event {
   display: grid;
   grid-template-columns: 96px 67px minmax(0, 1fr);

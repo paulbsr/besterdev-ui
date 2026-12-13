@@ -558,6 +558,13 @@
   white-space: pre-wrap;
 }
 
+.audio-intelligence-search-excerpt mark,
+.audio-intelligence-transcript mark {
+  border-radius: 2px;
+  background: #ffe08a;
+  color: #172033;
+}
+
 .audio-intelligence-search-error {
   color: #e05252;
 }

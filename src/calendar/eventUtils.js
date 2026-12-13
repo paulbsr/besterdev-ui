@@ -1,3 +1,28 @@
+import { parseTaskDate } from '../tasks/taskDate';
+
+export const TASKS_URL = '/api/v1/tasks';
+export const taskStatusLabels = { START: 'Start', WIP: 'In progress', PROBLEM: 'Issue' };
+
+export function dateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function calendarTasks(data) {
+  if (!Array.isArray(data)) throw new Error('The task API returned an unexpected response.');
+  const items = [];
+  let undatedCount = 0;
+  data.forEach((task) => {
+    if (!task || !Object.prototype.hasOwnProperty.call(taskStatusLabels, task.taskstatus)) return;
+    const date = parseTaskDate(task.tasktargetdate);
+    if (!date) {
+      undatedCount += 1;
+      return;
+    }
+    items.push({ ...task, date: dateKey(date) });
+  });
+  return { items, undatedCount };
+}
+
 // Days ascending; within a day, earliest start time first and all-day events last.
 export function compareEvents(a, b) {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;

@@ -39,7 +39,70 @@ test('requests the next 7 days and groups events by date', async () => {
 test('shows an empty message when there are no events', async () => {
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
-  expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
+  expect(await screen.findByText('No events or tasks in the next 7 days.')).toBeInTheDocument();
+});
+
+test('shows active tasks due in the next seven days alongside events', async () => {
+  OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
+    data: url === '/api/v1/tasks' ? [
+      { id: 1, taskname: 'Prepare notes', taskowner: 'Alex', taskstatus: 'START', tasktargetdate: '2024-02-15' },
+      { id: 2, taskname: 'Implement feature', taskowner: 'Sam', taskstatus: 'WIP', tasktargetdate: [2024, 2, 16] },
+      { id: 3, taskname: 'Fix issue', taskowner: 'Pat', taskstatus: 'PROBLEM', tasktargetdate: '2024-02-21' },
+      { id: 4, taskname: 'Done', taskstatus: 'DONE', tasktargetdate: '2024-02-16' },
+      { id: 5, taskname: 'Past', taskstatus: 'START', tasktargetdate: '2024-02-14' },
+      { id: 6, taskname: 'Later', taskstatus: 'WIP', tasktargetdate: '2024-02-22' },
+    ] : [{ id: 2, date: '2024-02-16', title: 'Meeting' }],
+  }));
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+
+  const start = await screen.findByRole('link', { name: /Prepare notes/ });
+  expect(start).toHaveClass('calendar-task--start');
+  expect(start).toHaveAttribute('href', '/taskedit/1');
+  expect(start).toHaveTextContent('Start · Alex');
+  const wip = screen.getByRole('link', { name: /Implement feature/ });
+  expect(wip).toHaveClass('calendar-task--wip');
+  expect(screen.getByRole('link', { name: /Fix issue/ })).toHaveClass('calendar-task--problem');
+  const meeting = screen.getByRole('button', { name: /Meeting/ });
+  expect(meeting).toBeInTheDocument();
+  expect(wip.closest('li').parentElement).toBe(meeting.closest('li').parentElement);
+  expect(wip.closest('ol')).toBeInTheDocument();
+  expect(screen.queryByText('Done')).not.toBeInTheDocument();
+  expect(screen.queryByText('Past')).not.toBeInTheDocument();
+  expect(screen.queryByText('Later')).not.toBeInTheDocument();
+  expect(OAuth2APIClient.post).not.toHaveBeenCalled();
+});
+
+test('shows task-only days and reports task failures without hiding events', async () => {
+  OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
+    data: url === '/api/v1/tasks'
+      ? [{ id: 1, taskname: 'Task only', taskstatus: 'START', tasktargetdate: '2024-02-16' }]
+      : [],
+  }));
+  const { unmount } = render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+  expect(await screen.findByRole('link', { name: /Task only/ })).toBeInTheDocument();
+  expect(screen.getByText('Friday 16 February')).toBeInTheDocument();
+  expect(screen.queryByText('No events or tasks in the next 7 days.')).not.toBeInTheDocument();
+  unmount();
+
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  OAuth2APIClient.get.mockImplementation((url) => url === '/api/v1/tasks'
+    ? Promise.reject(new Error('fail'))
+    : Promise.resolve({ data: [{ id: 1, date: '2024-02-16', title: 'Meeting' }] }));
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load tasks.');
+  expect(screen.getByRole('button', { name: 'Meeting' })).toBeInTheDocument();
+  jest.restoreAllMocks();
+});
+
+test('shows tasks even if events fail to load', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  OAuth2APIClient.get.mockImplementation((url) => url === '/api/v1/tasks'
+    ? Promise.resolve({ data: [{ id: 1, taskname: 'Task only', taskstatus: 'WIP', tasktargetdate: '2024-02-16' }] })
+    : Promise.reject(new Error('fail')));
+  render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load events.');
+  expect(screen.getByRole('link', { name: /Task only/ })).toBeInTheDocument();
+  jest.restoreAllMocks();
 });
 
 test('marks events as past when their end time is reached', async () => {
@@ -127,7 +190,7 @@ test('deletes an event with the Delete button', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: 'Dentist' }));
   fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-  expect(await screen.findByText('No events in the next 7 days.')).toBeInTheDocument();
+  expect(await screen.findByText('No events or tasks in the next 7 days.')).toBeInTheDocument();
   expect(OAuth2APIClient.delete).toHaveBeenCalledWith('/api/v1/calendar/events/1');
 });
 

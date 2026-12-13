@@ -41,6 +41,24 @@ const formatFileSize = (bytes) => {
     return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 };
 
+const highlightSearchPhrase = (text, phrase) => {
+    if (!phrase) return text;
+
+    const pattern = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    const parts = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(text)) !== null) {
+        parts.push(text.slice(lastIndex, match.index));
+        parts.push(<mark key={match.index}>{match[0]}</mark>);
+        lastIndex = pattern.lastIndex;
+    }
+
+    parts.push(text.slice(lastIndex));
+    return parts;
+};
+
 const formatTranscriptSentences = (text) => {
     const trimmedText = text.trim();
 
@@ -283,6 +301,7 @@ function AudioIntelligence() {
     // =================================================
 
     const [searchQuery, setSearchQuery] = useState("");
+    const [submittedSearchQuery, setSubmittedSearchQuery] = useState("");
     const [searchRecordingId, setSearchRecordingId] = useState("");
     const [searchMode, setSearchMode] = useState("HYBRID");
     const [searchResults, setSearchResults] = useState([]);
@@ -401,6 +420,7 @@ function AudioIntelligence() {
         setSearchLoading(true);
         setSearchError("");
         setSearchResults([]);
+        setSubmittedSearchQuery(query);
         setSearchPerformed(true);
 
         try {
@@ -446,6 +466,7 @@ function AudioIntelligence() {
     const handleClearSearch = () => {
         searchRequestRef.current += 1;
         setSearchQuery("");
+        setSubmittedSearchQuery("");
         setSearchRecordingId("");
         setSearchResults([]);
         setSearchError("");
@@ -861,7 +882,7 @@ function AudioIntelligence() {
                                 <div className="audio-intelligence-transcript">
                                     {transcript ? (
                                         transcript.split("\n").filter(line => line.trim()).map((line, index) => (
-                                            <p key={index}>{line}</p>
+                                            <p key={index}>{highlightSearchPhrase(line, submittedSearchQuery)}</p>
                                         ))
                                     ) : (
                                         <p className="audio-intelligence-transcript-empty">
@@ -1077,7 +1098,9 @@ function AudioIntelligence() {
                                                         </span>
                                                     </div>
 
-                                                    <p className="audio-intelligence-search-excerpt">{excerpt}</p>
+                                                    <p className="audio-intelligence-search-excerpt">
+                                                        {highlightSearchPhrase(excerpt, submittedSearchQuery)}
+                                                    </p>
 
                                                     <button
                                                         type="button"

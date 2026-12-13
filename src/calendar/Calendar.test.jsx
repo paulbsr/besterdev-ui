@@ -75,9 +75,55 @@ test('shows an event description and the + button opens the add form for that da
 
 test('shows an error when events cannot be loaded', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  OAuth2APIClient.get.mockRejectedValue(new Error('fail'));
+  OAuth2APIClient.get.mockImplementation((url) => url === '/api/v1/calendar/events'
+    ? Promise.reject(new Error('fail'))
+    : Promise.resolve({ data: [] }));
   render(<Calendar />);
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load calendar events');
+});
+
+test('shows active tasks on their target dates without creating calendar events', async () => {
+  OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
+    data: url === '/api/v1/tasks' ? [
+      { id: 1, taskname: 'Prepare notes', taskowner: 'Alex', taskstatus: 'START', tasktargetdate: '2024-02-10' },
+      { id: 2, taskname: 'Implement feature', taskowner: 'Sam', taskstatus: 'WIP', tasktargetdate: [2024, 2, 10] },
+      { id: 3, taskname: 'Fix issue', taskowner: 'Pat', taskstatus: 'PROBLEM', tasktargetdate: '2024-03-01T00:00:00' },
+      { id: 4, taskname: 'Completed task', taskstatus: 'DONE', tasktargetdate: '2024-02-10' },
+      { id: 5, taskname: 'Invalid date', taskstatus: 'START', tasktargetdate: '2024-02-30' },
+    ] : [{ id: 1, date: '2024-02-10', title: 'Meeting' }],
+  }));
+  render(<Calendar />);
+
+  const taskLink = await screen.findByRole('link', { name: /Prepare notes/ });
+  expect(taskLink).toHaveAttribute('href', '/taskedit/1');
+  expect(taskLink).toHaveClass('calendar-task--start');
+  expect(taskLink).toHaveTextContent('Start · Alex');
+  const wip = screen.getByRole('link', { name: /Implement feature/ });
+  expect(wip).toHaveClass('calendar-task--wip');
+  expect(wip).toHaveTextContent('In progress · Sam');
+  expect(screen.getByRole('button', { name: /10 February 2024, 1 event: Meeting, 2 tasks: Prepare notes, Implement feature/ })).toBeInTheDocument();
+  expect(screen.queryByText('Completed task')).not.toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('1 active task has a missing or invalid target date');
+  expect(screen.queryByRole('form', { name: 'Edit event' })).not.toBeInTheDocument();
+  expect(OAuth2APIClient.post).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+  const issue = await screen.findByRole('link', { name: /Fix issue/ });
+  expect(issue).toHaveClass('calendar-task--problem');
+  expect(issue).toHaveTextContent('Issue · Pat');
+  expect(screen.getByRole('button', { name: /1 March 2024, 0 events, 1 task: Fix issue/ })).toBeInTheDocument();
+  expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/tasks');
+});
+
+test('reports task load errors without hiding calendar events', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  OAuth2APIClient.get.mockImplementation((url) => url === '/api/v1/tasks'
+    ? Promise.reject(new Error('fail'))
+    : Promise.resolve({ data: [{ id: 1, date: '2024-02-10', title: 'Meeting' }] }));
+  render(<Calendar />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load tasks for the calendar');
+  expect(await screen.findByText('Meeting')).toBeInTheDocument();
 });
 
 test('clicking an event opens all fields for editing, saves, deletes and cancels', async () => {

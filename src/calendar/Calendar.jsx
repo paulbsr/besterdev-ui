@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { MdAdd, MdCalendarMonth, MdChevronLeft, MdChevronRight } from 'react-icons/md';
-import { eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
+import { TASKS_URL, calendarTasks, dateKey, eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
+import CalendarTask from './CalendarTask';
 import EventNameField from './EventNameField';
 import EventTimeField from './EventTimeField';
 
@@ -9,10 +10,6 @@ const EVENTS_URL = '/api/v1/calendar/events';
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-function dateKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
 
 export default function Calendar() {
   const [today, setToday] = useState(() => new Date());
@@ -24,6 +21,7 @@ export default function Calendar() {
   const [description, setDescription] = useState('');
   const [formKey, setFormKey] = useState(0);
   const [calendar, setCalendar] = useState({ events: [], error: '' });
+  const [tasks, setTasks] = useState({ items: [], undatedCount: 0, error: '' });
   const [formError, setFormError] = useState('');
   const [editing, setEditing] = useState(null);
   const firstDayOffset = (month.getDay() + 6) % 7;
@@ -69,6 +67,20 @@ export default function Calendar() {
       });
     return () => { cancelled = true; };
   }, [monthStart, monthEnd]);
+
+  useEffect(() => {
+    let cancelled = false;
+    OAuth2APIClient.get(TASKS_URL)
+      .then((response) => {
+        const { items, undatedCount } = calendarTasks(response.data);
+        if (!cancelled) setTasks({ items, undatedCount, error: '' });
+      })
+      .catch((error) => {
+        console.error('Unable to load calendar tasks:', error);
+        if (!cancelled) setTasks({ items: [], undatedCount: 0, error: 'Unable to load tasks for the calendar. Please try again.' });
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const addEvent = async (event) => {
     event.preventDefault();
@@ -153,13 +165,19 @@ export default function Calendar() {
           <div>
             <p className="calendar-eyebrow">PERSONAL PLANNING</p>
             <h1>Calendar</h1>
-            <p className="calendar-subtitle">Select a day to add and view events.</p>
+            <p className="calendar-subtitle">Select a day to add and view events. Active tasks appear on their target dates.</p>
           </div>
         </div>
         
       </header>
 
       {calendar.error && <p className="calendar-error" role="alert">{calendar.error}</p>}
+      {tasks.error && <p className="calendar-error" role="alert">{tasks.error}</p>}
+      {tasks.undatedCount > 0 && (
+        <p className="calendar-error" role="status">
+          {tasks.undatedCount} active {tasks.undatedCount === 1 ? 'task has' : 'tasks have'} a missing or invalid target date and cannot be shown.
+        </p>
+      )}
 
         <section className="calendar-panel" aria-label="Monthly calendar">
           <div className="calendar-toolbar">
@@ -184,13 +202,15 @@ export default function Calendar() {
                 const date = new Date(month.getFullYear(), month.getMonth(), day);
                 const key = dateKey(date);
                 const dayEvents = sortEvents(calendar.events.filter((event) => event.date === key));
+                const dayTasks = tasks.items.filter((task) => task.date === key);
                 const eventNames = dayEvents.map((event) => event.title).join(', ');
+                const taskNames = dayTasks.map((task) => task.taskname || 'Untitled task').join(', ');
                 return (
                   <div key={key} onClick={() => selectDate(date)} className={`calendar-day${key === selectedDate ? ' is-selected' : ''}${key === dateKey(today) ? ' is-today' : ''}`}>
                     <button
                       type="button"
                       className="calendar-day-select"
-                      aria-label={`${dateFormat.format(date)}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}${eventNames ? `: ${eventNames}` : ''}`}
+                      aria-label={`${dateFormat.format(date)}, ${dayEvents.length} ${dayEvents.length === 1 ? 'event' : 'events'}${eventNames ? `: ${eventNames}` : ''}${dayTasks.length ? `, ${dayTasks.length} ${dayTasks.length === 1 ? 'task' : 'tasks'}: ${taskNames}` : ''}`}
                       aria-pressed={key === selectedDate}
                     >
                       <span className="calendar-day-number">{day}</span>
@@ -237,6 +257,9 @@ export default function Calendar() {
                             {event.description && <span className="calendar-event-description"> {event.description}</span>}
                           </button>
                         )
+                      ))}
+                      {dayTasks.map((task, index) => (
+                        <CalendarTask task={task} key={task.id != null ? `task-${task.id}` : `task-missing-${index}`} />
                       ))}
                     </div>
                     {/* <p className="calendar-event-hint">Enter to save, clear to delete, Esc to cancel</p> */}

@@ -1,0 +1,40 @@
+.calendar-task {
+  display: block;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid;
+  border-radius: 5px;
+  color: var(--home-text, #e6ebf2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.calendar-task--start {
+  border-color: rgba(193, 195, 198, 0.22);
+  background: rgba(193, 195, 198, 0.14);
+}
+
+.calendar-task--wip {
+  border-color: #5688c8;
+  background: #1b3e76;
+  color: #e6ebf2;
+}
+
+.calendar-task--problem {
+  border-color: rgba(233, 120, 120, 0.3);
+  background: rgba(233, 120, 120, 0.18);
+}
+
+a.calendar-task:hover {
+  filter: brightness(1.12);
+}
+
+.calendar-task-details {
+  display: block;
+  color: var(--home-muted, #a0aec0);
+}
+
+.calendar-task--wip .calendar-task-details {
+  color: #c4d6ef;
+}

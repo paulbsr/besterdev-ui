@@ -4,16 +4,13 @@ import { MdAdd } from 'react-icons/md';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import EventNameField from './EventNameField';
 import EventTimeField from './EventTimeField';
-import { eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
+import CalendarTask from './CalendarTask';
+import { TASKS_URL, calendarTasks, dateKey, eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
 import './UpcomingEvents.css';
 
 const DAYS_AHEAD = 7;
 const EVENTS_URL = '/api/v1/calendar/events';
 const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-
-function dateKey(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
 
 function formatDateKey(key) {
   const [year, month, day] = key.split('-').map(Number);
@@ -22,6 +19,7 @@ function formatDateKey(key) {
 
 export default function UpcomingEvents() {
   const [state, setState] = useState({ status: 'loading', events: [] });
+  const [tasks, setTasks] = useState({ status: 'loading', items: [], undatedCount: 0 });
   const [now, setNow] = useState(() => Date.now());
   // editing.id is null while a new event is being added.
   const [editing, setEditing] = useState(null);
@@ -42,6 +40,20 @@ export default function UpcomingEvents() {
       .catch((error) => {
         console.error('Unable to load upcoming events:', error);
         if (!cancelled) setState({ status: 'error', events: [] });
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    OAuth2APIClient.get(TASKS_URL)
+      .then((response) => {
+        const { items, undatedCount } = calendarTasks(response.data);
+        if (!cancelled) setTasks({ status: 'ready', items, undatedCount });
+      })
+      .catch((error) => {
+        console.error('Unable to load upcoming tasks:', error);
+        if (!cancelled) setTasks({ status: 'error', items: [], undatedCount: 0 });
       });
     return () => { cancelled = true; };
   }, []);
@@ -121,25 +133,48 @@ export default function UpcomingEvents() {
     }
   };
 
-  if (state.status === 'loading') return <p className="upcoming-events-message">Loading events…</p>;
-  if (state.status === 'error') return <p className="upcoming-events-message" role="alert">Unable to load events.</p>;
+  if (state.status === 'loading' && tasks.status === 'loading') return <p className="upcoming-events-message">Loading events and tasks…</p>;
 
   const adding = editing?.id === null;
-  const todayKey = dateKey(new Date());
-  if (state.events.length === 0 && !adding) {
+  const today = new Date(now);
+  const todayKey = dateKey(today);
+  const endKey = dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + DAYS_AHEAD - 1));
+  const upcomingTasks = tasks.items.filter((task) => task.date >= todayKey && task.date <= endKey);
+  const notices = (
+    <>
+      {state.status === 'loading' && <p className="upcoming-events-message">Loading events…</p>}
+      {tasks.status === 'loading' && <p className="upcoming-events-message">Loading tasks…</p>}
+      {state.status === 'error' && <p className="upcoming-events-message" role="alert">Unable to load events.</p>}
+      {tasks.status === 'error' && <p className="upcoming-events-message" role="alert">Unable to load tasks.</p>}
+      {tasks.undatedCount > 0 && (
+        <p className="upcoming-events-message" role="status">
+          {tasks.undatedCount} active {tasks.undatedCount === 1 ? 'task has' : 'tasks have'} a missing or invalid target date and cannot be shown.
+        </p>
+      )}
+    </>
+  );
+  if (state.events.length === 0 && upcomingTasks.length === 0 && !adding) {
     return (
-      <div className="upcoming-events-empty">
-        <p className="upcoming-events-message">No events in the next 7 days.</p>
-        <AddButton label={`Add event on ${formatDateKey(todayKey)}`} onClick={() => startAdd(todayKey)} />
-      </div>
+      <>
+        {notices}
+        <div className="upcoming-events-empty">
+          {state.status === 'ready' && tasks.status === 'ready' && (
+            <p className="upcoming-events-message">No events or tasks in the next 7 days.</p>
+          )}
+          {state.status === 'ready' && <AddButton label={`Add event on ${formatDateKey(todayKey)}`} onClick={() => startAdd(todayKey)} />}
+        </div>
+      </>
     );
   }
 
   const byDate = sortEvents(state.events).reduce((groups, event) => {
-    (groups[event.date] = groups[event.date] || []).push(event);
+    (groups[event.date] = groups[event.date] || { events: [], tasks: [] }).events.push(event);
     return groups;
   }, {});
-  if (adding && !byDate[editing.date]) byDate[editing.date] = [];
+  upcomingTasks.forEach((task) => {
+    (byDate[task.date] = byDate[task.date] || { events: [], tasks: [] }).tasks.push(task);
+  });
+  if (adding && !byDate[editing.date]) byDate[editing.date] = { events: [], tasks: [] };
 
   const renderForm = () => (
     <form
@@ -182,6 +217,8 @@ export default function UpcomingEvents() {
   );
 
   return (
+    <>
+    {notices}
     <ul className="upcoming-events">
       {Object.keys(byDate).sort().map((date) => {
         const heading = formatDateKey(date);
@@ -191,9 +228,9 @@ export default function UpcomingEvents() {
               <Link to="/calendar" className="upcoming-events-date">{heading}</Link>
               <AddButton label={`Add event on ${heading}`} onClick={() => startAdd(date)} disabled={saving} />
             </div>
-            <DayTimeline events={byDate[date]} />
+            {byDate[date].events.length > 0 && <DayTimeline events={byDate[date].events} />}
             <ol>
-              {byDate[date].map((event) => (
+              {byDate[date].events.map((event) => (
                 <li key={event.id} className={editing?.id === event.id ? 'is-editing' : undefined}>
                   {editing?.id === event.id ? renderForm() : (
                     <button
@@ -210,12 +247,18 @@ export default function UpcomingEvents() {
                   )}
                 </li>
               ))}
+              {byDate[date].tasks.map((task, index) => (
+                <li key={task.id != null ? `task-${task.id}` : `task-missing-${index}`}>
+                  <CalendarTask task={task} />
+                </li>
+              ))}
               {adding && editing.date === date && <li className="is-editing">{renderForm()}</li>}
             </ol>
           </li>
         );
       })}
     </ul>
+    </>
   );
 }
 
