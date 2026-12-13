@@ -36,12 +36,81 @@ function selectFile() {
   });
 }
 
+test('clears the conversation search query and results', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [] })
+    .mockResolvedValueOnce({
+      data: {
+        results: [{
+          recordingId: 'one',
+          originalFilename: 'meeting.mp3',
+          content: 'Found transcript excerpt.',
+          matchType: 'HYBRID',
+        }],
+      },
+    });
+
+  render(<AudioIntelligence />);
+  const searchInput = screen.getByLabelText('Search conversations');
+  fireEvent.change(searchInput, { target: { value: 'meeting' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByText('Found transcript excerpt.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+
+  expect(searchInput).toHaveValue('');
+  expect(screen.queryByText('Found transcript excerpt.')).not.toBeInTheDocument();
+  expect(screen.queryByText('No matching conversations found.')).not.toBeInTheDocument();
+});
+
+test('filters conversation search results by recording', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({
+      data: [
+        { id: 'one', originalFilename: 'meeting.mp3' },
+        { id: 'two', originalFilename: 'interview.mp3' },
+      ],
+    })
+    .mockResolvedValueOnce({
+      data: {
+        results: [
+          { recordingId: 'one', content: 'Meeting result.' },
+          { recordingId: 'two', content: 'Interview result.' },
+        ],
+      },
+    });
+
+  render(<AudioIntelligence />);
+  const recordingFilter = screen.getByLabelText('Recording to search');
+  await screen.findByRole('option', { name: 'meeting.mp3' });
+
+  fireEvent.change(screen.getByLabelText('Search conversations'), {
+    target: { value: 'conversation' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  expect(await screen.findByText('Meeting result.')).toBeInTheDocument();
+  expect(screen.getByText('Interview result.')).toBeInTheDocument();
+
+  fireEvent.change(recordingFilter, { target: { value: 'two' } });
+  expect(screen.queryByText('Meeting result.')).not.toBeInTheDocument();
+  expect(screen.getByText('Interview result.')).toBeInTheDocument();
+
+  fireEvent.change(recordingFilter, { target: { value: '' } });
+  expect(screen.getByText('Meeting result.')).toBeInTheDocument();
+  expect(screen.getByText('Interview result.')).toBeInTheDocument();
+
+  fireEvent.change(recordingFilter, { target: { value: 'two' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  expect(recordingFilter).toHaveValue('');
+});
+
 test('lists available transcriptions and loads a selected transcript and analysis', async () => {
   OAuth2APIClient.get.mockResolvedValueOnce({
     data: [
       {
         id: 'one',
         title: 'Meeting notes',
+        originalFilename: 'meeting-notes.mp3',
         createdAt: '2026-12-10T20:18:42.123Z',
         durationSeconds: 3725,
         fileSize: 1572864,
@@ -64,7 +133,7 @@ test('lists available transcriptions and loads a selected transcript and analysi
       transcriptText: 'First available transcript.',
       summary: 'Meeting agenda details.',
       keyPoints: ['Discussed the schedule.'],
-      topics: ['Scheduling'],
+      topics: ['Scheduling', { name: 'Budget review', category: 'Finance' }],
       entities: [{ name: 'Acme', type: 'organization' }],
     },
   });
@@ -95,11 +164,25 @@ test('lists available transcriptions and loads a selected transcript and analysi
   expect(await screen.findByText('First available transcript.')).toBeInTheDocument();
   expect(screen.getByText('Meeting agenda details.')).toBeInTheDocument();
   expect(screen.getByText('Discussed the schedule.')).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('heading', { name: 'Transcript' }).parentElement)
+      .getByText('meeting-notes.mp3')
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('heading', { name: 'Analysis results' }).parentElement)
+      .getByText('meeting-notes.mp3')
+  ).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Summary' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
   expect(screen.getByText('Scheduling')).toBeInTheDocument();
+  const topicRow = screen.getByText('Budget review').closest('.audio-intelligence-analysis-item-row');
+  expect(within(topicRow).getByText('Finance')).toBeInTheDocument();
+  expect(within(topicRow).getByText('Category:')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Entities' })).toBeInTheDocument();
   expect(screen.getByText('Acme')).toBeInTheDocument();
+  const entityRow = screen.getByText('Acme').closest('.audio-intelligence-analysis-item-row');
+  expect(within(entityRow).queryByText('organization')).not.toBeInTheDocument();
+  expect(within(entityRow).queryByText('Category:')).not.toBeInTheDocument();
   expect(within(table).getByRole('button', { name: 'Meeting notes' })).toHaveAttribute('aria-pressed', 'true');
   expect(OAuth2APIClient.get).toHaveBeenCalledWith('/api/v1/transcription', {
     caller: 'AudioIntelligence',

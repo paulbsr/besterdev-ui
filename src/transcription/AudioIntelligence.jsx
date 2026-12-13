@@ -164,6 +164,47 @@ function AnalysisDisplay({ data }) {
         return String(value);
     };
 
+    const renderNamedItems = (items, showCategory) => {
+        if (!Array.isArray(items)) {
+            return renderValue(items);
+        }
+
+        if (items.length === 0) {
+            return <span>None</span>;
+        }
+
+        return (
+            <ul className="audio-intelligence-analysis-items">
+                {items.map((item, index) => {
+                    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+                        return <li key={index}>{renderValue(item)}</li>;
+                    }
+
+                    const { name, category, type, ...details } = item;
+                    const itemCategory = showCategory ? category ?? type : null;
+
+                    return (
+                        <li key={index}>
+                            <div className="audio-intelligence-analysis-item-row">
+                                {name != null && (
+                                    <span><strong>Name:</strong> {renderValue(name)}</span>
+                                )}
+                                {itemCategory != null && (
+                                    <span><strong>Category:</strong> {renderValue(itemCategory)}</span>
+                                )}
+                                {Object.entries(details).map(([key, value]) => (
+                                    <span key={key}>
+                                        <strong>{formatLabel(key)}:</strong> {renderValue(value)}
+                                    </span>
+                                ))}
+                            </div>
+                        </li>
+                    );
+                })}
+            </ul>
+        );
+    };
+
     const renderActionItems = (items) => (
         <ul style={{ listStyle: "none", paddingLeft: 0 }}>
             {items.map((item, index) => {
@@ -179,9 +220,9 @@ function AnalysisDisplay({ data }) {
                             title="Create task"
                             aria-label="Create task from this action item"
                             onClick={() => createTaskFromActionItem(description)}
-                            style={{ background: "none", border: "none", cursor: "pointer",                             color: "var(--home-accent, #d5441c)", marginRight: "8px", padding: 0, verticalAlign: "middle" }}
+                            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--home-accent, #d5441c)", marginRight: "8px", padding: 0, verticalAlign: "middle" }}
                         >
-                                                        <FaPlusCircle size="calc(1em + 2px)" />
+                            <FaPlusCircle size="calc(1em + 2px)" />
                         </button>
                         <span>{description}</span>
                         {Object.keys(rest).length > 0 && renderValue(rest)}
@@ -198,6 +239,8 @@ function AnalysisDisplay({ data }) {
                     <h4>{formatLabel(key)}</h4>
                     {key === "actionItems" && Array.isArray(value) && value.length > 0
                         ? renderActionItems(value)
+                        : key === "topics" || key === "entities"
+                            ? renderNamedItems(value, key === "topics")
                         : renderValue(value)}
                 </div>
             ))}
@@ -235,11 +278,38 @@ function AudioIntelligence() {
     const [detailError, setDetailError] = useState("");
     const detailRequestRef = useRef(0);
 
+    // =================================================
+    // CONVERSATION SEARCH
+    // =================================================
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchRecordingId, setSearchRecordingId] = useState("");
+    const [searchMode, setSearchMode] = useState("HYBRID");
+    const [searchResults, setSearchResults] = useState([]);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [searchError, setSearchError] = useState("");
+    const [searchPerformed, setSearchPerformed] = useState(false);
+
+    const searchRequestRef = useRef(0);
+    const visibleSearchResults = searchRecordingId
+        ? searchResults.filter(result => String(result.recordingId) === searchRecordingId)
+        : searchResults;
+
     const [audioUrl, setAudioUrl] = useState("");
     const [audioFilename, setAudioFilename] = useState("");
     const [audioLoading, setAudioLoading] = useState(false);
     const [audioError, setAudioError] = useState("");
     const audioRequestRef = useRef(0);
+
+    const selectedTranscription = availableTranscriptions.find(item => {
+        const id = item.id ?? item.recordingId ?? item.uuid;
+        return id != null && String(id) === selectedTranscriptionId;
+    });
+    const selectedTranscriptionName =
+        selectedTranscription?.originalFilename ||
+        selectedTranscription?.filename ||
+        selectedTranscription?.title ||
+        selectedTranscription?.name;
 
     const fetchAvailableTranscriptions = useCallback(async () => {
         setTranscriptionsLoading(true);
@@ -308,6 +378,79 @@ function AudioIntelligence() {
                 setDetailLoading(false);
             }
         }
+    };
+
+    // =================================================
+    // SEARCH CONVERSATIONS
+    // =================================================
+
+    const handleSearch = async (event) => {
+        event.preventDefault();
+
+        const query = searchQuery.trim();
+
+        if (!query) {
+            setSearchError("Please enter a search term.");
+            setSearchResults([]);
+            setSearchPerformed(false);
+            return;
+        }
+
+        const requestId = ++searchRequestRef.current;
+
+        setSearchLoading(true);
+        setSearchError("");
+        setSearchResults([]);
+        setSearchPerformed(true);
+
+        try {
+            const response = await OAuth2APIClient.get(
+                `${TRANSCRIPTIONS_URL}/search`,
+                {
+                    params: {
+                        q: query,
+                        mode: searchMode,
+                        limit: 20
+                    },
+                    caller: "AudioIntelligence"
+                }
+            );
+
+            if (searchRequestRef.current !== requestId) {
+                return;
+            }
+
+            const data = response.data;
+
+            const results = Array.isArray(data)
+                ? data
+                : data?.results || data?.content || data?.data;
+
+            if (!Array.isArray(results)) {
+                throw new Error("The search API returned an unexpected response.");
+            }
+
+            setSearchResults(results);
+
+        } catch (error) {
+            if (searchRequestRef.current === requestId) {
+                setSearchError(getErrorMessage(error));
+            }
+        } finally {
+            if (searchRequestRef.current === requestId) {
+                setSearchLoading(false);
+            }
+        }
+    };
+
+    const handleClearSearch = () => {
+        searchRequestRef.current += 1;
+        setSearchQuery("");
+        setSearchRecordingId("");
+        setSearchResults([]);
+        setSearchError("");
+        setSearchLoading(false);
+        setSearchPerformed(false);
     };
 
 
@@ -710,6 +853,9 @@ function AudioIntelligence() {
                             <section className="home-panel audio-intelligence-results audio-intelligence-transcript-panel">
                                 <div className="home-panel-heading">
                                     <h2>Transcript</h2>
+                                    {selectedTranscriptionName && (
+                                        <p className="audio-intelligence-selected-filename">{selectedTranscriptionName}</p>
+                                    )}
                                     {/* <p>The recognized speech appears here when transcription completes.</p> */}
                                 </div>
                                 <div className="audio-intelligence-transcript">
@@ -729,6 +875,7 @@ function AudioIntelligence() {
                         </div>
 
                         <div className="audio-intelligence-output-column">
+
                             <section className="home-panel audio-intelligence-results" aria-labelledby="available-transcriptions-heading">
                                 <div className="home-panel-heading">
                                     <h2 id="available-transcriptions-heading">Available Transcriptions</h2>
@@ -808,6 +955,145 @@ function AudioIntelligence() {
                                 )}
                             </section>
 
+                            <section
+                                className="home-panel audio-intelligence-results audio-intelligence-search"
+                                aria-labelledby="conversation-search-heading"
+                            >
+                                <div className="home-panel-heading">
+                                    <h2 id="conversation-search-heading">Search Conversations</h2>
+                                    <p>Search across all indexed conversation transcripts.</p>
+                                </div>
+
+                                <div className="audio-intelligence-search-help">
+                                    <div><strong>Text</strong><span>Finds exact words and phrases in conversation transcripts.</span></div>
+                                    <div><strong>Semantic</strong><span>Finds conversations based on meaning and context, even when different words are used.</span></div>
+                                    <div><strong>Hybrid</strong><span>Combines text and semantic search to provide more relevant results.</span></div>
+                                </div>
+
+                                <form onSubmit={handleSearch}>
+                                    <div className="audio-intelligence-search-controls">
+                                        <input
+                                            type="search"
+                                            className="audio-intelligence-search-input"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            placeholder="Search conversations..."
+                                            aria-label="Search conversations"
+                                        />
+                                        <select
+                                            className="audio-intelligence-search-recording"
+                                            value={searchRecordingId}
+                                            onChange={(e) => setSearchRecordingId(e.target.value)}
+                                            aria-label="Recording to search"
+                                        >
+                                            <option value="">All recordings</option>
+                                            {availableTranscriptions.map((item, index) => {
+                                                const id = item.id ?? item.recordingId ?? item.uuid;
+                                                if (id == null) return null;
+                                                const name =
+                                                    item.originalFilename ||
+                                                    item.filename ||
+                                                    item.title ||
+                                                    item.name ||
+                                                    `Transcription ${index + 1}`;
+
+                                                return (
+                                                    <option key={String(id)} value={String(id)}>
+                                                        {name}
+                                                    </option>
+                                                );
+                                            })}
+                                        </select>
+                                        <select
+                                            className="audio-intelligence-search-mode"
+                                            value={searchMode}
+                                            onChange={(e) => setSearchMode(e.target.value)}
+                                            aria-label="Search mode"
+                                        >
+                                            <option value="HYBRID">Hybrid</option>
+                                            <option value="TEXT">Text</option>
+                                            <option value="SEMANTIC">Semantic</option>
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            className="audio-intelligence-submit"
+                                            disabled={searchLoading || !searchQuery.trim()}
+                                        >
+                                            {searchLoading ? "Searching..." : "Search"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="audio-intelligence-clear-search"
+                                            onClick={handleClearSearch}
+                                            disabled={!searchQuery && !searchRecordingId && !searchResults.length && !searchError && !searchPerformed && !searchLoading}
+                                        >
+                                            Clear
+                                        </button>
+                                    </div>
+                                </form>
+
+                                {searchError && (
+                                    <p className="audio-intelligence-search-error" role="alert">
+                                        Search failed: {searchError}
+                                    </p>
+                                )}
+
+                                {searchLoading && (
+                                    <p aria-live="polite">Searching conversations...</p>
+                                )}
+
+                                {!searchLoading && searchPerformed && !searchError &&
+                                    visibleSearchResults.length === 0 && (
+                                        <p>No matching conversations found.</p>
+                                    )}
+
+                                {!searchLoading && visibleSearchResults.length > 0 && (
+                                    <div className="audio-intelligence-search-results">
+                                        <p className="audio-intelligence-search-count">
+                                            <strong>{visibleSearchResults.length}</strong> matching results
+                                        </p>
+
+                                        {visibleSearchResults.map((result, index) => {
+
+                                            const recordingId = result.recordingId;
+                                            const filename =
+                                                result.originalFilename ||
+                                                result.title ||
+                                                `Recording ${recordingId}`;
+
+                                            const excerpt = result.content || "No transcript excerpt available.";
+
+                                            const matchType = result.matchType || "UNKNOWN";
+
+                                            return (
+                                                <div
+                                                    key={result.chunkId ?? `${recordingId}-${index}`}
+                                                    className="audio-intelligence-search-result"
+                                                >
+                                                    <div className="audio-intelligence-search-result-heading">
+                                                        <strong>{filename}</strong>
+                                                        <span className="audio-intelligence-search-match">
+                                                            {matchType}
+                                                        </span>
+                                                    </div>
+
+                                                    <p className="audio-intelligence-search-excerpt">{excerpt}</p>
+
+                                                    <button
+                                                        type="button"
+                                                        className="audio-intelligence-transcription-name"
+                                                        disabled={recordingId == null || isProcessing}
+                                                        onClick={() => selectTranscription(recordingId)}
+                                                    >
+                                                        Open conversation
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </section>
+
                             {(audioLoading || audioError || audioUrl) && (
                                 <section className="home-panel audio-intelligence-results" aria-labelledby="audio-playback-heading">
                                     <div className="home-panel-heading">
@@ -837,6 +1123,9 @@ function AudioIntelligence() {
                             <section className="home-panel audio-intelligence-results">
                                 <div className="home-panel-heading">
                                     <h2>Analysis results</h2>
+                                    {selectedTranscriptionName && (
+                                        <p className="audio-intelligence-selected-filename">{selectedTranscriptionName}</p>
+                                    )}
                                     {/* <p>Structured insights generated from the transcript.</p> */}
                                 </div>
                                 <div className="audio-intelligence-analysis">
