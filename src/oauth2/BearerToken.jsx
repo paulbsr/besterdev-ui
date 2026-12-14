@@ -154,6 +154,7 @@ function BearerToken() {
       <div onClick={handleVendorClick} style={boxStyle}>
         GET Bearer JWT from local Vendor:
         <VscCopy
+          className="bearer-token-copy-icon"
           onClick={(e) => {
             e.stopPropagation();
             copyToClipboard(vendorToken);
@@ -211,6 +212,7 @@ function BearerToken() {
       <div onClick={handleAuth0Click} style={boxStyle}>
         GET Bearer JWT from Auth0:
         <VscCopy
+          className="bearer-token-copy-icon"
           onClick={(e) => {
             e.stopPropagation();
             copyToClipboard(auth0Token);

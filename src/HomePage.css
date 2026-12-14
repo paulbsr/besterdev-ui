@@ -435,6 +435,41 @@
   font-family: inherit !important;
 }
 
+.home-quick-adds .home-quick-add-form-card .sha256-action-button {
+  border-radius: 6px !important;
+  background: var(--home-surface, #151d2b) !important;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.combined-quick-adds.home-quick-adds .home-quick-add-panel button:hover:not(:disabled) {
+  border-color: var(--home-accent, #ff855f) !important;
+  background: #1d293a !important;
+  color: var(--home-accent, #ff855f) !important;
+  transform: none;
+}
+
+.home-quick-adds .home-quick-add-form-card .sha256-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+
+.combined-quick-adds .bearer-token-copy-icon {
+  transition: color 150ms ease;
+}
+
+.combined-quick-adds .bearer-token-copy-icon:hover {
+  color: var(--home-accent, #ff855f) !important;
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.8fr) minmax(240px, 0.9fr);

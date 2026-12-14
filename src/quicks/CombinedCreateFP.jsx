@@ -8,7 +8,7 @@ import {
   TbBrandSocketIo,
   TbBrandOauth,
 } from "react-icons/tb";
-import { MdTask } from "react-icons/md";
+import { MdContentCopy, MdTask } from "react-icons/md";
 import { TbHash } from "react-icons/tb";
 
 import { useCyclopediaApi } from "../cyclopedia/CyclopediaAPIProvider";
@@ -258,38 +258,79 @@ export default function CombinedCreateFP({ className = '' }) {
   const [sha256, setSha256] = useState({
     input: "",
     output: "",
+    salted: null,
   });
+  const hashRequestRef = useRef(0);
+  const saltRequestRef = useRef(0);
 
-  const hashSHA256 = async (value) => {
+  const digestSHA256 = async (data) => {
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  };
+
+  const hashSHA256 = async (value, requestId) => {
     try {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(value);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      const hashHex = await digestSHA256(new TextEncoder().encode(value));
+      if (hashRequestRef.current !== requestId) return;
       setSha256((p) => ({
         ...p,
         output: hashHex,
       }));
     } catch (err) {
-      console.error("SHA-256 hashing error:", err);
-      toast.error("Failed to hash value");
+      if (hashRequestRef.current === requestId) {
+        console.error("SHA-256 hashing error:", err);
+        toast.error("Failed to hash value");
+      }
+    }
+  };
+
+  const saltSHA256 = async () => {
+    const requestId = ++saltRequestRef.current;
+    setSha256((p) => ({ ...p, salted: null }));
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const input = new TextEncoder().encode(sha256.input);
+      const data = new Uint8Array(salt.length + input.length);
+      data.set(salt);
+      data.set(input, salt.length);
+      const hash = await digestSHA256(data);
+      if (saltRequestRef.current !== requestId) return;
+      const saltHex = Array.from(salt)
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      setSha256((p) => ({ ...p, salted: { salt: saltHex, hash } }));
+    } catch (err) {
+      if (saltRequestRef.current === requestId) {
+        console.error("Salted SHA-256 hashing error:", err);
+        toast.error("Failed to salt hash");
+      }
+    }
+  };
+
+  const copyHash = async (value, label) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(`${label} copied to clipboard`);
+    } catch (err) {
+      console.error(`${label} copy error:`, err);
+      toast.error(`Failed to copy ${label.toLowerCase()}`);
     }
   };
 
   const handleSha256Change = (e) => {
     const value = e.target.value;
+    const requestId = ++hashRequestRef.current;
+    saltRequestRef.current += 1;
     setSha256((p) => ({
       ...p,
       input: value,
+      output: "",
+      salted: null,
     }));
     if (value) {
-      hashSHA256(value);
-    } else {
-      setSha256((p) => ({
-        ...p,
-        output: "",
-      }));
+      hashSHA256(value, requestId);
     }
   };
 
@@ -613,7 +654,7 @@ export default function CombinedCreateFP({ className = '' }) {
       {open === "ws" && <Card><WebSocketComponent /></Card>}
       {open === "sha256" && (
         <Card>
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr) auto", gap: 12, width: "100%", maxWidth: 906 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 228fr) minmax(0, 472fr) auto", gap: 12, width: "100%", maxWidth: 848 }}>
             <Field label="Input Value">
               <input
                 type="text"
@@ -623,7 +664,8 @@ export default function CombinedCreateFP({ className = '' }) {
                 onChange={handleSha256Change}
               />
             </Field>
-            <Field label="SHA-256 Hash">
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={{ fontSize: 14, color: "var(--home-muted, #555)" }}>SHA-256 Hash</span>
               <div
                 style={{
                   ...inputStyle,
@@ -633,40 +675,68 @@ export default function CombinedCreateFP({ className = '' }) {
                   boxSizing: "border-box",
                   backgroundColor: "#f9f9f9",
                   fontFamily: "monospace",
-                  fontSize: 12,
+                  fontSize: 11,
                   whiteSpace: "nowrap",
                   //overflowX: "auto",
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "space-between",
                   color: sha256.output ? "#333" : "#999",
                 }}
               >
-                {sha256.output || "Hash will appear here..."}
+                <span>{sha256.output || "Hash digest will appear here..."}</span>
+                {sha256.output && (
+                  <button
+                    type="button"
+                    className="sha256-copy"
+                    aria-label="Copy hash"
+                    title="Copy hash"
+                    onClick={() => copyHash(sha256.output, "Hash")}
+                  >
+                    <MdContentCopy aria-hidden="true" />
+                  </button>
+                )}
               </div>
-            </Field>
+            </div>
             {sha256.output && (
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(sha256.output);
-                  toast.success("Hash copied to clipboard");
-                }}
-                style={{
-                  height: "27.5px",
-                  border: "1px solid #336791",
-                  borderRadius: "6px",
-                  backgroundColor: "#ffffff",
-                  color: "#336791",
-                  cursor: "pointer",
-                  width: "120px",
-                  alignSelf: "start",
-                  marginTop: 21,
-                }}
-              >
-                Copy Hash
-              </button>
+              <div style={{ display: "flex", gap: 8, alignSelf: "start", marginTop: 21 }}>
+                <button type="button" className="home-quick-add-button sha256-action-button" onClick={saltSHA256}>
+                  Salt it
+                </button>
+              </div>
             )}
           </div>
+          {sha256.salted && (
+            <div style={{ marginTop: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, width: "max-content" }}>
+                <span>Salted SHA-256 (salt : hash)</span>
+                <div style={{
+                  ...inputStyle,
+                  width: "max-content",
+                  padding: "8px",
+                  boxSizing: "border-box",
+                  backgroundColor: "#f9f9f9",
+                  fontFamily: "monospace",
+                  fontSize: 12,
+                  whiteSpace: "nowrap",
+                  display: "flex",
+                  alignItems: "center",
+                }}>
+                  <span style={{ color: "#ffff00", backgroundColor: "#333" }}>{sha256.salted.salt}</span>
+                  <span>{" : "}{sha256.salted.hash}</span>
+                  <button
+                    type="button"
+                    className="sha256-copy"
+                    aria-label="Copy salted hash"
+                    title="Copy salted hash"
+                    onClick={() => copyHash(`${sha256.salted.salt} : ${sha256.salted.hash}`, "Salted hash")}
+                  >
+                    <MdContentCopy aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </Card>
       )}
       <ConsoleFrame />

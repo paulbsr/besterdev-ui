@@ -303,7 +303,7 @@ function AudioIntelligence() {
     const [searchQuery, setSearchQuery] = useState("");
     const [submittedSearchQuery, setSubmittedSearchQuery] = useState("");
     const [searchRecordingId, setSearchRecordingId] = useState("");
-    const [searchMode, setSearchMode] = useState("HYBRID");
+    const [searchMode, setSearchMode] = useState("TEXT");
     const [searchResults, setSearchResults] = useState([]);
     const [searchLoading, setSearchLoading] = useState(false);
     const [searchError, setSearchError] = useState("");
@@ -986,9 +986,9 @@ function AudioIntelligence() {
                                 </div>
 
                                 <div className="audio-intelligence-search-help">
-                                    <div><strong>Text</strong><span>Finds exact words and phrases in conversation transcripts.</span></div>
-                                    <div><strong>Semantic</strong><span>Finds conversations based on meaning and context, even when different words are used.</span></div>
-                                    <div><strong>Hybrid</strong><span>Combines text and semantic search to provide more relevant results.</span></div>
+                                    <div><strong>Text</strong><span>: Finds exact words and phrases.</span></div>
+                                    <div><strong>Semantic</strong><span>: Finds on meaning and context, even when different words are used.</span></div>
+                                    <div><strong>Hybrid</strong><span>: Combines Text and Semantic.</span></div>
                                 </div>
 
                                 <form onSubmit={handleSearch}>
@@ -1031,8 +1031,8 @@ function AudioIntelligence() {
                                             onChange={(e) => setSearchMode(e.target.value)}
                                             aria-label="Search mode"
                                         >
-                                            <option value="HYBRID">Hybrid</option>
                                             <option value="TEXT">Text</option>
+                                            <option value="HYBRID">Hybrid</option>
                                             <option value="SEMANTIC">Semantic</option>
                                         </select>
                                         <button

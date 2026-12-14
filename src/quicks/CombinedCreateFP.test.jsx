@@ -1,6 +1,8 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { createHash } from "crypto";
+import { TextEncoder } from "util";
 import CombinedCreateFP from "./CombinedCreateFP";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient";
 import { uploadCyclopediaImage } from "../cyclopedia/CyclopediaImageUpload";
@@ -34,6 +36,104 @@ function fillCyclopediaForm() {
   fireEvent.change(screen.getByPlaceholderText("Cyclopedia Name"), { target: { value: "Example" } });
   fireEvent.change(screen.getByPlaceholderText("Description"), { target: { value: "Description" } });
 }
+
+describe("SHA-256 salting", () => {
+  let originalCrypto;
+  let originalTextEncoder;
+  let originalClipboard;
+  let digest;
+  let writeText;
+  let randomByte;
+
+  beforeEach(() => {
+    originalCrypto = Object.getOwnPropertyDescriptor(global, "crypto");
+    originalTextEncoder = Object.getOwnPropertyDescriptor(global, "TextEncoder");
+    originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    writeText = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    randomByte = 1;
+    digest = jest.fn(async (_algorithm, bytes) =>
+      createHash("sha256").update(Buffer.from(bytes)).digest()
+    );
+    Object.defineProperty(global, "crypto", {
+      configurable: true,
+      value: {
+        subtle: { digest },
+        getRandomValues: (bytes) => bytes.fill(randomByte++),
+      },
+    });
+    Object.defineProperty(global, "TextEncoder", { configurable: true, value: TextEncoder });
+  });
+
+  afterEach(() => {
+    if (originalCrypto) Object.defineProperty(global, "crypto", originalCrypto);
+    else delete global.crypto;
+    if (originalTextEncoder) Object.defineProperty(global, "TextEncoder", originalTextEncoder);
+    else delete global.TextEncoder;
+    if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+    else delete navigator.clipboard;
+  });
+
+  test("displays a fresh salt and the hash of salt bytes followed by the input", async () => {
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "SHA-256" }));
+    fireEvent.change(screen.getByPlaceholderText("Enter text to hash"), { target: { value: "abc" } });
+    const saltButton = await screen.findByRole("button", { name: "Salt it" });
+    const copyButton = screen.getByRole("button", { name: "Copy hash" });
+    expect(copyButton.parentElement).toHaveTextContent(createHash("sha256").update("abc").digest("hex"));
+    fireEvent.click(copyButton);
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(createHash("sha256").update("abc").digest("hex")));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Hash copied to clipboard"));
+    fireEvent.click(saltButton);
+
+    const salt = "01".repeat(16);
+    const hash = createHash("sha256").update(Buffer.concat([Buffer.alloc(16, 1), Buffer.from("abc")])).digest("hex");
+    const saltText = await screen.findByText(salt);
+    expect(saltText).toHaveStyle({ color: "#ffff00" });
+    expect(saltText.parentElement).toHaveStyle({ whiteSpace: "nowrap", width: "max-content" });
+    expect(screen.getByText(new RegExp(hash))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy salted hash" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${salt} : ${hash}`));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Salted hash copied to clipboard"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Salt it" }));
+    expect(await screen.findByText("02".repeat(16))).toBeInTheDocument();
+    expect(screen.queryByText(salt)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText("Enter text to hash"), { target: { value: "new" } });
+    expect(screen.queryByText("02".repeat(16))).not.toBeInTheDocument();
+  });
+
+  test("reports a clipboard failure when copying the salted hash", async () => {
+    writeText.mockRejectedValue(new Error("Clipboard unavailable"));
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "SHA-256" }));
+    fireEvent.change(screen.getByPlaceholderText("Enter text to hash"), { target: { value: "abc" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Salt it" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Copy salted hash" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Failed to copy salted hash"));
+    expect(toast.success).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  test("discards a salted result if the input changes while hashing", async () => {
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "SHA-256" }));
+    const input = screen.getByPlaceholderText("Enter text to hash");
+    fireEvent.change(input, { target: { value: "abc" } });
+    const button = await screen.findByRole("button", { name: "Salt it" });
+
+    let finishSalt;
+    digest.mockImplementationOnce(() => new Promise((resolve) => { finishSalt = resolve; }));
+    fireEvent.click(button);
+    fireEvent.change(input, { target: { value: "new" } });
+    await act(async () => finishSalt(new Uint8Array(32).buffer));
+
+    expect(screen.queryByText("Salted SHA-256 (salt : hash)")).not.toBeInTheDocument();
+    expect(await screen.findByText(createHash("sha256").update("new").digest("hex"))).toBeInTheDocument();
+  });
+});
 
 test("opens the image picker from the attach image button", () => {
   fillCyclopediaForm();

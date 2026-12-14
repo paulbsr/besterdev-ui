@@ -36,6 +36,29 @@ function selectFile() {
   });
 }
 
+test('defaults to text search while allowing another search mode', async () => {
+  render(<AudioIntelligence />);
+  const searchMode = screen.getByLabelText('Search mode');
+  expect(searchMode).toHaveValue('TEXT');
+
+  fireEvent.change(screen.getByLabelText('Search conversations'), {
+    target: { value: 'meeting' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(OAuth2APIClient.get).toHaveBeenCalledWith(
+    '/api/v1/transcription/search',
+    expect.objectContaining({ params: { q: 'meeting', mode: 'TEXT', limit: 20 } }),
+  ));
+
+  const searchButton = await screen.findByRole('button', { name: 'Search' });
+  fireEvent.change(searchMode, { target: { value: 'HYBRID' } });
+  fireEvent.click(searchButton);
+  await waitFor(() => expect(OAuth2APIClient.get).toHaveBeenCalledWith(
+    '/api/v1/transcription/search',
+    expect.objectContaining({ params: { q: 'meeting', mode: 'HYBRID', limit: 20 } }),
+  ));
+});
+
 test('clears the conversation search query and results', async () => {
   OAuth2APIClient.get
     .mockResolvedValueOnce({ data: [] })
