@@ -46,6 +46,44 @@ test('displays task details immediately and preserves inline editing', async () 
   ));
 });
 
+test('expands the requirement textarea to fit its content', async () => {
+  const originalScrollHeight = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'scrollHeight');
+  let scrollHeight = 160;
+  Object.defineProperty(HTMLTextAreaElement.prototype, 'scrollHeight', {
+    configurable: true,
+    get: () => scrollHeight,
+  });
+
+  try {
+    OAuth2APIClient.get.mockResolvedValue({
+      data: {
+        id: 42,
+        taskname: 'Update documentation',
+        taskrequirement: 'A long requirement',
+        taskUrl: 'https://example.com',
+        tasktargetdate: '2025-10-15',
+        taskstatus: 'START',
+        tasks: [],
+      },
+    });
+    render(<MemoryRouter><TaskEdit task_id="42" /></MemoryRouter>);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit task' }));
+    const requirement = screen.getByLabelText('Requirement');
+    expect(requirement).toHaveStyle({ height: '160px' });
+
+    scrollHeight = 240;
+    fireEvent.change(requirement, { target: { value: 'An even longer requirement' } });
+    expect(requirement).toHaveStyle({ height: '240px' });
+  } finally {
+    if (originalScrollHeight) {
+      Object.defineProperty(HTMLTextAreaElement.prototype, 'scrollHeight', originalScrollHeight);
+    } else {
+      delete HTMLTextAreaElement.prototype.scrollHeight;
+    }
+  }
+});
+
 test.each([
   ['active', 'WIP'],
   ['completed', 'DONE'],

@@ -218,6 +218,11 @@
   resize: vertical;
 }
 
+.task-editor-page textarea.task-editor-requirement {
+  overflow-y: hidden;
+  resize: none;
+}
+
 .task-editor-records {
   display: grid;
   gap: 12px;

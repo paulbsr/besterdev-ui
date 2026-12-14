@@ -41,10 +41,16 @@ const formatFileSize = (bytes) => {
     return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 };
 
+const getTranscriptionName = (item, index) => (
+    item.title || item.originalFilename || item.filename || item.name || `Transcription ${index + 1}`
+);
+
+const escapeSearchPhrase = (phrase) => phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const highlightSearchPhrase = (text, phrase) => {
     if (!phrase) return text;
 
-    const pattern = new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    const pattern = new RegExp(escapeSearchPhrase(phrase), "gi");
     const parts = [];
     let lastIndex = 0;
     let match;
@@ -75,6 +81,67 @@ const formatTranscriptSentences = (text) => {
     return Array.from(segmenter.segment(trimmedText), ({ segment }) => segment.trim())
         .filter(Boolean)
         .join("\n");
+};
+
+const normalizeTranscriptSegments = (segments) => {
+    if (!Array.isArray(segments)) return [];
+
+    return segments.flatMap((segment) => {
+        if (!segment || typeof segment !== "object") return [];
+
+        const text = segment.text ?? segment.Text;
+        if (typeof text !== "string" || !text.trim()) return [];
+
+        const startValue = segment.start ?? segment.Start;
+        const start = startValue !== null
+            && startValue !== undefined
+            && startValue !== ""
+            && Number.isFinite(Number(startValue))
+            && Number(startValue) >= 0
+            ? Number(startValue)
+            : null;
+        const endValue = segment.end ?? segment.End;
+        const end = endValue !== null
+            && endValue !== undefined
+            && endValue !== ""
+            && Number.isFinite(Number(endValue))
+            && Number(endValue) >= 0
+            ? Number(endValue)
+            : null;
+
+        return [{ start, end, text: text.trim() }];
+    });
+};
+
+const formatTranscriptTime = (seconds) => {
+    const totalSeconds = (13 * 60 * 60 + Math.floor(seconds)) % (24 * 60 * 60);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const remainder = totalSeconds % 60;
+
+    return [hours, minutes, remainder]
+        .map(value => String(value).padStart(2, "0"))
+        .join(":");
+};
+
+const getDurationSeconds = (value) => {
+    if (value === null || value === undefined || value === "") return null;
+
+    const seconds = Number(value);
+    return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+};
+
+const getTranscriptionDurationSeconds = (transcription) => (
+    getDurationSeconds(transcription?.durationSeconds)
+    ?? getDurationSeconds(transcription?.duration)
+);
+
+const getSegmentsDurationSeconds = (segments) => {
+    const endTimes = segments
+        .map(segment => segment.end)
+        .filter(end => end !== null && end !== undefined);
+
+    return endTimes.length ? Math.max(...endTimes) : null;
 };
 
 const getExtension = (name) => {
@@ -285,6 +352,9 @@ function AudioIntelligence() {
     const [status, setStatus] = useState("Not started");
     const [statusPhase, setStatusPhase] = useState("idle");
     const [transcript, setTranscript] = useState("");
+    const [transcriptSegments, setTranscriptSegments] = useState([]);
+    const [transcriptDurationSeconds, setTranscriptDurationSeconds] = useState(null);
+    const [transcriptSearchQuery, setTranscriptSearchQuery] = useState("");
     const [analysis, setAnalysis] = useState(null);
 
     const [isProcessing, setIsProcessing] = useState(false);
@@ -320,15 +390,40 @@ function AudioIntelligence() {
     const [audioError, setAudioError] = useState("");
     const audioRequestRef = useRef(0);
 
-    const selectedTranscription = availableTranscriptions.find(item => {
+    const selectedTranscriptionIndex = availableTranscriptions.findIndex(item => {
         const id = item.id ?? item.recordingId ?? item.uuid;
         return id != null && String(id) === selectedTranscriptionId;
     });
-    const selectedTranscriptionName =
-        selectedTranscription?.originalFilename ||
-        selectedTranscription?.filename ||
-        selectedTranscription?.title ||
-        selectedTranscription?.name;
+    const selectedTranscription = availableTranscriptions[selectedTranscriptionIndex];
+    const selectedTranscriptionName = selectedTranscription
+        ? getTranscriptionName(selectedTranscription, selectedTranscriptionIndex)
+        : "";
+    const selectedTranscriptionDurationSeconds =
+        getTranscriptionDurationSeconds(selectedTranscription)
+        ?? transcriptDurationSeconds
+        ?? getSegmentsDurationSeconds(transcriptSegments);
+    const transcriptLines = transcriptSegments.length
+        ? transcriptSegments
+        : transcript.split("\n")
+            .filter(line => line.trim())
+            .map(text => ({ start: null, text }));
+    const transcriptSearchPhrase = transcriptSearchQuery.trim();
+    const transcriptSearchPattern = transcriptSearchPhrase
+        ? new RegExp(escapeSearchPhrase(transcriptSearchPhrase), "i")
+        : null;
+    const transcriptSearchMatchedLines = transcriptSearchPattern
+        ? transcriptLines.filter(line => transcriptSearchPattern.test(line.text))
+        : [];
+    const transcriptSearchMatchTimes = transcriptSearchMatchedLines
+        .filter(line => line.start !== null)
+        .map(line => formatTranscriptTime(line.start));
+    const transcriptSearchMatchCount = transcriptSearchPhrase
+        ? transcriptLines.reduce((count, line) => {
+            const matches = line.text.match(new RegExp(escapeSearchPhrase(transcriptSearchPhrase), "gi"));
+            return count + (matches ? matches.length : 0);
+        }, 0)
+        : 0;
+    const transcriptSearchSummary = `${transcriptSearchMatchCount} ${transcriptSearchMatchCount === 1 ? "match" : "matches"} found${transcriptSearchMatchTimes.length ? ` at ${transcriptSearchMatchTimes.join(", ")}` : ""}`;
 
     const fetchAvailableTranscriptions = useCallback(async () => {
         setTranscriptionsLoading(true);
@@ -366,6 +461,8 @@ function AudioIntelligence() {
         setDetailLoading(true);
         setDetailError("");
         setTranscript("");
+        setTranscriptSegments([]);
+        setTranscriptDurationSeconds(null);
         setAnalysis(null);
 
         try {
@@ -382,7 +479,11 @@ function AudioIntelligence() {
             if (detail.transcriptText != null && typeof detail.transcriptText !== "string") {
                 throw new Error("The API returned an invalid transcript.");
             }
-            setTranscript(formatTranscriptSentences(detail.transcriptText || ""));
+            const segments = normalizeTranscriptSegments(detail.segments);
+            const transcriptText = detail.transcriptText || segments.map(segment => segment.text).join(" ");
+            setTranscript(formatTranscriptSentences(transcriptText));
+            setTranscriptSegments(segments);
+            setTranscriptDurationSeconds(getTranscriptionDurationSeconds(detail));
             const analysisFields = ["summary", "keyPoints", "decisions", "actionItems", "topics", "entities"];
             const savedAnalysis = Object.fromEntries(
                 analysisFields.filter(key => detail[key] != null).map(key => [key, detail[key]])
@@ -526,6 +627,8 @@ function AudioIntelligence() {
 
         // Reset previous processing results.
         setTranscript("");
+        setTranscriptSegments([]);
+        setTranscriptDurationSeconds(null);
         setAnalysis(null);
         setConsentConfirmed(false);
         setStatus("Not started");
@@ -598,6 +701,8 @@ function AudioIntelligence() {
         setStatusPhase("processing");
 
         setTranscript("");
+        setTranscriptSegments([]);
+        setTranscriptDurationSeconds(null);
         setAnalysis(null);
 
         let currentStep = "creating recording";
@@ -694,8 +799,9 @@ function AudioIntelligence() {
                 }
             );
 
-            const transcriptText =
-                transcriptionResponse.data.transcriptText || "";
+            const segments = normalizeTranscriptSegments(transcriptionResponse.data.segments);
+            const transcriptText = transcriptionResponse.data.transcriptText
+                || segments.map(segment => segment.text).join(" ");
 
             if (!transcriptText.trim()) {
                 throw new Error(
@@ -704,6 +810,12 @@ function AudioIntelligence() {
             }
 
             setTranscript(formatTranscriptSentences(transcriptText));
+            setTranscriptSegments(segments);
+            setTranscriptDurationSeconds(
+                getTranscriptionDurationSeconds(transcriptionResponse.data)
+                ?? getSegmentsDurationSeconds(segments)
+                ?? getDurationSeconds(recordedDuration)
+            );
 
             const wordCount =
                 transcriptionResponse.data.wordCount ?? "Unknown";
@@ -875,14 +987,47 @@ function AudioIntelligence() {
                                 <div className="home-panel-heading">
                                     <h2>Transcript</h2>
                                     {selectedTranscriptionName && (
-                                        <p className="audio-intelligence-selected-filename">{selectedTranscriptionName}</p>
+                                        <p className="audio-intelligence-selected-filename">
+                                            <span>{selectedTranscriptionName}</span>
+                                            {selectedTranscriptionDurationSeconds !== null && (
+                                                    <span className="audio-intelligence-transcript-duration">
+                                                        {" · "}{formatDuration(selectedTranscriptionDurationSeconds)}
+                                                    </span>
+                                                )}
+                                        </p>
                                     )}
                                     {/* <p>The recognized speech appears here when transcription completes.</p> */}
                                 </div>
+                                <div className="audio-intelligence-transcript-search">
+                                    <input
+                                        type="search"
+                                        className="audio-intelligence-search-input"
+                                        value={transcriptSearchQuery}
+                                        onChange={(e) => setTranscriptSearchQuery(e.target.value)}
+                                        placeholder="Search this transcript..."
+                                        aria-label="Search this transcript"
+                                        disabled={!transcript}
+                                    />
+                                    {transcriptSearchPhrase && (
+                                        <p className="audio-intelligence-transcript-search-summary" role="status">
+                                            {transcriptSearchSummary}
+                                        </p>
+                                    )}
+                                </div>
                                 <div className="audio-intelligence-transcript">
                                     {transcript ? (
-                                        transcript.split("\n").filter(line => line.trim()).map((line, index) => (
-                                            <p key={index}>{highlightSearchPhrase(line, submittedSearchQuery)}</p>
+                                        transcriptLines.map((line, index) => (
+                                            <p key={index} className="audio-intelligence-transcript-line">
+                                                {line.start !== null && (
+                                                    <time
+                                                        className="audio-intelligence-transcript-time"
+                                                        dateTime={formatTranscriptTime(line.start)}
+                                                    >
+                                                        {formatTranscriptTime(line.start)}
+                                                    </time>
+                                                )}
+                                                {highlightSearchPhrase(line.text, transcriptSearchPhrase || submittedSearchQuery)}
+                                            </p>
                                         ))
                                     ) : (
                                         <p className="audio-intelligence-transcript-empty">
@@ -926,7 +1071,7 @@ function AudioIntelligence() {
                                             <tbody>
                                                 {availableTranscriptions.map((item, index) => {
                                                     const id = item.id ?? item.recordingId ?? item.uuid;
-                                                    const name = item.title || item.originalFilename || item.filename || item.name || `Transcription ${index + 1}`;
+                                                    const name = getTranscriptionName(item, index);
                                                     const date = item.createdAt || item.createdDate || item.uploadedAt || item.date || "—";
                                                     const displayDate = String(date).replace(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}).*$/, "$1");
                                                     const rowKey = id == null ? `missing-${index}` : String(id);
@@ -946,7 +1091,7 @@ function AudioIntelligence() {
                                                                 </button>
                                                             </td>
                                                             <td>{displayDate}</td>
-                                                            <td>{formatDuration(item.durationSeconds)}</td>
+                                                            <td>{formatDuration(getTranscriptionDurationSeconds(item))}</td>
                                                             <td>{formatFileSize(item.fileSize)}</td>
                                                             <td>
                                                                 <button
@@ -1011,12 +1156,7 @@ function AudioIntelligence() {
                                             {availableTranscriptions.map((item, index) => {
                                                 const id = item.id ?? item.recordingId ?? item.uuid;
                                                 if (id == null) return null;
-                                                const name =
-                                                    item.originalFilename ||
-                                                    item.filename ||
-                                                    item.title ||
-                                                    item.name ||
-                                                    `Transcription ${index + 1}`;
+                                                const name = getTranscriptionName(item, index);
 
                                                 return (
                                                     <option key={String(id)} value={String(id)}>
@@ -1077,9 +1217,14 @@ function AudioIntelligence() {
                                         {visibleSearchResults.map((result, index) => {
 
                                             const recordingId = result.recordingId;
+                                            const recording = recordingId == null ? null : availableTranscriptions.find(item => {
+                                                const id = item.id ?? item.recordingId ?? item.uuid;
+                                                return id != null && String(id) === String(recordingId);
+                                            });
                                             const filename =
-                                                result.originalFilename ||
                                                 result.title ||
+                                                recording?.title ||
+                                                result.originalFilename ||
                                                 `Recording ${recordingId}`;
 
                                             const excerpt = result.content || "No transcript excerpt available.";

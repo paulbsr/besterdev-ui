@@ -9,6 +9,13 @@ import TaskRecordAccordion_forTaskEdit from "./TaskRecordAccordion_forTaskEdit";
 import { parseTaskDate } from "./taskDate";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
+const resizeTextarea = (textarea) => {
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+};
+
 
 export default function Task_forTaskEdit({
     project_handle,
@@ -138,7 +145,18 @@ export default function Task_forTaskEdit({
                     <div className="task-editor-field">
                         <span><b>Requirement</b></span>
                         {editing ? (
-                            <textarea aria-label="Requirement" required defaultValue={taskrequirement} onChange={(e) => setRequirement(e.target.value)} rows={2} />
+                            <textarea
+                                aria-label="Requirement"
+                                className="task-editor-requirement"
+                                required
+                                defaultValue={taskrequirement}
+                                ref={resizeTextarea}
+                                onChange={(e) => {
+                                    resizeTextarea(e.target);
+                                    setRequirement(e.target.value);
+                                }}
+                                rows={2}
+                            />
                         ) : <p>{taskrequirement}</p>}
                     </div>
                     <div className="task-editor-field">

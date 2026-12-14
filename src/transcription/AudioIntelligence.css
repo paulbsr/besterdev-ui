@@ -285,10 +285,42 @@
   overflow-wrap: anywhere;
 }
 
+.audio-intelligence-transcript-search {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.audio-intelligence-transcript-search-summary {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: 0.82rem;
+}
+
 .audio-intelligence-transcript p {
   margin: 0;
   padding: 8px 0;
   white-space: pre-wrap;
+}
+
+.audio-intelligence-transcript-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.audio-intelligence-transcript-time {
+  flex: 0 0 75px;
+  color: var(--home-muted);
+  font-family: monospace;
+  font-size: 0.82rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.audio-intelligence-transcript-search input::placeholder {
+  color: var(--home-muted);
+  opacity: 1;
 }
 
 .audio-intelligence-transcript p + p {
@@ -394,6 +426,12 @@
   color: var(--home-accent);
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.audio-intelligence-transcript-duration {
+  color: var(--home-muted);
+  font-weight: 400;
+  white-space: nowrap;
 }
 
 .audio-intelligence-transcription-name:disabled {

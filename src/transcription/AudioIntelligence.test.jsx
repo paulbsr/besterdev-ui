@@ -61,7 +61,7 @@ test('defaults to text search while allowing another search mode', async () => {
 
 test('clears the conversation search query and results', async () => {
   OAuth2APIClient.get
-    .mockResolvedValueOnce({ data: [] })
+    .mockResolvedValueOnce({ data: [{ id: 'one', title: 'Meeting notes', originalFilename: 'meeting.mp3' }] })
     .mockResolvedValueOnce({
       data: {
         results: [{
@@ -79,6 +79,7 @@ test('clears the conversation search query and results', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
   expect(await screen.findByText('Found transcript excerpt.')).toBeInTheDocument();
+  expect(screen.getByText('Meeting notes', { selector: 'strong' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
   expect(searchInput).toHaveValue('');
@@ -144,6 +145,83 @@ test('highlights the submitted search phrase in an opened transcript and clears 
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   expect(transcript.querySelectorAll('mark')).toHaveLength(0);
   expect(transcript.textContent).toBe(transcriptText);
+});
+
+test('searches and highlights only the transcript currently displayed in its card', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({
+      data: [{ id: 'one', title: 'Meeting' }],
+    })
+    .mockResolvedValueOnce({
+      data: { transcriptText: 'Local search term. This line is unrelated. Another term here.' },
+    });
+
+  render(<AudioIntelligence />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Meeting' }));
+
+  const transcriptCard = screen.getByRole('heading', { name: 'Transcript' }).closest('section');
+  await within(transcriptCard).findByText(/Local search term/);
+  const searchInput = within(transcriptCard).getByRole('searchbox', { name: 'Search this transcript' });
+  fireEvent.change(searchInput, { target: { value: 'term' } });
+
+  expect(within(transcriptCard).getByRole('status')).toHaveTextContent('2 matches');
+  expect(Array.from(transcriptCard.querySelectorAll('.audio-intelligence-transcript mark'), mark => mark.textContent))
+    .toEqual(['term', 'term']);
+  expect(OAuth2APIClient.get).toHaveBeenCalledTimes(2);
+  expect(OAuth2APIClient.get).not.toHaveBeenCalledWith(
+    '/api/v1/transcription/search',
+    expect.anything(),
+  );
+});
+
+test('shows transcript segment start times from the 13:00 conversation start', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({
+      data: [{ id: 'one', title: 'Meeting' }],
+    })
+    .mockResolvedValueOnce({
+      data: {
+        transcriptText: 'Opening thought. Next thought.',
+        segments: [
+          { start: 5.2, end: 10.1, text: 'Opening thought.' },
+          { start: 12.8, end: 25.9, text: 'Next thought.' },
+        ],
+      },
+    });
+
+  render(<AudioIntelligence />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Meeting' }));
+
+  const transcriptCard = screen.getByRole('heading', { name: 'Transcript' }).closest('section');
+  expect(await within(transcriptCard).findByText('Opening thought.')).toBeInTheDocument();
+  expect(within(transcriptCard).getByText('13:00:05', { selector: 'time' })).toBeInTheDocument();
+  expect(within(transcriptCard).getByText('13:00:12', { selector: 'time' })).toBeInTheDocument();
+  expect(within(transcriptCard).getByText('· 00:25')).toBeInTheDocument();
+
+  fireEvent.change(
+    within(transcriptCard).getByRole('searchbox', { name: 'Search this transcript' }),
+    { target: { value: 'thought' } },
+  );
+  expect(within(transcriptCard).getByRole('status')).toHaveTextContent(
+    '2 matches found at 13:00:05, 13:00:12',
+  );
+});
+
+test('uses the list name in the transcript when a title is missing', async () => {
+  OAuth2APIClient.get
+    .mockResolvedValueOnce({ data: [{ id: 'one', originalFilename: 'recording.mp3' }, { id: 'two' }] })
+    .mockResolvedValueOnce({ data: { transcriptText: 'First transcript.' } })
+    .mockResolvedValueOnce({ data: { transcriptText: 'Second transcript.' } });
+
+  render(<AudioIntelligence />);
+  const transcriptHeading = screen.getByRole('heading', { name: 'Transcript' }).parentElement;
+  fireEvent.click(await screen.findByRole('button', { name: 'recording.mp3' }));
+  await screen.findByText('First transcript.');
+  expect(within(transcriptHeading).getByText('recording.mp3')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Transcription 2' }));
+  await screen.findByText('Second transcript.');
+  expect(within(transcriptHeading).getByText('Transcription 2')).toBeInTheDocument();
 });
 
 test('filters conversation search results by recording', async () => {
@@ -242,6 +320,7 @@ test('lists available transcriptions and loads a selected transcript and analysi
   expect(within(table).getAllByText('Not available')).toHaveLength(2);
   expect(within(table).getByRole('button', { name: 'Meeting notes' })).toBeInTheDocument();
   expect(within(table).getByRole('button', { name: 'interview.mp3' })).toBeInTheDocument();
+  expect(within(screen.getByLabelText('Recording to search')).getByRole('option', { name: 'Meeting notes' })).toBeInTheDocument();
 
   fireEvent.click(within(table).getByRole('button', { name: 'Meeting notes' }));
   expect(await screen.findByText('First available transcript.')).toBeInTheDocument();
@@ -249,11 +328,15 @@ test('lists available transcriptions and loads a selected transcript and analysi
   expect(screen.getByText('Discussed the schedule.')).toBeInTheDocument();
   expect(
     within(screen.getByRole('heading', { name: 'Transcript' }).parentElement)
-      .getByText('meeting-notes.mp3')
+      .getByText('Meeting notes')
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('heading', { name: 'Transcript' }).parentElement)
+      .getByText('· 1:02:05')
   ).toBeInTheDocument();
   expect(
     within(screen.getByRole('heading', { name: 'Analysis results' }).parentElement)
-      .getByText('meeting-notes.mp3')
+      .getByText('Meeting notes')
   ).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Summary' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
@@ -314,7 +397,15 @@ test('shows idle, processing and success states and resets on file selection', a
   OAuth2APIClient.post
     .mockImplementationOnce(() => new Promise(resolve => { resolveCreate = resolve; }))
     .mockResolvedValueOnce({ data: {} })
-    .mockResolvedValueOnce({ data: { transcriptText: 'Hello. How are you?' } })
+    .mockResolvedValueOnce({
+      data: {
+        transcriptText: 'Hello. How are you?',
+        segments: [
+          { start: 5.2, text: 'Hello.' },
+          { start: 12.8, text: 'How are you?' },
+        ],
+      },
+    })
     .mockResolvedValueOnce({ data: {} });
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
 
@@ -333,8 +424,14 @@ test('shows idle, processing and success states and resets on file selection', a
   resolveCreate({ data: { recordingId: '123', uploadUrl: 'https://example.test/upload' } });
   await waitFor(() => expect(screen.getByRole('status')).toHaveClass('audio-intelligence-status--success'));
   expect(screen.getByRole('status')).toHaveTextContent('Transcription completed successfully.');
-  expect(screen.getByText('Hello.').tagName).toBe('P');
-  expect(screen.getByText('How are you?').tagName).toBe('P');
+  const transcript = screen.getByRole('heading', { name: 'Transcript' })
+    .closest('section').querySelector('.audio-intelligence-transcript');
+  const transcriptLines = transcript.querySelectorAll('.audio-intelligence-transcript-line');
+  expect(transcriptLines).toHaveLength(2);
+  expect(transcriptLines[0]).toHaveTextContent('Hello.');
+  expect(transcriptLines[0].querySelector('time')).toHaveTextContent('13:00:05');
+  expect(transcriptLines[1]).toHaveTextContent('How are you?');
+  expect(transcriptLines[1].querySelector('time')).toHaveTextContent('13:00:12');
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 
   selectFile();
