@@ -48,7 +48,7 @@ export default function UpcomingEvents() {
     let cancelled = false;
     OAuth2APIClient.get(TASKS_URL)
       .then((response) => {
-        const { items, undatedCount } = calendarTasks(response.data);
+        const { items, undatedCount } = calendarTasks(response.data, { includeCompleted: true });
         if (!cancelled) setTasks({ status: 'ready', items, undatedCount });
       })
       .catch((error) => {
@@ -148,7 +148,7 @@ export default function UpcomingEvents() {
       {tasks.status === 'error' && <p className="upcoming-events-message" role="alert">Unable to load tasks.</p>}
       {tasks.undatedCount > 0 && (
         <p className="upcoming-events-message" role="status">
-          {tasks.undatedCount} active {tasks.undatedCount === 1 ? 'task has' : 'tasks have'} a missing or invalid target date and cannot be shown.
+          {tasks.undatedCount} {tasks.undatedCount === 1 ? 'task has' : 'tasks have'} a missing or invalid target date and cannot be shown.
         </p>
       )}
     </>
@@ -249,7 +249,7 @@ export default function UpcomingEvents() {
               ))}
               {byDate[date].tasks.map((task, index) => (
                 <li key={task.id != null ? `task-${task.id}` : `task-missing-${index}`}>
-                  <CalendarTask task={task} />
+                  <CalendarTask task={task} showPrefix />
                 </li>
               ))}
               {adding && editing.date === date && <li className="is-editing">{renderForm()}</li>}

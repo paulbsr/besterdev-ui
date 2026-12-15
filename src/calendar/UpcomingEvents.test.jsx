@@ -42,13 +42,13 @@ test('shows an empty message when there are no events', async () => {
   expect(await screen.findByText('No events or tasks in the next 7 days.')).toBeInTheDocument();
 });
 
-test('shows active tasks due in the next seven days alongside events', async () => {
+test('shows active and completed tasks due in the next seven days alongside events', async () => {
   OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
     data: url === '/api/v1/tasks' ? [
       { id: 1, taskname: 'Prepare notes', taskowner: 'Alex', taskstatus: 'START', tasktargetdate: '2024-02-15' },
       { id: 2, taskname: 'Implement feature', taskowner: 'Sam', taskstatus: 'WIP', tasktargetdate: [2024, 2, 16] },
       { id: 3, taskname: 'Fix issue', taskowner: 'Pat', taskstatus: 'PROBLEM', tasktargetdate: '2024-02-21' },
-      { id: 4, taskname: 'Done', taskstatus: 'DONE', tasktargetdate: '2024-02-16' },
+      { id: 4, taskname: 'Completed task', taskowner: 'Alex', taskstatus: 'DONE', tasktargetdate: '2024-02-16' },
       { id: 5, taskname: 'Past', taskstatus: 'START', tasktargetdate: '2024-02-14' },
       { id: 6, taskname: 'Later', taskstatus: 'WIP', tasktargetdate: '2024-02-22' },
     ] : [{ id: 2, date: '2024-02-16', title: 'Meeting' }],
@@ -56,6 +56,7 @@ test('shows active tasks due in the next seven days alongside events', async () 
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   const start = await screen.findByRole('link', { name: /Prepare notes/ });
+  expect(start).toHaveTextContent('TASK: Prepare notes');
   expect(start).toHaveClass('calendar-task--start');
   expect(start).toHaveAttribute('href', '/taskedit/1');
   expect(start).toHaveTextContent('Start · Alex');
@@ -66,7 +67,11 @@ test('shows active tasks due in the next seven days alongside events', async () 
   expect(meeting).toBeInTheDocument();
   expect(wip.closest('li').parentElement).toBe(meeting.closest('li').parentElement);
   expect(wip.closest('ol')).toBeInTheDocument();
-  expect(screen.queryByText('Done')).not.toBeInTheDocument();
+  const completed = screen.getByRole('link', { name: /Completed task/ });
+  expect(completed).toHaveTextContent('TASK: Completed task');
+  expect(completed).toHaveClass('calendar-task--done');
+  expect(completed).toHaveAttribute('href', '/taskedit/4');
+  expect(completed).toHaveTextContent('Complete · Alex');
   expect(screen.queryByText('Past')).not.toBeInTheDocument();
   expect(screen.queryByText('Later')).not.toBeInTheDocument();
   expect(OAuth2APIClient.post).not.toHaveBeenCalled();

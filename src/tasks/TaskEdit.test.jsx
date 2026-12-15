@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { toast } from 'react-toastify';
 import TaskEdit from './TaskEdit';
 import TaskRecordAccordion_forTaskEdit from './TaskRecordAccordion_forTaskEdit';
 
@@ -25,25 +26,61 @@ test('displays task details immediately and preserves inline editing', async () 
   expect(await screen.findByRole('heading', { name: 'Update documentation' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Update documentation' })).not.toBeInTheDocument();
   expect(screen.getByText('Describe the feature')).toBeInTheDocument();
+  expect(screen.getByText('2025.10.15')).toBeInTheDocument();
   expect(screen.getByText('STATUS')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Edit task' }));
   expect(screen.getByLabelText('Task name')).toHaveValue('Update documentation');
   expect(screen.getByLabelText('Requirement')).toHaveValue('Describe the feature');
+  expect(screen.getByLabelText('Target date')).toHaveValue('2025-10-15');
+  fireEvent.change(screen.getByLabelText('Target date'), { target: { value: '2025-11-01' } });
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(screen.getByRole('heading', { name: 'Update documentation' })).toBeInTheDocument();
 
   OAuth2APIClient.put.mockResolvedValue({ status: 202 });
   fireEvent.click(screen.getByRole('button', { name: 'Edit task' }));
+  expect(screen.getByLabelText('Target date')).toHaveValue('2025-10-15');
   fireEvent.change(screen.getByLabelText('Task name'), { target: { value: 'Updated documentation' } });
+  fireEvent.change(screen.getByLabelText('Target date'), { target: { value: '2025-11-20' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(OAuth2APIClient.put).toHaveBeenCalledWith(
     expect.stringContaining('/tasks/update/taskdetails/42'),
     expect.objectContaining({
       taskname: 'Updated documentation',
-      tasktargetdate: '2025-10-15',
+      tasktargetdate: '2025-11-20',
       taskUrl: 'https://example.com',
     })
   ));
+});
+
+test('requires a valid target date and allows correcting an invalid existing date', async () => {
+  OAuth2APIClient.put.mockClear();
+  const toastError = jest.spyOn(toast, 'error').mockImplementation(() => {});
+  OAuth2APIClient.get.mockResolvedValue({
+    data: {
+      id: 43,
+      taskname: 'Fix due date',
+      taskrequirement: 'Update the date',
+      tasktargetdate: null,
+      taskstatus: 'START',
+      tasks: [],
+    },
+  });
+  OAuth2APIClient.put.mockResolvedValue({ status: 202 });
+  render(<MemoryRouter><TaskEdit task_id="43" /></MemoryRouter>);
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit task' }));
+  expect(screen.getByLabelText('Target date')).toHaveValue('');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(toastError).toHaveBeenCalledWith('Cannot save task: its due date is missing or invalid.');
+  expect(OAuth2APIClient.put).not.toHaveBeenCalled();
+
+  fireEvent.change(screen.getByLabelText('Target date'), { target: { value: '2026-03-01' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(OAuth2APIClient.put).toHaveBeenCalledWith(
+    expect.stringContaining('/tasks/update/taskdetails/43'),
+    expect.objectContaining({ tasktargetdate: '2026-03-01' })
+  ));
+  toastError.mockRestore();
 });
 
 test('expands the requirement textarea to fit its content', async () => {

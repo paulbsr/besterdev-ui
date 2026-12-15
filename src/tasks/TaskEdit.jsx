@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MdTask } from 'react-icons/md';
-import Task_forTaskEdit from './Task_forTaskEdit';
+import TaskForTaskEdit from './Task_forTaskEdit';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 export default function TaskEdit({ task_id }) {
@@ -46,7 +46,7 @@ export default function TaskEdit({ task_id }) {
         ) : !taskdata ? (
           <p className="task-editor-message" role="status">Loading task...</p>
         ) : (
-          <Task_forTaskEdit
+          <TaskForTaskEdit
             key={taskdata.id}
             project_handle={taskdata.project_handle}
             id={taskdata.id}

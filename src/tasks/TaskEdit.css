@@ -205,7 +205,8 @@
   overflow-wrap: anywhere;
 }
 
-.task-editor-page textarea {
+.task-editor-page textarea,
+.task-editor-page input[type="date"] {
   box-sizing: border-box;
   width: 100% !important;
   max-width: 100%;
@@ -215,7 +216,16 @@
   background: var(--home-bg, #0c111b);
   color: var(--home-text, #e6ebf2);
   font: inherit;
+}
+
+.task-editor-page textarea {
   resize: vertical;
+}
+
+.task-editor-page input[type="date"] {
+  width: auto !important;
+  justify-self: start;
+  color-scheme: dark;
 }
 
 .task-editor-page textarea.task-editor-requirement {

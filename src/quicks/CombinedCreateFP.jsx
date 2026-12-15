@@ -11,7 +11,6 @@ import {
 import { MdContentCopy, MdTask } from "react-icons/md";
 import { TbHash } from "react-icons/tb";
 
-import { useCyclopediaApi } from "../cyclopedia/CyclopediaAPIProvider";
 import { uploadCyclopediaImage } from "../cyclopedia/CyclopediaImageUpload";
 import { useWebsiteApi } from "../websites/WebSiteAPIProvider";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient";
@@ -108,8 +107,6 @@ export default function CombinedCreateFP({ className = '' }) {
     setOpen((prev) => (prev === key ? null : key));
 
   /* ---------------- Cyclopedia ---------------- */
-
-  // const { setRefreshCyclopediarootdata } = useCyclopediaApi();
 
   const [cyclopedia, setCyclopedia] = useState({
     name: "",

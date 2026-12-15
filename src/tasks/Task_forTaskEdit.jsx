@@ -6,7 +6,7 @@ import { GiCheckMark } from "react-icons/gi"; //Commit grey
 import { Tooltip } from "@mui/material";
 import { toast } from 'react-toastify';
 import TaskRecordAccordion_forTaskEdit from "./TaskRecordAccordion_forTaskEdit";
-import { parseTaskDate } from "./taskDate";
+import { formatTaskDate, parseTaskDate } from "./taskDate";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 const resizeTextarea = (textarea) => {
@@ -37,6 +37,7 @@ export default function Task_forTaskEdit({
     const [requirement, setRequirement] = useState(null);
     const [taskurl, setTaskurl] = useState(null);
     const [name, setName] = useState(null);
+    const [targetDate, setTargetDate] = useState("");
     const [error, setError] = useState(null);
     const [duration, setDuration] = useState(null);
     // const alertCtx = useContext(AlertContext);
@@ -64,6 +65,7 @@ export default function Task_forTaskEdit({
         setTaskurl(taskUrl);
         setRequirement(taskrequirement);
         setName(taskname);
+        setTargetDate(parseTaskDate(tasktargetdate) ? formatTaskDate(tasktargetdate).replace(/\./g, '-') : "");
         setEditing(true);
     };
     const onEditCancel = () => {
@@ -71,15 +73,16 @@ export default function Task_forTaskEdit({
         setRequirement(null);
         setTaskurl(null);
         setName(null);
+        setTargetDate("");
     };
     const onEditSave = async () => {
-        if (!parseTaskDate(tasktargetdate)) {
+        if (!parseTaskDate(targetDate)) {
             toast.error('Cannot save task: its due date is missing or invalid.');
             return;
         }
         const updatedTask = 
         {
-            tasktargetdate,
+            tasktargetdate: targetDate,
             taskrequirement: requirement,
             taskname: name,
             taskUrl: taskurl,
@@ -142,6 +145,22 @@ export default function Task_forTaskEdit({
             </div>
 
                 <div className="task-editor-content">
+                    {editing ? (
+                        <label className="task-editor-field">
+                            <span>Target date</span>
+                            <input
+                                type="date"
+                                required
+                                value={targetDate}
+                                onChange={(e) => setTargetDate(e.target.value)}
+                            />
+                        </label>
+                    ) : (
+                        <div className="task-editor-field">
+                            <span>Target date</span>
+                            <p>{formatTaskDate(tasktargetdate)}</p>
+                        </div>
+                    )}
                     <div className="task-editor-field">
                         <span><b>Requirement</b></span>
                         {editing ? (

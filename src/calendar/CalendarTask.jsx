@@ -1,11 +1,11 @@
 import { taskStatusLabels } from './eventUtils';
 import './CalendarTask.css';
 
-export default function CalendarTask({ task }) {
+export default function CalendarTask({ task, showPrefix = false }) {
   const className = `calendar-task calendar-task--${task.taskstatus.toLowerCase()}`;
   const content = (
     <>
-      <strong>{task.taskname || 'Untitled task'}</strong>
+      <strong>{showPrefix && 'TASK: '}{task.taskname || 'Untitled task'}</strong>
       <span className="calendar-task-details">
         {taskStatusLabels[task.taskstatus]}{task.taskowner ? ` · ${task.taskowner}` : ''}
       </span>

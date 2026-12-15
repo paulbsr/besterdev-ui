@@ -1,18 +1,19 @@
 import { parseTaskDate } from '../tasks/taskDate';
 
 export const TASKS_URL = '/api/v1/tasks';
-export const taskStatusLabels = { START: 'Start', WIP: 'In progress', PROBLEM: 'Issue' };
+export const taskStatusLabels = { START: 'Start', WIP: 'In progress', PROBLEM: 'Issue', DONE: 'Complete' };
 
 export function dateKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-export function calendarTasks(data) {
+export function calendarTasks(data, { includeCompleted = false } = {}) {
   if (!Array.isArray(data)) throw new Error('The task API returned an unexpected response.');
   const items = [];
   let undatedCount = 0;
   data.forEach((task) => {
     if (!task || !Object.prototype.hasOwnProperty.call(taskStatusLabels, task.taskstatus)) return;
+    if (task.taskstatus === 'DONE' && !includeCompleted) return;
     const date = parseTaskDate(task.tasktargetdate);
     if (!date) {
       undatedCount += 1;

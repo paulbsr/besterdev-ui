@@ -88,7 +88,7 @@
 }
 
 .upcoming-events .calendar-task--start {
-  color: #c1c3c6;
+  color: #555;
 }
 
 .upcoming-events .calendar-task--wip {
@@ -97,6 +97,10 @@
 
 .upcoming-events .calendar-task--problem {
   color: #f29b9b;
+}
+
+.upcoming-events .calendar-task--done {
+  color: #87cf8a;
 }
 
 .upcoming-events .calendar-task strong {
@@ -132,6 +136,10 @@
 
 .upcoming-event:hover {
   color: var(--home-accent, #ff855f);
+}
+
+.upcoming-event.is-past {
+  color: #87cf8a;
 }
 
 .upcoming-event.is-past > span {

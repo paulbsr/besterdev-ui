@@ -5,6 +5,7 @@ import '../Fonts.css';
 import 'react-tooltip/dist/react-tooltip.css';
 import { useBreakingNewsApi } from '../breakingnews/BreakingNewsApiContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useAuth0 } from '@auth0/auth0-react';
 
 import {
   FaReact,
@@ -13,6 +14,7 @@ import {
   FaPeopleArrows,
   FaUserTie,
   FaLinkedin,
+  FaSignOutAlt
 } from 'react-icons/fa';
 import { BsHSquareFill } from 'react-icons/bs';
 import { AiFillGoogleCircle } from 'react-icons/ai';
@@ -39,7 +41,6 @@ import {
   BiLogoHeroku,
   BiLogoGithub,
   BiLogoGoogle,
-  SiBrevo,
 } from 'react-icons/bi';
 import { BsPatchQuestion, BsPeopleFill } from 'react-icons/bs';
 import { MdCalendarMonth, MdManageAccounts, MdRecordVoiceOver, MdTask } from 'react-icons/md';
@@ -88,7 +89,7 @@ const externalLinks = [
   { tooltip: 'Google Cloud', icon: <SiGooglecloud style={iconStyle('#4688F1', 31)} />, href: 'https://console.cloud.google.com' },
   { tooltip: 'Firebase IAM', icon: <SiFirebase style={iconStyle('#FFCB2B', 33)} />, href: 'https://console.firebase.google.com' },
   { tooltip: 'HashiCorp Vault', icon: <SiVault style={iconStyle('#FED81C', 30)} />, href: 'https://portal.cloud.hashicorp.com' },
-  { tooltip: 'Auth0 Bearer Tokens', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
+  { tooltip: 'Auth0 IAM', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
   { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: 'https:///besterdev-api-13a0246c9cf2.herokuapp.com/swagger-ui/index.html' },
   { tooltip: 'Brevo SMTP', icon: <TbCircleLetterB style={iconStyle('#0B996F', 37)} />, href: 'https://app.brevo.com' },
   { tooltip: 'Hosting Ireland', icon: <BsHSquareFill style={iconStyle('#91e08e', 28)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
@@ -125,6 +126,7 @@ const BannerLight = ({
   whiteIconColor,
 }) => {
   const navigate = useNavigate();
+  const { isAuthenticated, logout } = useAuth0();
   const [searchPhrase, setSearchPhrase] = useState('');
   const [editValue, setEditValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -153,29 +155,29 @@ const BannerLight = ({
 
 
   const submitEdit = async () => {
-  if (!editValue.trim() || editValue === searchPhrase) {
-    setIsEditing(false);
-    return;
-  }
+    if (!editValue.trim() || editValue === searchPhrase) {
+      setIsEditing(false);
+      return;
+    }
 
-  try {
-    await OAuth2APIClient.put(
-      `/api/v1/searchphrase/update?newValue=${encodeURIComponent(editValue)}`
-    );
+    try {
+      await OAuth2APIClient.put(
+        `/api/v1/searchphrase/update?newValue=${encodeURIComponent(editValue)}`
+      );
 
-    setSearchPhrase(editValue);
+      setSearchPhrase(editValue);
 
-    // 🔥 THIS is what updates the ticker
-    await refreshBreakingNews();
+      // 🔥 THIS is what updates the ticker
+      await refreshBreakingNews();
 
-  } catch (e) {
-    console.error('❌ Failed to update search phrase', e);
-  } finally {
-    setIsEditing(false);
-  }
-};
+    } catch (e) {
+      console.error('❌ Failed to update search phrase', e);
+    } finally {
+      setIsEditing(false);
+    }
+  };
 
-const { refreshBreakingNews } = useBreakingNewsApi();
+  const { refreshBreakingNews } = useBreakingNewsApi();
 
   return (
     <div
@@ -262,54 +264,58 @@ const { refreshBreakingNews } = useBreakingNewsApi();
         </div>
       )}
 
-      {/* {internalLinks.map(({ tooltip, icon, path }, idx) => (
-        <a
+      {showInternalLinks && internalLinks.map(({ tooltip, icon, path }, idx) => (
+        <div
           key={idx}
-          data-tooltip-id="insert"
+          className="icon-pill"
+          data-tooltip-id="banner-light-tooltip"
           data-tooltip-content={tooltip}
           onClick={() => navigate(path)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              navigate(path);
+            }
+          }}
           role="button"
+          aria-label={tooltip}
           tabIndex={0}
         >
           {icon}
-        </a>
-      ))} */}
+        </div>
+      ))}
 
-      {showInternalLinks && internalLinks.map(({ tooltip, icon, path }, idx) => (
-  <div
-    key={idx}
-    className="icon-pill"
-    data-tooltip-id="banner-light-tooltip"
-    data-tooltip-content={tooltip}
-    onClick={() => navigate(path)}
-    onKeyDown={(event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        navigate(path);
-      }
-    }}
-    role="button"
-    aria-label={tooltip}
-    tabIndex={0}
-  >
-    {icon}
-  </div>
-))}
-      
-      
+      {isAuthenticated && (
+        <div
+          className="icon-pill"
+          data-tooltip-id="banner-light-tooltip"
+          data-tooltip-content="Logout"
+          onClick={() =>
+            logout({
+              logoutParams: {
+                returnTo: window.location.origin
+              }
+            })
+          }
+          role="button"
+          aria-label="Logout"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              event.stopPropagation();
 
-      {/* {externalLinks.map(({ tooltip, icon, href }, idx) => (
-        <a
-          key={idx}
-          data-tooltip-id="insert"
-          data-tooltip-content={tooltip}
-          href={href}
-          target="_blank"
-          rel="noreferrer"
+              logout({
+                logoutParams: {
+                  returnTo: window.location.origin
+                }
+              });
+            }
+          }}
         >
-          {icon}
-        </a>
-      ))} */}
+          <FaSignOutAlt style={navigationIconStyle(28)} />
+        </div>
+      )}
 
       {showExternalLinks && renderExternalLinks(
         externalLinks.filter(({ tooltip }) => !(showGitHubProfile && tooltip === 'GitHub'))

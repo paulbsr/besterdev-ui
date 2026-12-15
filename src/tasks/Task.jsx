@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
 import "../Fonts.css";
 import "./Task.css";
 import TaskRecordAccordion from "./TaskRecordAccordion";
@@ -116,25 +115,7 @@ export default function Task({
         else { toast.error('Task not Updated.'); }
         onEditCancel();
     };
-    // const ownerOptions = [
-    //     { name: "Brian O Rourke" },
-    //     { name: "Bren Keenan" },
-    //     { name: "Conor Lynch" },
-    //     { name: "Dwayne Patel" },
-    //     { name: "Felipe Mantov" },
-    //     { name: "Keex Nenyiaba" },
-    //     { name: "Kieran Hayter" },
-    //     { name: "Leo Pinto" },
-    //     { name: "Monique Borje" },
-    //     { name: "Patrick Haugh" },
-    //     { name: "Paul Bester" },
-    //     { name: "Ray Egan" },
-    //     { name: "Rosie Curran" },
-    //     { name: "Saoirse Seeber" },
-    //     { name: "Shika Seth" },
-    //     { name: "Simon Dowling" },
-    //     { name: "Thiago Cunha" },
-    // ];
+
     // return number of days until/after deadline
     function getDeadlineInDays(deadline) {
         // add object support to dayjs
