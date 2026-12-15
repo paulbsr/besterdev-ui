@@ -5,7 +5,6 @@ import '../Fonts.css';
 import 'react-tooltip/dist/react-tooltip.css';
 import { useBreakingNewsApi } from '../breakingnews/BreakingNewsApiContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
-import { useAuth0 } from '@auth0/auth0-react';
 
 import {
   FaReact,
@@ -13,8 +12,7 @@ import {
   FaNodeJs,
   FaPeopleArrows,
   FaUserTie,
-  FaLinkedin,
-  FaSignOutAlt
+  FaLinkedin
 } from 'react-icons/fa';
 import { BsHSquareFill } from 'react-icons/bs';
 import { AiFillGoogleCircle } from 'react-icons/ai';
@@ -126,7 +124,6 @@ const BannerLight = ({
   whiteIconColor,
 }) => {
   const navigate = useNavigate();
-  const { isAuthenticated, logout } = useAuth0();
   const [searchPhrase, setSearchPhrase] = useState('');
   const [editValue, setEditValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -284,38 +281,6 @@ const BannerLight = ({
           {icon}
         </div>
       ))}
-
-      {isAuthenticated && (
-        <div
-          className="icon-pill"
-          data-tooltip-id="banner-light-tooltip"
-          data-tooltip-content="Logout"
-          onClick={() =>
-            logout({
-              logoutParams: {
-                returnTo: window.location.origin
-              }
-            })
-          }
-          role="button"
-          aria-label="Logout"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              event.stopPropagation();
-
-              logout({
-                logoutParams: {
-                  returnTo: window.location.origin
-                }
-              });
-            }
-          }}
-        >
-          <FaSignOutAlt style={navigationIconStyle(28)} />
-        </div>
-      )}
 
       {showExternalLinks && renderExternalLinks(
         externalLinks.filter(({ tooltip }) => !(showGitHubProfile && tooltip === 'GitHub'))

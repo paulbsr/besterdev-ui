@@ -17,6 +17,7 @@ import { TbLetterN } from "react-icons/tb";
 import { TbLetterP } from "react-icons/tb";
 import { TbLetterY } from "react-icons/tb";
 import { Link } from 'react-router-dom';
+import LogoutButton from '../iam/LogoutButton';
 
 const BannerWhite = () => {
     const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0();
@@ -98,12 +99,13 @@ const BannerWhite = () => {
                     }}
                 >
                     {isLoading ? (
-                        <span style={{ color: '#777' }}>
+                        <span style={{ color: '#fff' }}>
                             Checking login...
                         </span>
                     ) : isAuthenticated ? (
-                        <span style={{ color: '#16803c' }}>
+                        <span style={{ color: '#fff' }}>
                             Logged in: {loginName}
+                            <LogoutButton color="#fff" />
                         </span>
                     ) : (
                         <button
@@ -119,7 +121,7 @@ const BannerWhite = () => {
                                 background: 'none',
                                 border: 'none',
                                 padding: 0,
-                                color: '#D5441C',
+                                color: '#fff',
                                 fontFamily: 'Segoe UI',
                                 fontSize: '13px',
                                 fontWeight: 600,

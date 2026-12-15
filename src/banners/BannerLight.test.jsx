@@ -36,3 +36,13 @@ test.each(['click', 'Enter', ' '])('opens Audio Intelligence using %s', (action)
   }
   expect(screen.getByRole('heading', { name: 'Audio Intelligence page' })).toBeInTheDocument();
 });
+
+test('does not show the logout icon', () => {
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.queryByRole('button', { name: /logout/i })).not.toBeInTheDocument();
+});

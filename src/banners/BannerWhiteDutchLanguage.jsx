@@ -20,6 +20,7 @@ import { TbLetterY } from "react-icons/tb";
 import { GiEvilBat } from "react-icons/gi";
 import { useNavigate } from 'react-router-dom'; 
 import { RiKakaoTalkLine } from "react-icons/ri";
+import LogoutButton from '../iam/LogoutButton';
 
 
 const BannerWhiteDutchLanguage = () => {
@@ -112,6 +113,7 @@ const BannerWhiteDutchLanguage = () => {
       < TbLetterT style={{color: 'C0C0C0', fontSize: '10px' }}/>
       < TbLetterI style={{color: 'C0C0C0', fontSize: '10px' }}/>
       < TbLetterC style={{color: 'C0C0C0', fontSize: '10px' }}/>
+      <LogoutButton />
            
       </div>
     </div>
