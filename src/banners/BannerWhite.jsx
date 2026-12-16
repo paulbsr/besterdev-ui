@@ -95,7 +95,7 @@ const BannerWhite = () => {
                         whiteSpace: 'nowrap',
                         fontFamily: 'Segoe UI',
                         fontSize: '13px',
-                        fontWeight: 600
+                        fontWeight: 400
                     }}
                 >
                     {isLoading ? (
@@ -105,7 +105,7 @@ const BannerWhite = () => {
                     ) : isAuthenticated ? (
                         <span style={{ color: '#fff' }}>
                             Logged in: {loginName}
-                            <LogoutButton color="#fff" />
+                            <LogoutButton color="#fff" fontWeight={400} />
                         </span>
                     ) : (
                         <button
@@ -124,7 +124,7 @@ const BannerWhite = () => {
                                 color: '#fff',
                                 fontFamily: 'Segoe UI',
                                 fontSize: '13px',
-                                fontWeight: 600,
+                                fontWeight: 400,
                                 cursor: 'pointer',
                                 textDecoration: 'underline'
                             }}

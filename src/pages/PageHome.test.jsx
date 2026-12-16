@@ -4,9 +4,11 @@ import '@testing-library/jest-dom';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useIam } from '../iam/IamContext';
 import PageHome from './PageHome';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('../iam/IamContext', () => ({ useIam: jest.fn() }));
 jest.mock('../websites/WebSiteAPIProvider', () => ({
   useWebsiteApi: () => ({ websiterootdata: [], loading: false, error: null }),
 }));
@@ -28,6 +30,15 @@ jest.mock('../dutchlanguage/DutchLanguage_Ticker', () => () => null);
 
 beforeEach(() => {
   OAuth2APIClient.post.mockReset().mockResolvedValue({});
+  useIam.mockReturnValue({
+    iamUser: {
+      approvalStatus: 'APPROVED',
+      enabled: true,
+      permissions: ['CALENDAR_ACCESS', 'TASKS_ACCESS']
+    },
+    loading: false,
+    error: null
+  });
 });
 
 test('keeps the homepage in dark mode without a theme switch', async () => {
@@ -37,6 +48,35 @@ test('keeps the homepage in dark mode without a theme switch', async () => {
   expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
   expect(container.querySelector('.home-route')).toHaveAttribute('data-theme', 'dark');
   expect(screen.queryByRole('button', { name: /switch to .* mode/i })).not.toBeInTheDocument();
+});
+
+test('shows the Calendar card to an approved user with CALENDAR_ACCESS', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [] });
+  render(<MemoryRouter><PageHome /></MemoryRouter>);
+
+  expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument();
+});
+
+test('shows the Tasks card to an approved user with TASKS_ACCESS', async () => {
+  OAuth2APIClient.get.mockResolvedValue({ data: [] });
+  render(<MemoryRouter><PageHome /></MemoryRouter>);
+
+  expect(await screen.findByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
+});
+
+test.each([
+  ['signed-out', null, false],
+  ['unapproved', { approvalStatus: 'PENDING', enabled: false, permissions: ['CALENDAR_ACCESS'] }, false],
+  ['without permission', { approvalStatus: 'APPROVED', enabled: true, permissions: [] }, false]
+])('omits the Calendar card for a %s user without showing an access message', async (scenario, iamUser, loading) => {
+  useIam.mockReturnValue({ iamUser, loading, error: null });
+  OAuth2APIClient.get.mockResolvedValue({ data: [] });
+  render(<MemoryRouter><PageHome /></MemoryRouter>);
+
+  expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Calendar' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Tasks' })).not.toBeInTheDocument();
+  expect(screen.queryByText(/permission|access denied|not approved/i)).not.toBeInTheDocument();
 });
 
 test('notifies the API once for each homepage mount', async () => {

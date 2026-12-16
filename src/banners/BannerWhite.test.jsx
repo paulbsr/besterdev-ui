@@ -27,7 +27,9 @@ test.each([
   useAuth0.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'User' }, logout });
   render(<MemoryRouter><Banner /></MemoryRouter>);
 
-  fireEvent.click(screen.getByRole('button', { name: 'logout' }));
+  const logoutButton = screen.getByRole('button', { name: 'logout' });
+  expect(logoutButton).toHaveStyle({ fontWeight: name === 'white' ? 400 : 600 });
+  fireEvent.click(logoutButton);
   expect(logout).toHaveBeenCalledWith({ logoutParams: { returnTo: window.location.origin } });
 });
 
@@ -35,18 +37,28 @@ test('does not show logout while signed out', () => {
   render(<MemoryRouter><BannerWhite /></MemoryRouter>);
 
   expect(screen.queryByRole('button', { name: 'logout' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Sign In' })).toHaveStyle({ color: '#fff' });
+  expect(screen.getByRole('button', { name: 'Sign In' })).toHaveStyle({
+    color: '#fff',
+    fontWeight: 400
+  });
 });
 
 test('shows loading and authenticated status text in white', () => {
   useAuth0.mockReturnValue({ isAuthenticated: false, isLoading: true });
   const { rerender } = render(<MemoryRouter><BannerWhite /></MemoryRouter>);
 
-  expect(screen.getByText('Checking login...')).toHaveStyle({ color: '#fff' });
+  const checkingLoginText = screen.getByText('Checking login...');
+  expect(checkingLoginText).toHaveStyle({ color: '#fff' });
+  expect(checkingLoginText.parentElement).toHaveStyle({ fontWeight: 400 });
 
   useAuth0.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { name: 'User' } });
   rerender(<MemoryRouter><BannerWhite /></MemoryRouter>);
 
-  expect(screen.getByText('Logged in: User')).toHaveStyle({ color: '#fff' });
-  expect(screen.getByRole('button', { name: 'logout' })).toHaveStyle({ color: '#fff' });
+  const loggedInText = screen.getByText('Logged in: User');
+  expect(loggedInText).toHaveStyle({ color: '#fff' });
+  expect(loggedInText.parentElement).toHaveStyle({ fontWeight: 400 });
+  expect(screen.getByRole('button', { name: 'logout' })).toHaveStyle({
+    color: '#fff',
+    fontWeight: 400
+  });
 });

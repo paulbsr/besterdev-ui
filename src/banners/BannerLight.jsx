@@ -5,6 +5,8 @@ import '../Fonts.css';
 import 'react-tooltip/dist/react-tooltip.css';
 import { useBreakingNewsApi } from '../breakingnews/BreakingNewsApiContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useIam } from '../iam/IamContext';
+import { hasIamPermission } from '../iam/permissions';
 
 import {
   FaReact,
@@ -41,7 +43,13 @@ import {
   BiLogoGoogle,
 } from 'react-icons/bi';
 import { BsPatchQuestion, BsPeopleFill } from 'react-icons/bs';
-import { MdCalendarMonth, MdManageAccounts, MdRecordVoiceOver, MdTask } from 'react-icons/md';
+import {
+  MdAdminPanelSettings,
+  MdCalendarMonth,
+  MdManageAccounts,
+  MdRecordVoiceOver,
+  MdTask
+} from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
 import { FaAws } from 'react-icons/fa6';
 import { TbCircleLetterB } from "react-icons/tb";
@@ -63,6 +71,7 @@ const internalLinks = [
   { tooltip: 'People Scorecard', icon: <BsPeopleFill style={navigationIconStyle(32)} />, path: '/peoplescorecard' },
   { tooltip: 'Tasks', icon: <MdTask style={navigationIconStyle(30)} />, path: '/taskmanage' },
   { tooltip: 'Calendar', icon: <MdCalendarMonth style={navigationIconStyle(30)} />, path: '/calendar' },
+  { tooltip: 'IAM Management', icon: <MdAdminPanelSettings style={navigationIconStyle(31)} />, path: '/iam/manage' },
   { tooltip: 'Audio Intelligence', icon: <MdRecordVoiceOver style={navigationIconStyle(30)} />, path: '/transcription' },
   { tooltip: 'Diffie-Hellman Key Exchange', icon: <GiHouseKeys style={navigationIconStyle(32)} />, path: '/dhkeyexchange' },
   { tooltip: 'MyCV', icon: <FaUserTie style={navigationIconStyle(26)} />, path: '/mycv' },
@@ -127,6 +136,13 @@ const BannerLight = ({
   const [searchPhrase, setSearchPhrase] = useState('');
   const [editValue, setEditValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const { iamUser, loading: iamLoading, error: iamError } = useIam();
+  const canViewCalendar = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'CALENDAR_ACCESS');
+  const canViewTasks = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'TASKS_ACCESS');
+  const canManageIam = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'USER_MANAGEMENT');
 
   // Load search phrase
   useEffect(() => {
@@ -261,7 +277,14 @@ const BannerLight = ({
         </div>
       )}
 
-      {showInternalLinks && internalLinks.map(({ tooltip, icon, path }, idx) => (
+      {showInternalLinks && internalLinks
+        .filter(({ path }) => {
+          if (path === '/calendar') return canViewCalendar;
+          if (path === '/taskmanage') return canViewTasks;
+          if (path === '/iam/manage') return canManageIam;
+          return true;
+        })
+        .map(({ tooltip, icon, path }, idx) => (
         <div
           key={idx}
           className="icon-pill"

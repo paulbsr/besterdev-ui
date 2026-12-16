@@ -36,6 +36,7 @@ import PageSearch from './pages/PageSearch';
 import PageHome from './pages/PageHome';
 import PageMyCV from './pages/PageMyCV';
 import PageCalendar from './pages/PageCalendar';
+import IamManagementPage from './pages/IamManagementPage';
 import AudioIntelligence from './transcription/AudioIntelligence';
 
 // Firebase
@@ -53,6 +54,7 @@ import './Fonts.css';
 //Auth0 IAM
 import Auth0ProviderWithNavigate from './iam/Auth0ProviderWithNavigate';
 import Auth0RootRedirect from './iam/Auth0RootRedirect';
+import { IamProvider } from './iam/IamContext';
 import ProtectedRoute from './iam/ProtectedRoute';
 
 
@@ -186,8 +188,16 @@ return (
       <Route
         path="/calendar"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredPermission="CALENDAR_ACCESS">
             <PageCalendar />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/iam/manage"
+        element={
+          <ProtectedRoute requiredPermission="USER_MANAGEMENT">
+            <IamManagementPage />
           </ProtectedRoute>
         }
       />
@@ -255,15 +265,17 @@ ReactDOM.render(
   <React.StrictMode>
     <Router>
       <Auth0ProviderWithNavigate>
-        <HowtoAPIProvider>
-          <CyclopediaAPIProvider>
-            <WebSiteAPIProvider>
-              <BreakingNewsAPIProvider>
-                <App />
-              </BreakingNewsAPIProvider>
-            </WebSiteAPIProvider>
-          </CyclopediaAPIProvider>
-        </HowtoAPIProvider>
+        <IamProvider>
+          <HowtoAPIProvider>
+            <CyclopediaAPIProvider>
+              <WebSiteAPIProvider>
+                <BreakingNewsAPIProvider>
+                  <App />
+                </BreakingNewsAPIProvider>
+              </WebSiteAPIProvider>
+            </CyclopediaAPIProvider>
+          </HowtoAPIProvider>
+        </IamProvider>
       </Auth0ProviderWithNavigate>
     </Router>
   </React.StrictMode>,

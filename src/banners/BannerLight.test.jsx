@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BannerLight from './BannerLight';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useIam } from '../iam/IamContext';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
@@ -12,10 +13,20 @@ jest.mock('../oauth2/OAuth2APIClient', () => ({
 jest.mock('../breakingnews/BreakingNewsApiContext', () => ({
   useBreakingNewsApi: () => ({ refreshBreakingNews: jest.fn() }),
 }));
+jest.mock('../iam/IamContext', () => ({ useIam: jest.fn() }));
 jest.mock('react-tooltip', () => ({ Tooltip: () => null }));
 
 beforeEach(() => {
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
+  useIam.mockReturnValue({
+    iamUser: {
+      approvalStatus: 'APPROVED',
+      enabled: true,
+      permissions: ['CALENDAR_ACCESS', 'TASKS_ACCESS']
+    },
+    loading: false,
+    error: null
+  });
 });
 
 test.each(['click', 'Enter', ' '])('opens Audio Intelligence using %s', (action) => {
@@ -45,4 +56,102 @@ test('does not show the logout icon', () => {
   );
 
   expect(screen.queryByRole('button', { name: /logout/i })).not.toBeInTheDocument();
+});
+
+test('shows the Calendar icon to an approved user with CALENDAR_ACCESS', () => {
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByRole('button', { name: 'Calendar' })).toBeInTheDocument();
+});
+
+test('shows the Tasks icon to an approved user with TASKS_ACCESS', () => {
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByRole('button', { name: 'Tasks' })).toBeInTheDocument();
+});
+
+test('shows IAM Management to an approved user with USER_MANAGEMENT', () => {
+  useIam.mockReturnValue({
+    iamUser: {
+      approvalStatus: 'APPROVED',
+      enabled: true,
+      permissions: ['USER_MANAGEMENT']
+    },
+    loading: false,
+    error: null
+  });
+
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.getByRole('button', { name: 'IAM Management' })).toBeInTheDocument();
+});
+
+test('omits IAM Management when the user lacks USER_MANAGEMENT', () => {
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.queryByRole('button', { name: 'IAM Management' })).not.toBeInTheDocument();
+});
+
+test.each([
+  ['signed-out', null],
+  ['without permission', {
+    approvalStatus: 'APPROVED',
+    enabled: true,
+    permissions: []
+  }],
+  ['pending', {
+    approvalStatus: 'PENDING',
+    enabled: false,
+    permissions: ['CALENDAR_ACCESS']
+  }]
+])('omits the Calendar icon for a %s user', (scenario, iamUser) => {
+  useIam.mockReturnValue({ iamUser, loading: false, error: null });
+
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.queryByRole('button', { name: 'Calendar' })).not.toBeInTheDocument();
+});
+
+test.each([
+  ['signed-out', null],
+  ['without permission', {
+    approvalStatus: 'APPROVED',
+    enabled: true,
+    permissions: ['CALENDAR_ACCESS']
+  }],
+  ['pending', {
+    approvalStatus: 'PENDING',
+    enabled: false,
+    permissions: ['TASKS_ACCESS']
+  }]
+])('omits the Tasks icon for a %s user', (scenario, iamUser) => {
+  useIam.mockReturnValue({ iamUser, loading: false, error: null });
+
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.queryByRole('button', { name: 'Tasks' })).not.toBeInTheDocument();
 });

@@ -8,6 +8,8 @@ import { useWebsiteApi } from './websites/WebSiteAPIProvider';
 import { useHowtoApi } from './howto/HowtoAPIProvider';
 import { useNavigate, Link } from 'react-router-dom';
 import OAuth2APIClient from './oauth2/OAuth2APIClient';
+import { useIam } from './iam/IamContext';
+import { hasIamPermission } from './iam/permissions';
 import { TechStackIcons } from './banners/BannerLight';
 import UpcomingEvents from './calendar/UpcomingEvents';
 import { GitHubCalendar } from 'react-github-calendar';
@@ -66,6 +68,11 @@ function GitHubContributions({ username, year }) {
 export default function HomePage22(props) {
   const [isExpanded, setExpanded] = useState(false);
   const [contributionYear, setContributionYear] = useState('last');
+  const { iamUser, loading: iamLoading, error: iamError } = useIam();
+  const canViewCalendar = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'CALENDAR_ACCESS');
+  const canViewTasks = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'TASKS_ACCESS');
   const currentYear = new Date().getFullYear();
   const contributionYears = Array.from(
     { length: currentYear - FIRST_CONTRIBUTION_YEAR + 1 },
@@ -334,24 +341,28 @@ export default function HomePage22(props) {
           <GitHubContributions username="paulbsr" year={contributionYear} />
         </section>
 
-        <section className="home-panel home-calendar-panel" aria-labelledby="home-calendar-title">
-          <div className="home-panel-heading">
-            <div>
-              <h2 id="home-calendar-title"><Link to="/calendar" className="home-heading-link">Calendar</Link></h2>
-              <p>Next 7 days</p>
+        {canViewCalendar && (
+          <section className="home-panel home-calendar-panel" aria-labelledby="home-calendar-title">
+            <div className="home-panel-heading">
+              <div>
+                <h2 id="home-calendar-title"><Link to="/calendar" className="home-heading-link">Calendar</Link></h2>
+                <p>Next 7 days</p>
+              </div>
             </div>
-          </div>
-          <UpcomingEvents />
-        </section>
+            <UpcomingEvents />
+          </section>
+        )}
 
-        <section className="home-panel home-tasks-panel" aria-labelledby="home-tasks-title">
-          <div className="home-panel-heading">
-            <div>
-              <h2 id="home-tasks-title">Tasks</h2>
+        {canViewTasks && (
+          <section className="home-panel home-tasks-panel" aria-labelledby="home-tasks-title">
+            <div className="home-panel-heading">
+              <div>
+                <h2 id="home-tasks-title">Tasks</h2>
+              </div>
             </div>
-          </div>
-          <TaskSummaryHomepage />
-        </section>
+            <TaskSummaryHomepage />
+          </section>
+        )}
 
         <main className="home-panel home-main-panel" aria-labelledby="home-overview-title">
           <div className="home-panel-heading">

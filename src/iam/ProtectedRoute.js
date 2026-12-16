@@ -2,14 +2,21 @@
 import React, { useEffect } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useLocation } from 'react-router-dom';
+import { useIam } from './IamContext';
+import { hasIamPermission, isIamUserActive } from './permissions';
 
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, requiredPermission }) => {
     const {
         isAuthenticated,
         isLoading,
         loginWithRedirect,
         error
     } = useAuth0();
+    const {
+        iamUser,
+        loading: iamLoading,
+        error: iamError
+    } = useIam();
 
     const location = useLocation();
 
@@ -44,6 +51,30 @@ const ProtectedRoute = ({ children }) => {
 
     if (!isAuthenticated) {
         return <div>Redirecting to login...</div>;
+    }
+
+    if (iamLoading) {
+        return <div>Checking account permissions...</div>;
+    }
+
+    if (iamError) {
+        return (
+            <div role="alert">
+                Unable to verify account permissions: {iamError.message}
+            </div>
+        );
+    }
+
+    if (!iamUser) {
+        return <div role="alert">Unable to load your application profile.</div>;
+    }
+
+    if (!isIamUserActive(iamUser)) {
+        return <div role="status">Your account is not approved for access.</div>;
+    }
+
+    if (requiredPermission && !hasIamPermission(iamUser, requiredPermission)) {
+        return <div role="alert">You do not have permission to view this page.</div>;
     }
 
     return children;
