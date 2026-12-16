@@ -19,6 +19,8 @@ const WEEKS_SHOWN = 53;
 const BLOCK_MARGIN = 2;
 const LABEL_ALLOWANCE = 36;
 const FIRST_CONTRIBUTION_YEAR = 2020;
+const FEATURED_CYCLOPEDIA_IDS = [2402, 2403, 38052];
+const FEATURED_ORDER_KEY = 'homepage-featured-cyclopedia-order';
 
 // Sizes the contribution blocks so the whole year fits the container width.
 function GitHubContributions({ username, year }) {
@@ -84,10 +86,62 @@ export default function HomePage22(props) {
   const { websiterootdata, loading, error } = useWebsiteApi(); //gebruik van die nuwe useContext :-)
   const { howtorootdata } = useHowtoApi(); //gebruik van die nuwe useContext :-)
   const [fourtyRandomRecords, setFourtyRandomRecords] = useState([]);
+  const [featuredRecords, setFeaturedRecords] = useState([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [featuredError, setFeaturedError] = useState(null);
   const randomLetter = fourtyRandomRecords.find((record) => record?.cyclopediaName)
     ?.cyclopediaName.trim().charAt(0).toUpperCase();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    let active = true;
+
+    Promise.all(FEATURED_CYCLOPEDIA_IDS.map((id) =>
+      OAuth2APIClient.get(`/api/v1/cyclopedia/${id}`, {
+        caller: 'HomePage22/featuredCyclopedia'
+      }).then(({ data }) => {
+        if (!data || Number(data.cyclopediaId) !== id) {
+          throw new Error(`Cyclopedia record ${id} is missing or invalid.`);
+        }
+        return data;
+      })
+    ))
+      .then((records) => {
+        if (!active) return;
+
+        for (let i = records.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [records[i], records[j]] = [records[j], records[i]];
+        }
+
+        try {
+          const previousOrder = sessionStorage.getItem(FEATURED_ORDER_KEY);
+          if (records.map((record) => record.cyclopediaId).join(',') === previousOrder) {
+            [records[0], records[1]] = [records[1], records[0]];
+          }
+          sessionStorage.setItem(
+            FEATURED_ORDER_KEY,
+            records.map((record) => record.cyclopediaId).join(',')
+          );
+        } catch (error) {
+          console.error('Failed to remember featured Cyclopedia order:', error);
+          setFeaturedError('Unable to remember featured record order between page loads.');
+        }
+
+        setFeaturedRecords(records);
+      })
+      .catch((error) => {
+        if (active) {
+          console.error('Failed to load featured Cyclopedia records:', error);
+          setFeaturedError('Unable to load featured Cyclopedia records.');
+        }
+      })
+      .finally(() => {
+        if (active) setFeaturedLoading(false);
+      });
+
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     OAuth2APIClient.get('https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/cyclopedia/alphabet/random',
@@ -198,11 +252,16 @@ export default function HomePage22(props) {
     return (
       <div className="home-overview-sections">
         <section className="home-overview-card" aria-label="Cyclopedia">
+          {featuredError && <p role="alert">{featuredError}</p>}
           <div className="home-overview-cyclopedia-list">
             <table className="Table-home-centre">
             <tbody>
-              {fourtyRandomRecords.map((rowc, index) => (
-                <tr key={index}>
+              {featuredLoading ? (
+                <tr><td>Loading featured Cyclopedia records...</td></tr>
+              ) : [...featuredRecords, ...fourtyRandomRecords.filter((record) =>
+                record && !FEATURED_CYCLOPEDIA_IDS.includes(Number(record.cyclopediaId))
+              )].map((rowc) => (
+                <tr key={rowc.cyclopediaId}>
                   <td>
                     {rowc && (
                       <div style={{ cursor: 'pointer' }}>
@@ -368,7 +427,7 @@ export default function HomePage22(props) {
           <div className="home-panel-heading">
             <div>
               <h2 id="home-overview-title">Cyclopedia</h2>
-              {randomLetter && <p>Randomly selected Letter "{randomLetter}"</p>}
+              {randomLetter && <p>Featured records followed by randomly selected letter "{randomLetter}"</p>}
             </div>
           </div>
           <InnerTableCentre />

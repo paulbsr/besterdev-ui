@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -28,7 +28,22 @@ jest.mock('../cyclopedia/CyclopediaTicker', () => () => null);
 jest.mock('../quicks/CombinedCreateFP', () => () => null);
 jest.mock('../dutchlanguage/DutchLanguage_Ticker', () => () => null);
 
+const featuredRecords = [
+  { cyclopediaId: 2402, cyclopediaName: 'Featured One', cyclopediaDesc: 'First description' },
+  { cyclopediaId: 2403, cyclopediaName: 'Featured Two', cyclopediaDesc: 'Second description' },
+  { cyclopediaId: 38052, cyclopediaName: 'Featured Three', cyclopediaDesc: 'Third description' }
+];
+
+const mockHomeRequests = (randomRecords = []) => {
+  OAuth2APIClient.get.mockImplementation((url) => {
+    const record = featuredRecords.find((item) => url === `/api/v1/cyclopedia/${item.cyclopediaId}`);
+    return Promise.resolve({ data: record || (url.endsWith('/cyclopedia/alphabet/random') ? randomRecords : []) });
+  });
+};
+
 beforeEach(() => {
+  OAuth2APIClient.get.mockReset();
+  mockHomeRequests();
   OAuth2APIClient.post.mockReset().mockResolvedValue({});
   useIam.mockReturnValue({
     iamUser: {
@@ -42,7 +57,6 @@ beforeEach(() => {
 });
 
 test('keeps the homepage in dark mode without a theme switch', async () => {
-  OAuth2APIClient.get.mockResolvedValue({ data: [] });
   const { container } = render(<MemoryRouter><PageHome /></MemoryRouter>);
 
   expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
@@ -51,14 +65,12 @@ test('keeps the homepage in dark mode without a theme switch', async () => {
 });
 
 test('shows the Calendar card to an approved user with CALENDAR_ACCESS', async () => {
-  OAuth2APIClient.get.mockResolvedValue({ data: [] });
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 
   expect(await screen.findByRole('heading', { name: 'Calendar' })).toBeInTheDocument();
 });
 
 test('shows the Tasks card to an approved user with TASKS_ACCESS', async () => {
-  OAuth2APIClient.get.mockResolvedValue({ data: [] });
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 
   expect(await screen.findByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
@@ -70,7 +82,6 @@ test.each([
   ['without permission', { approvalStatus: 'APPROVED', enabled: true, permissions: [] }, false]
 ])('omits the Calendar card for a %s user without showing an access message', async (scenario, iamUser, loading) => {
   useIam.mockReturnValue({ iamUser, loading, error: null });
-  OAuth2APIClient.get.mockResolvedValue({ data: [] });
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 
   expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
@@ -80,7 +91,6 @@ test.each([
 });
 
 test('notifies the API once for each homepage mount', async () => {
-  OAuth2APIClient.get.mockResolvedValue({ data: [] });
   OAuth2APIClient.post.mockResolvedValue({});
 
   render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
@@ -91,6 +101,58 @@ test('notifies the API once for each homepage mount', async () => {
     null,
     { caller: 'PageHome/visit' }
   );
+});
+
+test('shows featured records first without duplicates and changes their order on the next load', async () => {
+  sessionStorage.removeItem('homepage-featured-cyclopedia-order');
+  mockHomeRequests([
+    { cyclopediaId: 10, cyclopediaName: 'Apple', cyclopediaDesc: 'Random result' },
+    featuredRecords[0]
+  ]);
+  const random = jest.spyOn(Math, 'random').mockReturnValue(0);
+
+  try {
+    const { unmount } = render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
+    expect(await screen.findByText('Apple:')).toBeInTheDocument();
+    const card = screen.getByRole('region', { name: 'Cyclopedia' });
+    const firstOrder = within(card).getAllByRole('row').map((row) => row.textContent);
+    expect(firstOrder).toHaveLength(4);
+    expect(firstOrder.slice(0, 3).every((text) => text.includes('Featured'))).toBe(true);
+    expect(firstOrder[3]).toContain('Apple');
+    expect(screen.getByText('Featured records followed by randomly selected letter "A"')).toBeInTheDocument();
+
+    unmount();
+    render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
+    expect(await screen.findByText('Apple:')).toBeInTheDocument();
+    const reloadedCard = screen.getByRole('region', { name: 'Cyclopedia' });
+    const secondOrder = within(reloadedCard).getAllByRole('row').map((row) => row.textContent);
+    expect(secondOrder).toHaveLength(4);
+    expect(secondOrder.slice(0, 3)).not.toEqual(firstOrder.slice(0, 3));
+    expect(secondOrder.slice(0, 3).sort()).toEqual(firstOrder.slice(0, 3).sort());
+    expect(secondOrder[3]).toContain('Apple');
+  } finally {
+    random.mockRestore();
+    sessionStorage.removeItem('homepage-featured-cyclopedia-order');
+  }
+});
+
+test('reports a featured-record loading error while retaining random results', async () => {
+  mockHomeRequests([{ cyclopediaId: 10, cyclopediaName: 'Apple', cyclopediaDesc: 'Random result' }]);
+  const get = OAuth2APIClient.get.getMockImplementation();
+  OAuth2APIClient.get.mockImplementation((url, options) => (
+    url === '/api/v1/cyclopedia/2402'
+      ? Promise.reject(new Error('Request failed'))
+      : get(url, options)
+  ));
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+  try {
+    render(<MemoryRouter><PageHome /></MemoryRouter>);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load featured Cyclopedia records.');
+    expect(screen.getByText('Apple:')).toBeInTheDocument();
+  } finally {
+    log.mockRestore();
+  }
 });
 
 test('defers contribution calendar width updates and ignores height-only changes', () => {
