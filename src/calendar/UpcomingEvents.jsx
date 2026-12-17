@@ -7,6 +7,7 @@ import EventTimeField from './EventTimeField';
 import CalendarTask from './CalendarTask';
 import { TASKS_URL, calendarTasks, dateKey, eventPayload, formatTimeRange, shortTime, sortEvents } from './eventUtils';
 import './UpcomingEvents.css';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 const DAYS_AHEAD = 7;
 const EVENTS_URL = '/api/v1/calendar/events';
@@ -18,6 +19,8 @@ function formatDateKey(key) {
 }
 
 export default function UpcomingEvents() {
+  const canEditRecords = useRecordEditPermission();
+  const EventElement = canEditRecords ? 'button' : 'span';
   const [state, setState] = useState({ status: 'loading', events: [] });
   const [tasks, setTasks] = useState({ status: 'loading', items: [], undatedCount: 0 });
   const [now, setNow] = useState(() => Date.now());
@@ -231,19 +234,19 @@ export default function UpcomingEvents() {
             {byDate[date].events.length > 0 && <DayTimeline events={byDate[date].events} />}
             <ol>
               {byDate[date].events.map((event) => (
-                <li key={event.id} className={editing?.id === event.id ? 'is-editing' : undefined}>
-                  {editing?.id === event.id ? renderForm() : (
-                    <button
-                      type="button"
+                <li key={event.id} className={canEditRecords && editing?.id === event.id ? 'is-editing' : undefined}>
+                  {canEditRecords && editing?.id === event.id ? renderForm() : (
+                    <EventElement
+                      type={canEditRecords ? 'button' : undefined}
                       className={`upcoming-event${event.endTime && new Date(`${event.date}T${event.endTime}`).getTime() <= now ? ' is-past' : ''}`}
-                      title="Click to edit"
-                      disabled={saving}
-                      onClick={() => startEdit(event)}
+                      title={canEditRecords ? 'Click to edit' : undefined}
+                      disabled={canEditRecords ? saving : undefined}
+                      onClick={canEditRecords ? () => startEdit(event) : undefined}
                     >
                       <span className="upcoming-event-time">{formatTimeRange(event)}</span>
                       <span className="upcoming-event-title">{event.title}</span>
                       <span className="upcoming-event-description">{event.description}</span>
-                    </button>
+                    </EventElement>
                   )}
                 </li>
               ))}

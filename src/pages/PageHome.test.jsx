@@ -8,6 +8,7 @@ import { useIam } from '../iam/IamContext';
 import PageHome from './PageHome';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), post: jest.fn() }));
+jest.mock('../iam/useRecordEditPermission', () => () => true);
 jest.mock('../iam/IamContext', () => ({ useIam: jest.fn() }));
 jest.mock('../websites/WebSiteAPIProvider', () => ({
   useWebsiteApi: () => ({ websiterootdata: [], loading: false, error: null }),

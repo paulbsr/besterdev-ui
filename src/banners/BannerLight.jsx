@@ -7,6 +7,7 @@ import { useBreakingNewsApi } from '../breakingnews/BreakingNewsApiContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
 import { hasIamPermission } from '../iam/permissions';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 import {
   FaReact,
@@ -136,6 +137,7 @@ const BannerLight = ({
   const [searchPhrase, setSearchPhrase] = useState('');
   const [editValue, setEditValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const canEditRecords = useRecordEditPermission();
   const { iamUser, loading: iamLoading, error: iamError } = useIam();
   const canViewCalendar = !iamLoading && !iamError &&
     hasIamPermission(iamUser, 'CALENDAR_ACCESS');
@@ -215,7 +217,7 @@ const BannerLight = ({
           Breaking News topic:
         </span>
 
-        {isEditing ? (
+        {canEditRecords && isEditing ? (
           <input
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
@@ -237,17 +239,17 @@ const BannerLight = ({
           />
         ) : (
           <i
-            onClick={() => {
+            onClick={canEditRecords ? () => {
               setEditValue(searchPhrase);
               setIsEditing(true);
-            }}
+            } : undefined}
             style={{
               fontFamily: 'Segoe UI',
               color: 'var(--home-accent, #D5441C)',
-              cursor: 'pointer',
+              cursor: canEditRecords ? 'pointer' : 'default',
               // textDecoration: 'underline dotted',
             }}
-            title="Click to edit"
+            title={canEditRecords ? 'Click to edit' : undefined}
           >
             {searchPhrase}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           </i>

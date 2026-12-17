@@ -4,13 +4,16 @@ import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 import UpcomingEvents from './UpcomingEvents';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
+jest.mock('../iam/useRecordEditPermission', () => jest.fn());
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
 
 beforeEach(() => {
+  useRecordEditPermission.mockReturnValue(true);
   jest.useFakeTimers().setSystemTime(new Date(2024, 1, 15, 12));
 });
 

@@ -6,10 +6,12 @@ import { FaPen, FaCheck, FaRegTrashAlt } from 'react-icons/fa';
 import { PiArrowCounterClockwiseBold } from 'react-icons/pi';
 import 'react-tooltip/dist/react-tooltip.css';
 import { Tooltip } from 'react-tooltip';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 const API_BASE = 'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/roles';
 
 export default function RoleManage() {
+  const canEditRecords = useRecordEditPermission();
   const [roles, setRoles] = useState([]);
   const [refreshFlag, setRefreshFlag] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -96,7 +98,7 @@ export default function RoleManage() {
       <table className="Table6">
         <thead>
           <tr>
-            <th style={{ width: '20px' }}></th>
+            {canEditRecords && <th style={{ width: '20px' }}></th>}
             <th className="Font-Verdana-Small_Compliment_Blue" align="center">Role Name</th>
             <th className="Font-Verdana-Small_Compliment_Blue" align="center">Description</th>
             <th className="Font-Verdana-Small_Compliment_Blue" align="center">Skill #1</th>
@@ -107,12 +109,12 @@ export default function RoleManage() {
 
         <tbody>
           {roles.map((role) => {
-            const isEditing = editingId === role.id;
+            const isEditing = canEditRecords && editingId === role.id;
             const fieldStyle = { height: '22.5px', width: '180px', border: '1.25px solid #1994AD', borderRadius: '4px', paddingLeft: '5px' };
 
             return (
               <tr key={role.id}>
-                <td className="Table6 td">
+                {canEditRecords && <td className="Table6 td">
                   {isEditing ? (
                     <>
                       <button
@@ -152,7 +154,7 @@ export default function RoleManage() {
                       </a>
                     </button>
                   )}
-                </td>
+                </td>}
 
                 {['rolename', 'roledesc', 'roleskill1', 'roleskill2', 'roleskill3'].map((field, index) => (
                   <td key={index} className="asmshover Table6 td">

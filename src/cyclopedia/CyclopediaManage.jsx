@@ -8,10 +8,13 @@ import { useCyclopediaApi } from './CyclopediaAPIProvider';
 import { GiGiftOfKnowledge } from "react-icons/gi";
 import CyclopediaCreate from './CyclopediaCreate';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
+import highlightSearchPhrase from '../utils/highlightSearchPhrase';
 import './CyclopediaManage.css';
 
 
 function CyclopediaManage() {
+  const canEditRecords = useRecordEditPermission();
   const [editing, setEditing] = useState(null);
   const [cyclopediaName, setCyclopediaName] = useState('');
   const [cyclopediaDesc, setCyclopediaDesc] = useState('');
@@ -32,7 +35,14 @@ function CyclopediaManage() {
     textarea.style.height = `${textarea.scrollHeight}px`;
   }, [editing, cyclopediaDesc]);
 
-  if (loading) return <div className="cyclopedia-manage-page cyclopedia-manage-state">Loading entries...</div>;
+  if (loading) return (
+    <div className="cyclopedia-manage-page cyclopedia-manage-state">
+      <div className="cyclopedia-loading" role="status">
+        <span className="cyclopedia-loading-spinner" aria-hidden="true" />
+        <span>Loading entries...</span>
+      </div>
+    </div>
+  );
   if (error) return <div className="cyclopedia-manage-page cyclopedia-manage-state">Unable to load entries: {error.message}</div>;
 
 
@@ -138,21 +148,21 @@ function CyclopediaManage() {
         </div>
 
         <div className="cyclopedia-table-scroll">
-          <table className="cyclopedia-table">
+          <table className={`cyclopedia-table${canEditRecords ? '' : ' cyclopedia-table-read-only'}`}>
             <thead>
               <tr>
-                <th scope="col">Actions</th>
+                {canEditRecords && <th scope="col">Actions</th>}
                 <th scope="col">Name</th>
                 <th scope="col">Description</th>
               </tr>
             </thead>
             <tbody>
               {filteredCyclopedia.map((row) => {
-                const isEditing = row.cyclopediaId === editing;
+                const isEditing = canEditRecords && row.cyclopediaId === editing;
 
                 return (
                   <tr key={row.cyclopediaId}>
-                    <td className="cyclopedia-actions-cell">
+                    {canEditRecords && <td className="cyclopedia-actions-cell">
                       {isEditing ? (
                         <>
                           <Tooltip title="Save changes" placement="top">
@@ -198,7 +208,7 @@ function CyclopediaManage() {
                           </button>
                         </Tooltip>
                       )}
-                    </td>
+                    </td>}
                     <td>
                       {isEditing ? (
                         <input
@@ -209,7 +219,7 @@ function CyclopediaManage() {
                         />
                       ) : (
                         <Link className="cyclopedia-entry-name" to={`/cyclopediaedit/${row.cyclopediaId}`}>
-                          {row.cyclopediaName}
+                          {highlightSearchPhrase(row.cyclopediaName, searchTerm)}
                         </Link>
                       )}
                     </td>
@@ -224,7 +234,16 @@ function CyclopediaManage() {
                           onChange={(event) => setCyclopediaDesc(event.target.value)}
                         />
                       ) : (
-                        <span className="cyclopedia-entry-description">{row.cyclopediaDesc}</span>
+                        <>
+                          <span className="cyclopedia-entry-description">
+                            {highlightSearchPhrase(row.cyclopediaDesc, searchTerm)}
+                          </span>
+                          {searchTerm && row.cyclopediaRef?.toLowerCase().includes(searchTerm.toLowerCase()) && (
+                            <span className="cyclopedia-entry-reference">
+                              Reference: {highlightSearchPhrase(row.cyclopediaRef, searchTerm)}
+                            </span>
+                          )}
+                        </>
                       )}
                     </td>
                   </tr>
@@ -232,7 +251,7 @@ function CyclopediaManage() {
               })}
               {filteredCyclopedia.length === 0 && (
                 <tr>
-                  <td className="cyclopedia-empty-state" colSpan={3}>
+                  <td className="cyclopedia-empty-state" colSpan={canEditRecords ? 3 : 2}>
                     {searchTerm ? 'No entries match your search.' : 'No Cyclopedia entries yet.'}
                   </td>
                 </tr>

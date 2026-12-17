@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import HowtoStepRecordCreate from './HowtoStepRecordCreate';
 import { ImageUpload } from '../ImageUpload';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 function HowtoStepRecordAccordion({
   howtodata,
@@ -18,6 +19,7 @@ function HowtoStepRecordAccordion({
   checkForRecords,
   setCheckForRecords,
 }) {
+  const canEditRecords = useRecordEditPermission();
   const [isExpanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(null);
   const [steprecordNumber, setStepRecordNumber] = useState('');
@@ -89,13 +91,13 @@ function HowtoStepRecordAccordion({
               <MdAddCircleOutline aria-hidden="true" />
             </button>
           </Tooltip>
-          <ImageUpload
+          {(canEditRecords || !step?.step_image) && <ImageUpload
             stepidfk={step_idd}
             parentstepname={step_name}
             parentstepid={step_idd}
             checkForRecords={checkForRecords}
             setCheckForRecords={setCheckForRecords}
-          />
+          />}
         </div>
       </header>
 
@@ -103,7 +105,7 @@ function HowtoStepRecordAccordion({
         <ol className="howto-record-list">
           {stepRecords.map((record) => (
             <li className="howto-record-item" key={record.steprecord_id}>
-              {record.steprecord_id === editing ? (
+              {canEditRecords && record.steprecord_id === editing ? (
                 <div className="howto-record-edit-fields">
                   <label className="howto-edit-field howto-record-number-field">
                     <span>Number</span>
@@ -128,7 +130,7 @@ function HowtoStepRecordAccordion({
                   <span>{record.steprecord}</span>
                 </p>
               )}
-              <div className="howto-step-actions">
+              {canEditRecords && <div className="howto-step-actions">
                 {record.steprecord_id === editing ? (
                   <>
                     <Tooltip title="Save changes">
@@ -161,7 +163,7 @@ function HowtoStepRecordAccordion({
                     </Tooltip>
                   </>
                 )}
-              </div>
+              </div>}
             </li>
           ))}
         </ol>

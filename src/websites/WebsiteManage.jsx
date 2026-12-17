@@ -7,10 +7,12 @@ import { GiSpiderWeb } from "react-icons/gi";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useWebsiteApi } from './WebSiteAPIProvider';
 import WebsiteCreate from './WebsiteCreate';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import '../Fonts.css';
 import '../cyclopedia/CyclopediaManage.css';
 
 function WebsiteManage() {
+  const canEditRecords = useRecordEditPermission();
   const [editing, setEditing] = useState(false);
   const [websiteName, setWebsiteName] = useState('');
   const [websiteDesc, setWebsiteDesc] = useState('');
@@ -80,6 +82,12 @@ function WebsiteManage() {
     );
   });
 
+  const categories = [...new Set(
+    (websiterootdata ?? [])
+      .map((row) => row.websiteCat)
+      .filter((category) => typeof category === 'string' && category.trim())
+  )].sort((a, b) => a.localeCompare(b));
+
   return (
     <main className="cyclopedia-manage-page">
       <header className="cyclopedia-manage-header">
@@ -97,7 +105,7 @@ function WebsiteManage() {
         </div>
       </header>
 
-      <WebsiteCreate onCreated={reload} />
+      <WebsiteCreate categories={categories} onCreated={reload} />
 
       <section className="cyclopedia-entries-card" aria-labelledby="web-resource-entries-title">
         <div className="cyclopedia-toolbar">
@@ -115,7 +123,7 @@ function WebsiteManage() {
           <table className="cyclopedia-table">
             <thead>
             <tr>
-              <th scope="col">Actions</th>
+              {canEditRecords && <th scope="col">Actions</th>}
               <th scope="col">Name</th>
               {/* <th scope="col">Description</th> */}
               <th scope="col">URL</th>
@@ -125,7 +133,7 @@ function WebsiteManage() {
           <tbody>
             {filteredWebsites.map((row) => (
               <tr key={row.websiteId}>
-                <td className="cyclopedia-actions-cell">
+                {canEditRecords && <td className="cyclopedia-actions-cell">
                   {row.websiteId === editing ? (
                     <>
                       <Tooltip title="Save changes"><button className="cyclopedia-action-button cyclopedia-action-save" type="button" aria-label="Save changes" onClick={onEditSave}><FaCheck /></button></Tooltip>
@@ -135,23 +143,23 @@ function WebsiteManage() {
                   ) : (
                     <Tooltip title="Edit resource"><button className="cyclopedia-action-button cyclopedia-action-edit" type="button" aria-label={`Edit ${row.websiteName}`} onClick={() => handleEdit(row)}><FaPen /></button></Tooltip>
                   )}
-                </td>
+                </td>}
                 <td>
-                  {row.websiteId === editing ? (
+                  {canEditRecords && row.websiteId === editing ? (
                     <input className="cyclopedia-inline-input web-resource-field-edit web-resource-name-edit" aria-label={`Edit name for ${row.websiteName}`} value={websiteName} onChange={(event) => setWebsiteName(event.target.value)} />
                   ) : (
                     <a className="cyclopedia-entry-name web-resource-name-display" href={row.websiteUrl} target="_blank" rel="noreferrer">{row.websiteName}</a>
                   )}
                 </td>
                 {/* <td>
-                  {row.websiteId === editing ? (
+                  {canEditRecords && row.websiteId === editing ? (
                     <textarea className="cyclopedia-inline-input cyclopedia-inline-textarea web-resource-description-edit" aria-label={`Edit description for ${row.websiteName}`} rows={3} value={websiteDesc} onChange={(event) => setWebsiteDesc(event.target.value)} />
                   ) : (
                     <span className="cyclopedia-entry-description">{row.websiteDesc}</span>
                   )}
                 </td> */}
                 <td>
-                  {row.websiteId === editing ? (
+                  {canEditRecords && row.websiteId === editing ? (
                     <textarea
                       className="cyclopedia-inline-input web-resource-url-edit"
                       aria-label={`Edit URL for ${row.websiteName}`}
@@ -165,7 +173,7 @@ function WebsiteManage() {
                   )}
                 </td>
                 <td>
-                  {row.websiteId === editing ? (
+                  {canEditRecords && row.websiteId === editing ? (
                     <input className="cyclopedia-inline-input web-resource-field-edit" aria-label={`Edit category for ${row.websiteName}`} value={websiteCat} onChange={(event) => setWebsiteCat(event.target.value)} />
                   ) : (
                     row.websiteCat
@@ -174,7 +182,7 @@ function WebsiteManage() {
               </tr>
             ))}
             {filteredWebsites.length === 0 && (
-              <tr><td className="cyclopedia-empty-state" colSpan={4}>{searchTerm ? 'No resources match your search.' : 'No web resources yet.'}</td></tr>
+              <tr><td className="cyclopedia-empty-state" colSpan={canEditRecords ? 4 : 3}>{searchTerm ? 'No resources match your search.' : 'No web resources yet.'}</td></tr>
             )}
           </tbody>
         </table>

@@ -7,6 +7,7 @@ import { IoFootstepsOutline } from 'react-icons/io5';
 import { toast } from 'react-toastify';
 import HowtoStepRecordAccordion from './HowtoStepRecordAccordion';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 export default function HowtoStep({
   howto_id,
@@ -21,7 +22,9 @@ export default function HowtoStep({
   setCheckForRecords,
 }) {
   const [isExpanded, setExpanded] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const canEditRecords = useRecordEditPermission();
+  const [editingState, setEditing] = useState(false);
+  const editing = canEditRecords && editingState;
   const [imageOpen, setImageOpen] = useState(false);
 
   useEffect(() => {
@@ -112,7 +115,7 @@ export default function HowtoStep({
                 </button>
               </Tooltip>
             </>
-          ) : isExpanded && step_name !== 'DONE' ? (
+          ) : canEditRecords && isExpanded && step_name !== 'DONE' ? (
             <Tooltip title={`Edit step ${step_number}`}>
               <button className="howto-icon-button" type="button" aria-label={`Edit step ${step_number}`} onClick={handleEdit}>
                 <AiOutlineEdit aria-hidden="true" />

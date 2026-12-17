@@ -5,6 +5,7 @@ import { TASKS_URL, calendarTasks, dateKey, eventPayload, formatTimeRange, short
 import CalendarTask from './CalendarTask';
 import EventNameField from './EventNameField';
 import EventTimeField from './EventTimeField';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 const EVENTS_URL = '/api/v1/calendar/events';
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -12,6 +13,8 @@ const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'num
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function Calendar() {
+  const canEditRecords = useRecordEditPermission();
+  const EventElement = canEditRecords ? 'button' : 'span';
   const [today, setToday] = useState(() => new Date());
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(null);
@@ -225,7 +228,7 @@ export default function Calendar() {
                     </button>
                     <div className="calendar-day-events">
                       {dayEvents.map((event) => (
-                        editing?.id === event.id ? (
+                        canEditRecords && editing?.id === event.id ? (
                           <form
                             key={event.id}
                             className="calendar-event-form"
@@ -251,11 +254,11 @@ export default function Calendar() {
                             <button type="button" className="calendar-event-add" onClick={() => { setEditing(null); setFormError(''); }}>Cancel</button>
                             <button type="button" className="calendar-event-add" onClick={deleteEdit}>Delete</button>
                           </form>                        ) : (
-                          <button type="button" className="calendar-event" key={event.id} onClick={(e) => { e.stopPropagation(); startEdit(event); }} title="Click to edit">
+                          <EventElement type={canEditRecords ? 'button' : undefined} className="calendar-event" key={event.id} onClick={canEditRecords ? (e) => { e.stopPropagation(); startEdit(event); } : undefined} title={canEditRecords ? 'Click to edit' : undefined}>
                             {formatTimeRange(event) && <span className="calendar-event-time">{formatTimeRange(event)} </span>}
                             {event.title}
                             {event.description && <span className="calendar-event-description"> {event.description}</span>}
-                          </button>
+                          </EventElement>
                         )
                       ))}
                       {dayTasks.map((task, index) => (
@@ -263,9 +266,9 @@ export default function Calendar() {
                       ))}
                     </div>
                     {/* <p className="calendar-event-hint">Enter to save, clear to delete, Esc to cancel</p> */}
-                    {editing && formError && dayEvents.some((event) => event.id === editing.id) && (
+                    {canEditRecords && editing && formError && dayEvents.some((event) => event.id === editing.id) && (
                       <p className="calendar-error" role="alert">{formError}</p>
-                    )}                    {key === selectedDate && !editing && (
+                    )}                    {key === selectedDate && (!editing || !canEditRecords) && (
                       <form className="calendar-event-form" onSubmit={addEvent} aria-label={`Add event on ${dateFormat.format(date)}`}>
                         <EventNameField key={formKey} value={title} onChange={setTitle} autoFocus />
                         <div className="calendar-event-times">

@@ -42,6 +42,7 @@ export function CyclopediaImageUpload(props) {
             if (response.status >= 200 && response.status < 300) {
                 toast.success(`Image saved`);
                 await reload();
+                if (props.onImageUploaded) await props.onImageUploaded();
             } else {
                 toast.error('An error occurred while saving the image.');
             }

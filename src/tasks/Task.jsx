@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { PiRocketLaunchLight } from "react-icons/pi";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { formatTaskDate, parseTaskDate } from './taskDate';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 export default function Task({
     project_handle,
@@ -34,7 +35,9 @@ export default function Task({
 
     const [isExpanded, setExpanded] = useState(false);
     const toggleAccordion = () => { setExpanded(!isExpanded); };
-    const [editing, setEditing] = useState(false);
+    const canEditRecords = useRecordEditPermission();
+    const [editingState, setEditing] = useState(false);
+    const editing = canEditRecords && editingState;
     const [requirement, setRequirement] = useState(null);
     const [owner, setOwner] = useState(null);
     const [newTargetDate, setNewTargetDate] = useState(null);
@@ -198,11 +201,11 @@ export default function Task({
                             isExpanded && taskstatus !== "DONE" ?
                                 (
                                     <>
-                                        <Tooltip title={`Edit Task: ${id}`} placement="top-end">
+                                        {canEditRecords && <Tooltip title={`Edit Task: ${id}`} placement="top-end">
                                             <div style={{ cursor: "pointer" }} onClick={() => { handleEdit(); }}>
                                                 &nbsp;&nbsp;<BsPencil style={{ color: "#212121", fontSize: "15px", marginRight: "10px" }} />
                                             </div>
-                                        </Tooltip>
+                                        </Tooltip>}
 
                                         <Tooltip title={`Launch TaskEditor on #${id}`} placement="top-end">
                                             <div style={{ cursor: "pointer" }} onClick={() => { window.open(`/taskedit/${id}`, '_blank'); }}>

@@ -5,10 +5,12 @@ import { BsSignpostFill } from "react-icons/bs";
 import JobreqCreate from './JobreqCreate';
 import { toast } from 'react-toastify';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 
 
 export default function JobreqManage() {
+  const canEditRecords = useRecordEditPermission();
   const [isExpanded, setExpanded] = useState(false);
   const toggleAccordion = () => setExpanded((expanded) => !expanded);
   const [checkForRecords, setCheckForRecords] = useState(true);
@@ -165,7 +167,7 @@ export default function JobreqManage() {
               <table className="Table6 admin-data-table jobreq-data-table">
                 <thead>
                   <tr>
-                    <th scope="col">Actions</th>
+                    {canEditRecords && <th scope="col">Actions</th>}
                     <th scope="col">JR number</th>
                     <th scope="col">Company</th>
                     <th scope="col">Title</th>
@@ -199,7 +201,7 @@ export default function JobreqManage() {
 
                     return (
                       <tr key={row.id}>
-                        <td>
+                        {canEditRecords && <td>
                           <div className="admin-action-group">
                             {row.id === editing ? (
                               <>
@@ -209,10 +211,10 @@ export default function JobreqManage() {
                               </>
                             ) : renderActionButton("Edit", FaPen, () => handleEdit(row))}
                           </div>
-                        </td>
+                        </td>}
                         {fields.map((field) => (
                           <td key={field.key}>
-                            {row.id === editing ? (
+                            {canEditRecords && row.id === editing ? (
                               <input
                                 aria-label={`${field.key} for ${row.jrnumber}`}
                                 value={field.value || ""}

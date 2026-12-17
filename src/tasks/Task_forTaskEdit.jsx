@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import TaskRecordAccordion_forTaskEdit from "./TaskRecordAccordion_forTaskEdit";
 import { formatTaskDate, parseTaskDate } from "./taskDate";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 const resizeTextarea = (textarea) => {
     if (!textarea) return;
@@ -33,7 +34,9 @@ export default function Task_forTaskEdit({
     taskUrl
 }) {
     
-    const [editing, setEditing] = useState(false);
+    const canEditRecords = useRecordEditPermission();
+    const [editingState, setEditing] = useState(false);
+    const editing = canEditRecords && editingState;
     const [requirement, setRequirement] = useState(null);
     const [taskurl, setTaskurl] = useState(null);
     const [name, setName] = useState(null);
@@ -136,7 +139,7 @@ export default function Task_forTaskEdit({
                                 <button className="task-editor-action task-editor-action-secondary" type="button" onClick={onEditCancel}><BsArrowCounterclockwise aria-hidden="true" /> Cancel</button>
                             </Tooltip>
                         </>
-                    ) : taskstatus !== "DONE" ? (
+                    ) : canEditRecords && taskstatus !== "DONE" ? (
                         <Tooltip title={`Edit Task: ${id}`} placement="top-end" describeChild>
                             <button className="task-editor-action" type="button" onClick={handleEdit}>Edit task</button>
                         </Tooltip>

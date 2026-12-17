@@ -6,6 +6,7 @@ import BannerLight from './BannerLight';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
 
+jest.mock('../iam/useRecordEditPermission', () => () => false);
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
   default: { get: jest.fn() },

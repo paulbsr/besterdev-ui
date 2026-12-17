@@ -264,10 +264,24 @@
   border-color: var(--home-border, #293447) !important;
 }
 
-.home-search-card.combined-quick-add-search-card .home-db-search-submit,
-.home-search-card.combined-quick-add-search-card .home-db-search-clear {
+.combined-quick-adds.home-quick-adds .home-search-card.combined-quick-add-search-card .home-db-search-submit,
+.combined-quick-adds.home-quick-adds .home-search-card.combined-quick-add-search-card .home-db-search-clear {
   width: 86px;
-  border-color: #ff855f !important;
+  border-color: transparent !important;
+  border-radius: 9px !important;
+  background: #23364a !important;
+  color: #a8c9ec !important;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.home-route .combined-quick-adds.home-quick-adds .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear) {
+  border-radius: 8px !important;
+}
+
+.home-route .combined-quick-adds.home-quick-adds .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear):not(:hover) {
+  border-color: var(--home-border, #293447) !important;
+  background: #1d293a !important;
+  color: var(--home-text, #e6ebf2) !important;
 }
 
 .home-search-card .combined-search-actions {

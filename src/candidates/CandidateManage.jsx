@@ -9,8 +9,10 @@ import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { MdManageAccounts } from "react-icons/md";
 import CandidateCreate from "./CandidateCreate";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient"
+import useRecordEditPermission from "../iam/useRecordEditPermission";
 
 export default function CandidateManage() {
+  const canEditRecords = useRecordEditPermission();
   // --- UI State ---
   const [isExpanded, setExpanded] = useState(false);
   const [checkForRecords, setCheckForRecords] = useState(true);
@@ -167,7 +169,7 @@ export default function CandidateManage() {
               <table className="admin-data-table candidate-data-table">
                 <thead>
                   <tr>
-                    <th scope="col">Actions</th>
+                    {canEditRecords && <th scope="col">Actions</th>}
                     {[
                       ["firstname", "First name"],
                       ["lastname", "Last name"],
@@ -187,10 +189,10 @@ export default function CandidateManage() {
                 </thead>
                 <tbody>
                   {tableData.map((row) => {
-                    const isEditing = row.id === editingId;
+                    const isEditing = canEditRecords && row.id === editingId;
                     return (
                       <tr key={row.id}>
-                        <td>
+                        {canEditRecords && <td>
                           <div className="admin-action-group">
                             {isEditing ? (
                               <>
@@ -202,7 +204,7 @@ export default function CandidateManage() {
                               actionButton({ content: "Edit" }, FaPen, () => handleEdit(row))
                             )}
                           </div>
-                        </td>
+                        </td>}
                         {[
                           "firstname",
                           "lastname",

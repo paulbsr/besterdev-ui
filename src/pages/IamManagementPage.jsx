@@ -6,6 +6,8 @@ import GradientLine from '../gradientlines/GradientLine';
 import GradientLineThin from '../gradientlines/GradientLineThin';
 import BreakingNews from '../breakingnews/BreakingNews';
 import CyclopediaTicker from '../cyclopedia/CyclopediaTicker';
+import CombinedCreateFP from '../quicks/CombinedCreateFP';
+import ToastComponent from '../ToastComponent';
 import { requestIamApi } from '../iam/IamApiClient';
 import '../HomePage.css';
 import './IamManagementPage.css';
@@ -104,6 +106,7 @@ export default function IamManagementPage() {
       <GradientLineThin />
       <CyclopediaTicker />
       <GradientLineThin />
+      <CombinedCreateFP className="home-quick-adds" />
       <main className="home-page iam-management-page">
         <section className="home-dashboard">
           <header className="iam-management-heading">
@@ -199,6 +202,7 @@ export default function IamManagementPage() {
           )}
         </section>
       </main>
+      <ToastComponent />
     </div>
   );
 }

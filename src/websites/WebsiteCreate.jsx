@@ -3,20 +3,26 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { GiHummingbird } from "react-icons/gi";
 import { toast } from 'react-toastify';
 
-export default function WebSiteCreate({ onCreated }) {
+export default function WebSiteCreate({ categories, onCreated }) {
   const [isExpanded, setExpanded] = useState(false);
   const [website_name, setWebsite_name] = useState('');
   const [website_desc, setWebsite_desc] = useState('');
   const [website_url, setWebsite_url] = useState('');
-  const [website_cat, setWebsite_cat] = useState('');
+  const [categorySelection, setCategorySelection] = useState('');
+  const [newCategory, setNewCategory] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (categorySelection === 'new' && !newCategory.trim()) {
+      toast.error('Enter a category name.');
+      return;
+    }
+
     const newRecord = {
       'websiteName': website_name,
       'websiteDesc': website_desc,
       'websiteUrl': website_url,
-      'websiteCat': website_cat,
+      'websiteCat': categorySelection === 'new' ? newCategory.trim() : categorySelection.slice('existing:'.length),
     };
 
     try {
@@ -25,7 +31,8 @@ export default function WebSiteCreate({ onCreated }) {
       setWebsite_name('');
       setWebsite_desc('');
       setWebsite_url('');
-      setWebsite_cat('');
+      setCategorySelection('');
+      setNewCategory('');
       setExpanded(false);
       await onCreated?.();
     } catch (error) {
@@ -52,25 +59,37 @@ export default function WebSiteCreate({ onCreated }) {
       </button>
 
       {isExpanded && (
-        <form id="web-resource-create-form" className="cyclopedia-create-form" onSubmit={handleSubmit}>
+        <form id="web-resource-create-form" className="cyclopedia-create-form web-resource-create-form" onSubmit={handleSubmit}>
           <label className="cyclopedia-form-field">
             <span>Resource name <span aria-hidden="true">*</span></span>
             <input className="cyclopedia-form-input" placeholder="What is it?" type="text" value={website_name} onChange={(event) => setWebsite_name(event.target.value)} required />
           </label>
-          <label className="cyclopedia-form-field">
+          <label className="cyclopedia-form-field web-resource-category">
             <span>Category</span>
-            <input className="cyclopedia-form-input" placeholder="Tools, websites, books..." type="text" value={website_cat} onChange={(event) => setWebsite_cat(event.target.value)} />
+            <select className="cyclopedia-form-input" value={categorySelection} onChange={(event) => setCategorySelection(event.target.value)}>
+              <option value="">No category</option>
+              {categories.map((category) => (
+                <option key={category} value={`existing:${category}`}>{category}</option>
+              ))}
+              <option value="new">Add a new category...</option>
+            </select>
           </label>
           {/* <label className="cyclopedia-form-field cyclopedia-form-field-wide">
             <span>Description <span aria-hidden="true">*</span></span>
             <textarea className="cyclopedia-form-input cyclopedia-form-textarea" placeholder="Add a clear, concise description" rows={3} value={website_desc} onChange={(event) => setWebsite_desc(event.target.value)} required />
           </label> */}
-          <label className="cyclopedia-form-field cyclopedia-form-field-wide">
+          <label className="cyclopedia-form-field">
             <span>Resource URL <span aria-hidden="true">*</span></span>
             <input className="cyclopedia-form-input" placeholder="https://" type="url" value={website_url} onChange={(event) => setWebsite_url(event.target.value)} required />
           </label>
+          {categorySelection === 'new' && (
+            <label className="cyclopedia-form-field cyclopedia-form-field-wide">
+              <span>New category <span aria-hidden="true">*</span></span>
+              <input className="cyclopedia-form-input" type="text" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} pattern=".*\S.*" title="Enter a category name" required />
+            </label>
+          )}
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-primary" type="submit">Add resource</button>
+            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit">Add resource</button>
             <button className="cyclopedia-button cyclopedia-button-secondary" type="button" onClick={() => setExpanded(false)}>Cancel</button>
           </div>
         </form>

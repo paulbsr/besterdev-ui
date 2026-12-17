@@ -18,6 +18,7 @@ import DutchLanguage_WordContext_Mini from "../minis/DutchLanguage_WordContext_M
 import DutchLanguage_SpellingChecker_Mini from "../minis/DutchLanguage_SpellingChecker_Mini";
 import DutchLanguage_Zintransformatie_Mini from "../minis/DutchLanguage_Zintransformatie_Mini";
 import DutchLanguage_Dagboek_Mini from "../minis/DutchLanguage_Dagboek_Mini";
+import useRecordEditPermission from "../../iam/useRecordEditPermission";
 
 const API_BASE =
   "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/mijn-nederlandse-boek";
@@ -34,8 +35,10 @@ const iconButtonStyle = {
 };
 
 export default function DutchLanguage_MijnBoek_Paragraph({ paragraph }) {
+  const canEditRecords = useRecordEditPermission();
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editingState, setEditing] = useState(false);
+  const editing = canEditRecords && editingState;
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState("");
   const [notas, setNotas] = useState("");
@@ -237,7 +240,7 @@ export default function DutchLanguage_MijnBoek_Paragraph({ paragraph }) {
               >
                 {text}
 
-                <Tooltip placement="top-end"
+                {canEditRecords && <Tooltip placement="top-end"
                   title={`Bewerken Paragraaf ${paragraph.paragraphNumber} (ID#${paragraph.id})`}
                 >
                   <button
@@ -252,7 +255,7 @@ export default function DutchLanguage_MijnBoek_Paragraph({ paragraph }) {
                   >
                     <GiQuillInk style={{ color: "#21468B", fontSize: "25px" }} />
                   </button>
-                </Tooltip>
+                </Tooltip>}
               </div>
 
               {notas && (

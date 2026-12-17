@@ -8,9 +8,11 @@ import { Link } from 'react-router-dom';
 import HowtoCreate from './HowtoCreate';
 import { useHowtoApi } from './HowtoAPIProvider';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import '../cyclopedia/CyclopediaManage.css';
 
 export default function HowtoManage() {
+  const canEditRecords = useRecordEditPermission();
   const { howtorootdata, loading, error, reload } = useHowtoApi();
   const [editing, setEditing] = useState(null);
   const [howtoName, setHowtoName] = useState('');
@@ -131,7 +133,7 @@ export default function HowtoManage() {
           <table className="cyclopedia-table">
             <thead>
               <tr>
-                <th scope="col">Actions</th>
+                {canEditRecords && <th scope="col">Actions</th>}
                 <th scope="col">Name</th>
                 <th scope="col">Description</th>
                 <th scope="col">Category</th>
@@ -139,11 +141,11 @@ export default function HowtoManage() {
             </thead>
             <tbody>
               {filteredHowtos.map((row) => {
-                const isEditing = row.howto_id === editing;
+                const isEditing = canEditRecords && row.howto_id === editing;
 
                 return (
                   <tr key={row.howto_id}>
-                    <td className="cyclopedia-actions-cell">
+                    {canEditRecords && <td className="cyclopedia-actions-cell">
                       {isEditing ? (
                         <>
                           <Tooltip title="Save changes" placement="top">
@@ -189,7 +191,7 @@ export default function HowtoManage() {
                           </button>
                         </Tooltip>
                       )}
-                    </td>
+                    </td>}
                     <td>
                       {isEditing ? (
                         <input
@@ -235,7 +237,7 @@ export default function HowtoManage() {
               })}
               {filteredHowtos.length === 0 && (
                 <tr>
-                  <td className="cyclopedia-empty-state" colSpan={4}>
+                  <td className="cyclopedia-empty-state" colSpan={canEditRecords ? 4 : 3}>
                     {searchTerm ? 'No Howtos match your search.' : 'No Howtos yet.'}
                   </td>
                 </tr>

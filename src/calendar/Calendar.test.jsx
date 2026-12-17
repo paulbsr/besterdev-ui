@@ -3,15 +3,27 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Calendar from './Calendar';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
+jest.mock('../iam/useRecordEditPermission', () => jest.fn(() => true));
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
 
 beforeEach(() => {
+  useRecordEditPermission.mockReturnValue(true);
   jest.useFakeTimers().setSystemTime(new Date(2024, 1, 15, 12));
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
+});
+
+test('shows events without editing controls when permission is absent', async () => {
+  useRecordEditPermission.mockReturnValue(false);
+  OAuth2APIClient.get.mockResolvedValue({ data: [{ id: 1, date: '2024-02-10', title: 'Existing' }] });
+  render(<Calendar />);
+  expect(await screen.findByText('Existing')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Existing' })).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /Add event on/ }).length).toBeGreaterThan(0);
 });
 
 afterEach(() => {

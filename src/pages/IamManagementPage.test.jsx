@@ -17,6 +17,10 @@ jest.mock('../gradientlines/GradientLine', () => () => <div />);
 jest.mock('../gradientlines/GradientLineThin', () => () => <div />);
 jest.mock('../breakingnews/BreakingNews', () => () => <div />);
 jest.mock('../cyclopedia/CyclopediaTicker', () => () => <div />);
+jest.mock('../quicks/CombinedCreateFP', () => ({ className }) => (
+  <div data-testid="combined-create" className={className} />
+));
+jest.mock('../ToastComponent', () => () => <div />);
 
 describe('IamManagementPage', () => {
   const getAccessTokenSilently = jest.fn();
@@ -53,6 +57,7 @@ describe('IamManagementPage', () => {
 
     render(<IamManagementPage />);
 
+    expect(screen.getByTestId('combined-create')).toHaveClass('home-quick-adds');
     expect(await screen.findByText('New User')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Approval status for New User'), {
       target: { value: 'APPROVED' }

@@ -7,6 +7,7 @@ import TaskRecordStatusByColourLong from './TaskRecordStatusByColourLong';
 import TaskRecordStatusByColourLong_forTaskEdit from './TaskRecordStatusByColourLong_forTaskEdit';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
+jest.mock('../iam/useRecordEditPermission', () => () => true);
 jest.mock('./TaskPopOut', () => () => null);
 jest.mock('./TaskRecordAccordion', () => () => null);
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), put: jest.fn() }));

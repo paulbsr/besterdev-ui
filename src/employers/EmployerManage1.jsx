@@ -5,9 +5,11 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { FaPeopleGroup } from "react-icons/fa6";
 import EmployerCreate from './EmployerCreate';
 import { toast } from 'react-toastify';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 
 export default function EmployerManage1() {
+  const canEditRecords = useRecordEditPermission();
   const [checkForRecords, setCheckForRecords] = useState(true);
   const [employerrecords, setEmployerrecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -139,7 +141,7 @@ export default function EmployerManage1() {
               <table className="Table6 admin-data-table employer-data-table">
                 <thead>
                   <tr>
-                    <th scope="col">Actions</th>
+                    {canEditRecords && <th scope="col">Actions</th>}
                     <th scope="col">Company</th>
                     <th scope="col">Contact first name</th>
                     <th scope="col">Contact last name</th>
@@ -152,7 +154,7 @@ export default function EmployerManage1() {
                   {employerrecords.map((row) => {
                     return (
                       <tr key={row.id}>
-                        <td>
+                        {canEditRecords && <td>
                           <div className="admin-action-group">
                             {row.id === editing ? (
                               <>
@@ -162,13 +164,13 @@ export default function EmployerManage1() {
                               </>
                             ) : renderActionButton("Edit", FaPen, () => handleEmpEdit(row))}
                           </div>
-                        </td>
-                        <td>{row.id === editing ? <input value={empname || ""} aria-label="Company" onChange={(e) => setEmpname(e.target.value)} /> : row.empname}</td>
-                        <td>{row.id === editing ? <input value={empcontactfn || ""} aria-label="Contact first name" onChange={(e) => setEmpcontactfn(e.target.value)} /> : row.empcontactfn}</td>
-                        <td>{row.id === editing ? <input value={empcontactln || ""} aria-label="Contact last name" onChange={(e) => setEmpcontactln(e.target.value)} /> : row.empcontactln}</td>
-                        <td>{row.id === editing ? <input value={empcontactemail || ""} aria-label="Contact email" onChange={(e) => setEmpcontactemail(e.target.value)} /> : <a href={`mailto:${row.empcontactemail}`}>{row.empcontactemail}</a>}</td>
-                        <td>{row.id === editing ? <input value={empcontactnum || ""} aria-label="Contact number" onChange={(e) => setEmpcontactnum(e.target.value)} /> : row.empcontactnum}</td>
-                        <td>{row.id === editing ? <input value={empcomment || ""} aria-label="Comment" onChange={(e) => setEmpcomment(e.target.value)} /> : row.empcomment}</td>
+                        </td>}
+                        <td>{canEditRecords && row.id === editing ? <input value={empname || ""} aria-label="Company" onChange={(e) => setEmpname(e.target.value)} /> : row.empname}</td>
+                        <td>{canEditRecords && row.id === editing ? <input value={empcontactfn || ""} aria-label="Contact first name" onChange={(e) => setEmpcontactfn(e.target.value)} /> : row.empcontactfn}</td>
+                        <td>{canEditRecords && row.id === editing ? <input value={empcontactln || ""} aria-label="Contact last name" onChange={(e) => setEmpcontactln(e.target.value)} /> : row.empcontactln}</td>
+                        <td>{canEditRecords && row.id === editing ? <input value={empcontactemail || ""} aria-label="Contact email" onChange={(e) => setEmpcontactemail(e.target.value)} /> : <a href={`mailto:${row.empcontactemail}`}>{row.empcontactemail}</a>}</td>
+                        <td>{canEditRecords && row.id === editing ? <input value={empcontactnum || ""} aria-label="Contact number" onChange={(e) => setEmpcontactnum(e.target.value)} /> : row.empcontactnum}</td>
+                        <td>{canEditRecords && row.id === editing ? <input value={empcomment || ""} aria-label="Comment" onChange={(e) => setEmpcomment(e.target.value)} /> : row.empcomment}</td>
                       </tr>
                     )
                   })

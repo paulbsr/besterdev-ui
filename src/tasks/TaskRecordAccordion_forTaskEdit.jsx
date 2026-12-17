@@ -6,6 +6,7 @@ import { Tooltip } from "@mui/material";
 import { BsArrowCounterclockwise, BsPencil } from "react-icons/bs"; //revert
 import { GiCheckMark } from "react-icons/gi"; //Commit
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import TaskRecordCreate from "./TaskRecordCreate";
 import TaskRecordStatusByColourLong_forTaskEdit from "./TaskRecordStatusByColourLong_forTaskEdit";
 import { compareTaskDatesDescending } from "./taskDate";
@@ -24,6 +25,7 @@ function TaskRecordAccordion_forTaskEdit({
 )
 {
 
+    const canEditRecords = useRecordEditPermission();
     const [isExpanded, setExpanded] = useState(false);
     const [editing, setEditing] = useState(false);
     const [taskrecord, setTaskrecord] = useState(null);
@@ -83,7 +85,7 @@ function TaskRecordAccordion_forTaskEdit({
                 <div style={{ display: "flex" }}>
                     <div style={{ display: "flex", float: "right" }}>
                         <>
-                            {editing === childid ? (
+                            {canEditRecords && editing === childid ? (
                                 <>
                                     <Tooltip title="Commit" placement="top-end">
                                         <div onClick={() => onEditSave(childid)}>
@@ -98,7 +100,7 @@ function TaskRecordAccordion_forTaskEdit({
                                     </Tooltip>
                                     &nbsp;&nbsp;
                                 </>
-                            ) : status !== "DONE" ? (
+                            ) : canEditRecords && status !== "DONE" ? (
                                 <Tooltip title={`Edit Task Record: ${childid}`} placement="top-end">
                                     <div onClick={() => { handleEdit(childid, childrecord); }}>
                                         <BsPencil style={{ color: "#C0C0C0", fontSize: "12px", cursor: 'pointer' }} />
@@ -108,7 +110,7 @@ function TaskRecordAccordion_forTaskEdit({
                         </>
                     </div>
                     <div>
-                        {editing === childid ? (
+                        {canEditRecords && editing === childid ? (
                             <textarea
                                 // cols="140"
                                 // variant="outlined"

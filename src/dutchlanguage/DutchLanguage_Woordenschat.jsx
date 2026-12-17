@@ -9,10 +9,12 @@ import { SlActionRedo } from "react-icons/sl";
 import { TbVocabulary } from "react-icons/tb";
 import { Tooltip } from "react-tooltip";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 const API_BASE = "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1";
 
 export default function DutchLanguage_Woordenschat() {
+  const canEditRecords = useRecordEditPermission();
   const [records, setRecords] = useState([]);
   const [newRow, setNewRow] = useState({
     afrikaans: "",
@@ -407,7 +409,7 @@ export default function DutchLanguage_Woordenschat() {
               data-tooltip-id="index"
               data-tooltip-content={rec.sample}
             >
-              {editId === rec.id ? (
+              {canEditRecords && editId === rec.id ? (
                 <>
                   <div
                     style={{
@@ -481,12 +483,12 @@ export default function DutchLanguage_Woordenschat() {
                       <span style={dutchStyle}>{rec.dutch}</span>
                     </>
                   )}
-                  <FaEdit
+                  {canEditRecords && <FaEdit
                     size={12}
                     color="#ddd"
                     style={{ cursor: "pointer", marginLeft: "8px" }}
                     onClick={() => startEdit(rec)}
-                  />
+                  />}
                 </>
               )}
             </div>

@@ -11,3 +11,19 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+:is(body, #root) :is(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]):hover:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--home-accent, #ff855f) !important;
+  background: #1d293a !important;
+  color: var(--home-accent, #ff855f) !important;
+}
+
+:is(body, #root) input[type="file"]:not(:disabled)::file-selector-button:hover {
+  border-color: var(--home-accent, #ff855f) !important;
+  background-color: #1d293a !important;
+  color: var(--home-accent, #ff855f) !important;
+}
+
+:is(body, #root) :is(button, [role="button"]):hover:not(:disabled):not([aria-disabled="true"]) svg {
+  color: var(--home-accent, #ff855f) !important;
+}

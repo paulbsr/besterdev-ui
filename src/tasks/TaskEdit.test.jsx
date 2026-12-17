@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import TaskEdit from './TaskEdit';
 import TaskRecordAccordion_forTaskEdit from './TaskRecordAccordion_forTaskEdit';
 
+jest.mock('../iam/useRecordEditPermission', () => () => true);
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn(), put: jest.fn() }));
 
 test('displays task details immediately and preserves inline editing', async () => {

@@ -91,6 +91,17 @@ export default function CyclopediaCreate({ onCreated }) {
             />
           </label>
 
+          <label className="cyclopedia-form-field">
+            <span>Reference URL <span className="cyclopedia-form-optional">(optional)</span></span>
+            <input
+              className="cyclopedia-form-input"
+              placeholder="https://"
+              type="url"
+              value={cyclopediaUrl}
+              onChange={(event) => setCyclopediaUrl(event.target.value)}
+            />
+          </label>
+
           <label className="cyclopedia-form-field cyclopedia-form-field-wide">
             <span>Description <span aria-hidden="true">*</span></span>
             <textarea
@@ -100,17 +111,6 @@ export default function CyclopediaCreate({ onCreated }) {
               value={cyclopediaDescription}
               onChange={(event) => setCyclopediaDescription(event.target.value)}
               required
-            />
-          </label>
-
-          <label className="cyclopedia-form-field cyclopedia-form-field-wide">
-            <span>Reference URL <span className="cyclopedia-form-optional">(optional)</span></span>
-            <input
-              className="cyclopedia-form-input"
-              placeholder="https://"
-              type="url"
-              value={cyclopediaUrl}
-              onChange={(event) => setCyclopediaUrl(event.target.value)}
             />
           </label>
 

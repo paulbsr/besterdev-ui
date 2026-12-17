@@ -6,6 +6,7 @@ import { GiCheckMark } from "react-icons/gi"; //Commit
 import { toast } from 'react-toastify';
 import { BiSolidMessageRoundedAdd } from "react-icons/bi";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import TaskRecordCreate from "./TaskRecordCreate";
 import TaskRecordStatusByColourLong from "./TaskRecordStatusByColourLong";
 import { compareTaskDatesDescending } from "./taskDate";
@@ -24,6 +25,7 @@ function TaskRecordAccordion({
 
 ) {
 
+    const canEditRecords = useRecordEditPermission();
     const [isExpanded, setExpanded] = useState(false);
     const [editing, setEditing] = useState(false);
     const [taskrecord, setTaskrecord] = useState(null);
@@ -87,7 +89,7 @@ function TaskRecordAccordion({
                 <div style={{ display: "flex" }}>
                     <div style={{ display: "flex", float: "right" }}>
                         <>
-                            {editing === childid ? (
+                            {canEditRecords && editing === childid ? (
                                 <>
                                     <Tooltip title="Commit" placement="top-end">
                                         <div onClick={() => onEditSave(childid)}>
@@ -102,7 +104,7 @@ function TaskRecordAccordion({
                                     </Tooltip>
                                     &nbsp;&nbsp;
                                 </>
-                            ) : status !== "DONE" ? (
+                            ) : canEditRecords && status !== "DONE" ? (
                                 <Tooltip title={`Edit Task Record: ${childid}`} placement="top-end">
                                     <div onClick={() => { handleEdit(childid, childrecord); }}>
                                         <BsPencil style={{ color: "#C0C0C0", fontSize: "10px", cursor: 'pointer' }} />
@@ -112,7 +114,7 @@ function TaskRecordAccordion({
                         </>
                     </div>
                     <div className="task-record-content">
-                        {editing === childid ? (
+                        {canEditRecords && editing === childid ? (
                             <textarea
                                 // cols="150"
                                 // variant="outlined"

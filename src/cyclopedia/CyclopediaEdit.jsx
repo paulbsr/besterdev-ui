@@ -7,8 +7,10 @@ import { FiEdit2, FiExternalLink, FiSave, FiX } from 'react-icons/fi';
 import { Dialog, DialogContent } from '@mui/material';
 import { toast } from 'react-toastify';
 import { CyclopediaImageUpload } from './CyclopediaImageUpload';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 export default function CyclopediaEdit({ cyclopediaId }) {
+  const canEditRecords = useRecordEditPermission();
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
@@ -21,7 +23,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
     cyclopediaRef: ''
   });
   const descriptionRef = useRef(null);
-  const isEditing = record !== null && editingId === record.cyclopediaId;
+  const isEditing = canEditRecords && record !== null && editingId === record.cyclopediaId;
 
   /* ------------------ fetch single record ------------------ */
   const fetchRecord = async () => {
@@ -133,7 +135,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
             )}
           </div>
         </div>
-        {!isEditing && (
+        {canEditRecords && !isEditing && (
           <button
             className="cyclopedia-edit-button cyclopedia-edit-button-primary"
             type="button"
@@ -219,6 +221,20 @@ export default function CyclopediaEdit({ cyclopediaId }) {
           </form>
         ) : (
           <div className="cyclopedia-edit-content">
+            {!canEditRecords && !record.cyclopediaImageEntity && (
+              <section className="cyclopedia-edit-upload-panel" aria-label="Add image">
+                <h2>Add Image</h2>
+                <div className="cyclopedia-edit-upload">
+                  <CyclopediaImageUpload
+                    cyclopedia_id_fk={record.cyclopediaId}
+                    cyclopedia_name={record.cyclopediaName}
+                    cyclopedia_id={record.cyclopediaId}
+                    onImageUploaded={fetchRecord}
+                  />
+                  <span>Choose an image</span>
+                </div>
+              </section>
+            )}
             {record.cyclopediaUrl ? (
               <a
                 className="cyclopedia-edit-url"

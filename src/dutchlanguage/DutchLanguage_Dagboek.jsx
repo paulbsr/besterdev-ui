@@ -8,6 +8,7 @@ import { RefreshContext } from "./RefreshContext";
 import DutchLanguage_AI_ScoreSquares from "./DutchLanguage_AI_ScoreSquares";
 import DutchLanguage_AI_Response from "./DutchLanguage_AI_Response";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 
 // ------------------------
@@ -47,6 +48,7 @@ const diffWords = (before, after) => {
 // Time entry component
 // ------------------------
 const TimeGroup = ({ item, handleDelete, styles }) => {
+  const canEditRecords = useRecordEditPermission();
   const [expanded, setExpanded] = useState(false);
   const d = new Date(item.createdate);
   const hh = String(d.getHours()).padStart(2, "0");
@@ -70,14 +72,14 @@ const TimeGroup = ({ item, handleDelete, styles }) => {
           <DutchLanguage_AI_ScoreSquares averageScore={item.scoreUserAverage} />
         </div>
 
-        <FaTimes
+        {canEditRecords && <FaTimes
           title="Delete"
           style={{ ...styles.deleteIcon, marginLeft: "10px" }}
           onClick={(e) => {
             e.stopPropagation();
             handleDelete(item.id);
           }}
-        />
+        />}
       </div>
 
       {expanded && (

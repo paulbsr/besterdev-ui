@@ -25,6 +25,7 @@ import PeopleScorecardCreate from "./PeopleScorecardCreate";
 import MouseoverPopover from "../MouseoverPopover";
 import { getStatusColor } from "../getStatusColor";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import ImageAvatar_Conor from "../graphix/Avatars/ImageAvatar_Conor";
 import ImageAvatar_Monique from "../graphix/Avatars/ImageAvatar_Monique";
 import ImageAvatar_Leo from "../graphix/Avatars/ImageAvatar_Leo";
@@ -44,6 +45,7 @@ const teamMembers = [
 ];
 
 export default function PeopleScorecard() {
+  const canEditRecords = useRecordEditPermission();
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState(null);
   const [checkForRecords, setCheckForRecords] = useState(true);
@@ -214,7 +216,7 @@ export default function PeopleScorecard() {
                     <td className="people-task-cell">
                       <div className="people-task-layout">
                         <div className="people-task-copy">
-                          {row.id === editing ? (
+                          {canEditRecords && row.id === editing ? (
                             <textarea
                               className="people-inline-input"
                               rows={2}
@@ -230,7 +232,7 @@ export default function PeopleScorecard() {
                             </div>
                           )}
                         </div>
-                        <div className="people-task-actions">
+                        {canEditRecords && <div className="people-task-actions">
                           {row.id === editing ? (
                             <>
                               <Tooltip content="Commit">
@@ -275,7 +277,7 @@ export default function PeopleScorecard() {
                               </button>
                             </Tooltip>
                           )}
-                        </div>
+                        </div>}
                       </div>
                     </td>
 
@@ -294,7 +296,7 @@ export default function PeopleScorecard() {
                           >
                           <MouseoverPopover
                             see={
-                              <PeopleScorecardUpdate
+                              canEditRecords ? <PeopleScorecardUpdate
                                 id={row.id}
                                 person={member.name.split(" ")[0]}
                                 comment={row[commentKey]}
@@ -302,7 +304,7 @@ export default function PeopleScorecard() {
                                 setCheckforRecords={setCheckForRecords}
                                 checkForRecords={checkForRecords}
                                 alertHandler={alertCtx}
-                              />
+                              /> : <span>{row[statusKey]}</span>
                             }
                             read={row[commentKey]}
                           />
@@ -327,7 +329,7 @@ export default function PeopleScorecard() {
 
       {/* Delete Confirmation Dialog */}
       <Dialog
-        open={deleting !== null}
+        open={canEditRecords && deleting !== null}
         onClose={() => setDeleting(null)}
         PaperProps={{ sx: { backgroundColor: "#151d2b", color: "#e6ebf2", border: "1px solid #293447" } }}
       >
