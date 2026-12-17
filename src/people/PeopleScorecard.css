@@ -184,39 +184,47 @@
   font-size: 12px;
 }
 
-.people-count-done {
+.people-count-done,
+.people-status-fill[data-status="DONE"] {
   border-color: rgba(135, 207, 138, 0.432);
   background: rgba(135, 207, 138, 0.2592);
 }
 
-.people-count-done strong {
+.people-count-done strong,
+.people-status-fill[data-status="DONE"] {
   color: #87cf8a;
 }
 
-.people-count-problem {
+.people-count-problem,
+.people-status-fill[data-status="PROBLEM"] {
   border-color: rgba(233, 120, 120, 0.432);
   background: rgba(233, 120, 120, 0.2592);
 }
 
-.people-count-problem strong {
+.people-count-problem strong,
+.people-status-fill[data-status="PROBLEM"] {
   color: #e97878;
 }
 
-.people-count-wip {
+.people-count-wip,
+.people-status-fill[data-status="WIP"] {
   border-color: rgba(124, 159, 219, 0.432);
   background: rgba(124, 159, 219, 0.288);
 }
 
-.people-count-wip strong {
+.people-count-wip strong,
+.people-status-fill[data-status="WIP"] {
   color: #7c9fdb;
 }
 
-.people-count-start {
+.people-count-start,
+.people-status-fill[data-status="START"] {
   border-color: rgba(193, 195, 198, 0.3168);
   background: rgba(193, 195, 198, 0.2016);
 }
 
-.people-count-start strong {
+.people-count-start strong,
+.people-status-fill[data-status="START"] {
   color: #c1c3c6;
 }
 
@@ -536,13 +544,17 @@
   min-height: 33px;
   margin: 0 auto;
   align-items: center;
+  border: 1px solid var(--people-border);
   border-radius: 8px;
+  background: var(--people-surface);
+  color: var(--people-text);
   overflow: hidden;
 }
 
 .people-status-fill button {
   width: 100%;
   height: 33px !important;
+  color: inherit;
   font-weight: 700;
   justify-content: center;
 }

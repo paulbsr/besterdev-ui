@@ -23,7 +23,6 @@ import AlertContext from "../Generic/Alerts/AlertContext";
 import PeopleScorecardUpdate from "./PeopleScorecardUpdate";
 import PeopleScorecardCreate from "./PeopleScorecardCreate";
 import MouseoverPopover from "../MouseoverPopover";
-import { getStatusColor } from "../getStatusColor";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import useRecordEditPermission from '../iam/useRecordEditPermission';
 import ImageAvatar_Conor from "../graphix/Avatars/ImageAvatar_Conor";
@@ -36,12 +35,12 @@ import ImageAvatar_Thiago from "../graphix/Avatars/ImageAvatar_Thiago";
 const API_BASE = "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/scorecard_people";
 
 const teamMembers = [
-  { name: "Conor Lynch", key: "conor_lynch", avatar: <ImageAvatar_Conor /> },
-  { name: "Felipe Mantov", key: "felipe_mantov", avatar: <ImageAvatar_Felipe /> },
-  { name: "Leo Pinto", key: "leo_pinto", avatar: <ImageAvatar_Leo /> },
-  { name: "Monique Borje", key: "monique_borje", avatar: <ImageAvatar_Monique /> },
-  { name: "Shikha Seth", key: "shikha_seth", avatar: <ImageAvatar_Shikha /> },
-  { name: "Thiago Cunha", key: "thiago_cunha", avatar: <ImageAvatar_Thiago /> },
+  { name: "Student-1", key: "conor_lynch", person: "Conor", avatar: <ImageAvatar_Conor /> },
+  { name: "Student-2", key: "felipe_mantov", person: "Felipe", avatar: <ImageAvatar_Felipe /> },
+  { name: "Student-3", key: "leo_pinto", person: "Leo", avatar: <ImageAvatar_Leo /> },
+  { name: "Student-4", key: "monique_borje", person: "Monique", avatar: <ImageAvatar_Monique /> },
+  { name: "Student-5", key: "shikha_seth", person: "Shikha", avatar: <ImageAvatar_Shikha /> },
+  { name: "Student-6", key: "thiago_cunha", person: "Thiago", avatar: <ImageAvatar_Thiago /> },
 ];
 
 export default function PeopleScorecard() {
@@ -292,13 +291,13 @@ export default function PeopleScorecard() {
                         >
                           <span
                             className="people-status-fill"
-                            style={{ backgroundColor: getStatusColor(row[statusKey]) }}
+                            data-status={row[statusKey]}
                           >
                           <MouseoverPopover
                             see={
                               canEditRecords ? <PeopleScorecardUpdate
                                 id={row.id}
-                                person={member.name.split(" ")[0]}
+                                person={member.person}
                                 comment={row[commentKey]}
                                 status={row[statusKey]}
                                 setCheckforRecords={setCheckForRecords}

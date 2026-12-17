@@ -11,7 +11,14 @@ import {
   DialogActions,
 } from "@mui/material";
 import { PeopleScorecardUpdateHelp } from "./PeopleScorecardUpdateHelp";
-import { getStatusTextColor } from "../getStatusColor";
+
+const dialogButtonSx = {
+  backgroundColor: "#1d293a",
+  border: "1px solid #293447",
+  color: "#e6ebf2",
+  "&:hover": { backgroundColor: "#1d293a", borderColor: "#ff855f", color: "#ff855f" },
+  "&.Mui-focusVisible": { outline: "2px solid #ff855f", outlineOffset: 2 },
+};
 
 export default function PeopleScorecardUpdate({
   id,
@@ -98,7 +105,6 @@ export default function PeopleScorecardUpdate({
         style={{
           fontSize: "small",
           fontFamily: "Verdana",
-          color: getStatusTextColor(status),
           height: 25,
         }}
         onClick={handleClickOpen}
@@ -155,11 +161,14 @@ export default function PeopleScorecardUpdate({
         </DialogContent>
 
         <DialogActions>
-          <Button sx={{ color: "#a8c9ec" }} onClick={handleClose}>Cancel</Button>
+          <Button onClick={handleClose} variant="contained" disableElevation sx={dialogButtonSx}>
+            Cancel
+          </Button>
           <Button
             onClick={checkComment}
             variant="contained"
-            sx={{ backgroundColor: "#ff855f", "&:hover": { backgroundColor: "#e06f4f" } }}
+            disableElevation
+            sx={dialogButtonSx}
           >
             Confirm
           </Button>
