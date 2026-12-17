@@ -58,7 +58,7 @@ export default function HowtoCreate({ onCreated }) {
           <strong id="howto-create-title">Add a Howto</strong>
           <span>Create a practical guide or instruction</span>
         </span>
-        <span className="cyclopedia-create-action">{isExpanded ? 'Close' : 'New Howto'}</span>
+        <span className="cyclopedia-button cyclopedia-button-secondary">{isExpanded ? 'Close' : 'New Howto'}</span>
       </button>
 
       {isExpanded && (
@@ -88,7 +88,7 @@ export default function HowtoCreate({ onCreated }) {
           </label>
 
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-primary" type="submit">
+            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit">
               Add Howto
             </button>
             <button

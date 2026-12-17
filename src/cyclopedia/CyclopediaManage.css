@@ -416,6 +416,12 @@
   background: var(--cyclopedia-bg);
 }
 
+.cyclopedia-create-toggle .cyclopedia-button-secondary:hover {
+  border-color: var(--home-accent, #ff855f);
+  background: #1d293a;
+  color: var(--home-accent, #ff855f);
+}
+
 .cyclopedia-toolbar {
   display: flex;
   align-items: center;
@@ -481,6 +487,16 @@
 .cyclopedia-table td:first-child {
   width: 116px;
   padding-left: 22px;
+}
+
+.howto-manage-table .howto-name-column {
+  width: 498px;
+  min-width: 498px;
+}
+
+/* Names are in the first cell when editing controls are hidden. */
+.howto-manage-table td:first-child .cyclopedia-entry-name {
+  white-space: nowrap;
 }
 
 .cyclopedia-table-read-only {

@@ -22,6 +22,7 @@ import WebSocketComponent from "../websockets/WebSocketComponent";
 import BearerToken from "../oauth2/BearerToken";
 
 import "../Fonts.css";
+import "../HomePage.css";
 import ConsoleFrame from "../consolelogs/ConsoleFrame";
 
 const API_BASE = "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1";

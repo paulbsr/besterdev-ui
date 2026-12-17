@@ -68,7 +68,7 @@ export default function CyclopediaCreate({ onCreated }) {
           <strong id="cyclopedia-create-title">Add a Cyclopedia entry</strong>
           <span>Create a searchable knowledge entry</span>
         </span>
-        <span className="cyclopedia-create-action">
+        <span className="cyclopedia-button cyclopedia-button-secondary">
           {isExpanded ? "Close" : "New entry"}
         </span>
       </button>
@@ -120,7 +120,7 @@ export default function CyclopediaCreate({ onCreated }) {
           </div>
 
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-primary" type="submit" disabled={isSubmitting}>
+            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Adding..." : "Add entry"}
             </button>
             <button

@@ -130,11 +130,11 @@ export default function HowtoManage() {
         </div>
 
         <div className="cyclopedia-table-scroll">
-          <table className="cyclopedia-table">
+          <table className="cyclopedia-table howto-manage-table">
             <thead>
               <tr>
                 {canEditRecords && <th scope="col">Actions</th>}
-                <th scope="col">Name</th>
+                <th scope="col" className="howto-name-column">Name</th>
                 <th scope="col">Description</th>
                 <th scope="col">Category</th>
               </tr>

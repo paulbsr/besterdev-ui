@@ -211,8 +211,9 @@
   outline-offset: 2px;
 }
 
-.home-route .home-quick-adds {
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small {
   box-sizing: content-box;
+  width: auto !important;
   max-width: 1600px !important;
   margin: 0 auto 18px !important;
   padding: 4px clamp(16px, 3vw, 40px) 0 !important;
@@ -274,11 +275,11 @@
   transition: background-color 120ms ease, color 120ms ease;
 }
 
-.home-route .combined-quick-adds.home-quick-adds .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear) {
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear) {
   border-radius: 8px !important;
 }
 
-.home-route .combined-quick-adds.home-quick-adds .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear):not(:hover) {
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small .combined-quick-add-search-card :is(.home-db-search-submit, .home-db-search-clear):not(:hover) {
   border-color: var(--home-border, #293447) !important;
   background: #1d293a !important;
   color: var(--home-text, #e6ebf2) !important;
@@ -821,14 +822,17 @@
 }
 
 .home-route[data-theme="dark"] .Font-Segoe-Small div[style*="background"],
-.home-route[data-theme="dark"] .Font-Segoe-Small button[style*="background"] {
-  border-color: var(--home-border) !important;
+.home-route[data-theme="dark"] .Font-Segoe-Small button[style*="background"],
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small div[style*="background"],
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small button[style*="background"] {
+  border-color: var(--home-border, #293447) !important;
   background: #1d293a !important;
-  color: var(--home-text) !important;
+  color: var(--home-text, #e6ebf2) !important;
 }
 
-.home-route[data-theme="dark"] .Font-Segoe-Small label span {
-  color: var(--home-muted) !important;
+.home-route[data-theme="dark"] .Font-Segoe-Small label span,
+.combined-quick-adds.home-quick-adds.Font-Segoe-Small label span {
+  color: var(--home-muted, #a0aec0) !important;
 }
 
 .home-route[data-theme="dark"] .Font-Verdana-Small-Footer {
