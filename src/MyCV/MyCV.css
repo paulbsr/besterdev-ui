@@ -439,6 +439,14 @@
   width: min(100%, 400px) !important;
 }
 
+.cv-role-details input.cv-role-detail-create-name {
+  width: 40px !important;
+}
+
+.cv-role-details input.cv-role-detail-create-desc {
+  width: 700px !important;
+}
+
 .cv-edit-row {
   display: flex;
   align-items: center;
@@ -462,6 +470,18 @@
 
 .cv-role-details button {
   background: transparent !important;
+}
+
+.cv-role-details .cv-role-detail-add {
+  border: 1px solid var(--cv-border);
+  color: var(--cv-text);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.cv-role-details .cv-role-detail-add:hover,
+.cv-role-details .cv-role-detail-add:focus-visible {
+  border-color: var(--cv-accent);
+  color: var(--cv-accent);
 }
 
 .cv-role-details .cv-edit-button svg {

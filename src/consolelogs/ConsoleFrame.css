@@ -1,0 +1,105 @@
+.banner-white.banner-white-with-diagnostics {
+  position: relative;
+  padding-right: 56px;
+}
+
+.banner-white-diagnostics {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: 9999;
+}
+
+.diagnostics-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+}
+
+.diagnostics-toggle {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.diagnostics-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 32px));
+  height: min(420px, calc(100vh - 32px));
+  border: 1px solid #444;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #222;
+  font: 12px "Segoe UI", sans-serif;
+}
+
+.diagnostics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #222;
+  color: #fff;
+  font-size: 13px;
+}
+
+.diagnostics-header button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.diagnostics-status,
+.diagnostics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.diagnostics-controls label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.diagnostics-controls input {
+  width: 100px;
+}
+
+.diagnostics-privacy,
+.diagnostics-copy-status {
+  margin: 0;
+  padding: 0 10px 6px;
+}
+
+.diagnostics-body {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 10px;
+  border-top: 1px solid #ddd;
+}
+
+.diagnostics-entry {
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+
+.diagnostics-warn {
+  color: #865500;
+}
+
+.diagnostics-error {
+  color: #b42318;
+}

@@ -21,6 +21,7 @@ import { GiEvilBat } from "react-icons/gi";
 import { useNavigate } from 'react-router-dom'; 
 import { RiKakaoTalkLine } from "react-icons/ri";
 import LogoutButton from '../iam/LogoutButton';
+import ConsoleFrame from '../consolelogs/ConsoleFrame';
 
 
 const BannerWhiteDutchLanguage = () => {
@@ -29,7 +30,7 @@ const BannerWhiteDutchLanguage = () => {
   
 
   return (
-    <div className="banner-white">
+    <div className="banner-white banner-white-with-diagnostics">
       <div>&nbsp;&nbsp;&nbsp;&nbsp;</div>
       <div>&nbsp;&nbsp;&nbsp;&nbsp;
 
@@ -116,6 +117,7 @@ const BannerWhiteDutchLanguage = () => {
       <LogoutButton />
            
       </div>
+      <div className="banner-white-diagnostics"><ConsoleFrame /></div>
     </div>
   );
 };

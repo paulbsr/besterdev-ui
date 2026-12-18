@@ -1,15 +1,33 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import BannerWhite from './BannerWhite';
 import BannerWhiteDutchLanguage from './BannerWhiteDutchLanguage';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 jest.mock('@auth0/auth0-react', () => ({ useAuth0: jest.fn() }));
+jest.mock('../iam/useRecordEditPermission', () => jest.fn());
 
 beforeEach(() => {
   useAuth0.mockReturnValue({ isAuthenticated: false, isLoading: false });
+  useRecordEditPermission.mockReturnValue(false);
+});
+
+test.each([
+  ['white', BannerWhite],
+  ['Dutch', BannerWhiteDutchLanguage],
+])('places the authorised console control in the %s banner', async (name, Banner) => {
+  useRecordEditPermission.mockReturnValue(true);
+  const { container } = render(<MemoryRouter><Banner /></MemoryRouter>);
+  const button = screen.getByRole('button', { name: 'Show console output' });
+  expect(container.querySelector('.banner-white-diagnostics')).toContainElement(button);
+  fireEvent.click(button);
+  expect(screen.getByRole('region', { name: 'Console Output' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close console output' }));
+  expect(screen.getByRole('button', { name: 'Show console output' })).toBeInTheDocument();
+  await act(async () => {});
 });
 
 test('does not display an avatar and keeps the home link', () => {

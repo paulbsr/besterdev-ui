@@ -31,25 +31,27 @@ export default function MyCVEmployerRoleDetailsCreate(props) {
       <form onSubmit={handleSubmit}>
         &nbsp;
         <input
+          className="cv-role-detail-create-name"
           required
           defaultValue={props.parent_role_id1}
           onChange={(e) => setRoledetailname(e.target.value)}
-          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px', width: '300px' }} />
+          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
 
         &nbsp;
 
         <input
+          className="cv-role-detail-create-desc"
           required
           defaultValue={props.parent_role_id1}
           onChange={(e) => setRoledetaildesc(e.target.value)}
-          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px', width: '780px' }} />
+          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
           
         &nbsp;
         
         <button
-          className="Font-Verdana-Small-Postgres"
+          className="Font-Verdana-Small-Postgres cv-role-detail-add"
           type="submit"
-          style={{ height: '30.5px', border: '1px solid #D5441C', borderRadius: '5px', backgroundColor: '#FFFFFF', color: '#D5441C', cursor: 'pointer' }}
+          style={{ height: '25.5px', borderRadius: '8px', cursor: 'pointer' }}
         > Add 
         </button>
       </form>

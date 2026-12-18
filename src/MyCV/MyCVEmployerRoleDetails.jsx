@@ -9,8 +9,10 @@ import { BsPencil } from "react-icons/bs";
 import MyCVEmployerRoleDetailsCreate from './MyCVEmployerRoleDetailsCreate';
 import { MdAddCircleOutline } from "react-icons/md";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient"
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, role_desc, role_name, checkForRecords, setCheckForRecords }) {
+    const canEditRecords = useRecordEditPermission();
     const [isExpanded, setExpanded] = useState(false);
     const toggleAccordion = () => { setExpanded(!isExpanded); };
     const [editing, setEditing] = useState(false);
@@ -126,11 +128,13 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
             )
             }
 
-            <div className='Font-Verdana-Small'>
-                <Tooltip title='Insert additional Role Deatil' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={toggleAccordion}><MdAddCircleOutline style={{ color: '#DDDDDD', display: 'block', margin: 'auto', fontSize: '20px' }} /></button>&nbsp;Insert additional Role Deatil</Tooltip>
-            </div>
+            {canEditRecords && <div className='Font-Verdana-Small'>
+                <Tooltip title='Add' placement="top-end">
+                    <button aria-label="Insert additional role detail" style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={toggleAccordion}><MdAddCircleOutline style={{ color: '#DDDDDD', display: 'block', margin: 'auto', fontSize: '20px' }} /></button>
+                    &nbsp;Insert additional Role Detail</Tooltip>
+            </div>}
 
-            {isExpanded &&
+            {canEditRecords && isExpanded &&
                 (
                     <div>
                         <MyCVEmployerRoleDetailsCreate parent_role_id1={role_idd} checkForRecords={checkForRecords} setCheckForRecords={setCheckForRecords} />

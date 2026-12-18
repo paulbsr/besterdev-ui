@@ -91,17 +91,11 @@ test.each([
   expect(screen.queryByText(/permission|access denied|not approved/i)).not.toBeInTheDocument();
 });
 
-test('notifies the API once for each homepage mount', async () => {
-  OAuth2APIClient.post.mockResolvedValue({});
-
+test('does not send a homepage visit notification while temporarily disabled', async () => {
   render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
 
-  expect(OAuth2APIClient.post).toHaveBeenCalledTimes(1);
-  expect(OAuth2APIClient.post).toHaveBeenCalledWith(
-    '/api/v1/homepage/visit',
-    null,
-    { caller: 'PageHome/visit' }
-  );
+  expect(await screen.findByRole('heading', { name: 'Welcome to my workspace' })).toBeInTheDocument();
+  expect(OAuth2APIClient.post.mock.calls.some(([url]) => url === '/api/v1/homepage/visit')).toBe(false);
 });
 
 test('shows featured records first without duplicates and changes their order on the next load', async () => {

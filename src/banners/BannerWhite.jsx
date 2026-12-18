@@ -18,6 +18,7 @@ import { TbLetterP } from "react-icons/tb";
 import { TbLetterY } from "react-icons/tb";
 import { Link } from 'react-router-dom';
 import LogoutButton from '../iam/LogoutButton';
+import ConsoleFrame from '../consolelogs/ConsoleFrame';
 
 const BannerWhite = () => {
     const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0();
@@ -25,7 +26,7 @@ const BannerWhite = () => {
     const loginName = user?.name || user?.email || 'Unknown user';
 
     return (
-        <div className="banner-white">
+        <div className="banner-white banner-white-with-diagnostics">
             <div>&nbsp;</div>
 
             <div className="home-banner-content">
@@ -135,6 +136,7 @@ const BannerWhite = () => {
                 </span>
 
             </div>
+            <div className="banner-white-diagnostics"><ConsoleFrame /></div>
         </div>
     );
 };

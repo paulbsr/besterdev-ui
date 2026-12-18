@@ -1160,14 +1160,14 @@ function AudioIntelligence() {
                                         </select>
                                         <button
                                             type="submit"
-                                            className="audio-intelligence-submit"
+                                            className="audio-intelligence-search-button"
                                             disabled={searchLoading || !searchQuery.trim()}
                                         >
                                             {searchLoading ? "Searching..." : "Search"}
                                         </button>
                                         <button
                                             type="button"
-                                            className="audio-intelligence-clear-search"
+                                            className="audio-intelligence-search-button"
                                             onClick={handleClearSearch}
                                             disabled={!searchQuery && !searchRecordingId && !searchResults.length && !searchError && !searchPerformed && !searchLoading}
                                         >

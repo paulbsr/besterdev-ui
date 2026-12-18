@@ -1,181 +1,103 @@
-// import { useEffect, useRef, useState } from 'react';
-// import { subscribe } from './ConsoleCapture';
-
-// export default function ConsoleFrame() {
-//   const [logs, setLogs] = useState([]);
-//   const bodyRef = useRef(null);
-
-//   // subscribe to console logs
-//   useEffect(() => {
-//     const unsubscribe = subscribe(log => {
-//       setLogs(prev => [...prev, log].slice(-200));
-//     });
-//     return unsubscribe;
-//   }, []);
-
-//   // auto-scroll to latest entry
-//   useEffect(() => {
-//     if (bodyRef.current) {
-//       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
-//     }
-//   }, [logs]);
-
-//   return (
-//     <div style={styles.container}>
-//       <div style={styles.header}>Console Output</div>
-//       <div style={styles.body} ref={bodyRef}>
-//         {logs.map((l, i) => (
-//           <div key={i} style={{ ...styles.line, ...styles[l.type] }}>
-//             [{l.type}] {l.message}
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// }
-
-// const styles = {
-//   container: {
-//     border: '1px solid #444',
-//     borderRadius: 6,
-//     background: '#ffffff',
-//     color: '#eee',
-//     fontFamily: 'Candara',
-//     height: 150,
-//     display: 'flex',
-//     flexDirection: 'column',
-//   },
-//   body: {
-//     padding: 10,
-//     overflowY: 'auto',
-//     flex: 1,
-//   },
-//   line: {
-//     marginBottom: 4,
-//     whiteSpace: 'pre-wrap',
-//   },
-//   log: { color: '#000' },
-//   warn: { color: '#f0ad4e' },
-//   error: { color: '#ff5c5c' },
-// };
-
-
 import { useEffect, useRef, useState } from 'react';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 import { subscribe } from './ConsoleCapture';
+import './ConsoleFrame.css';
 
 export default function ConsoleFrame() {
+  const canEditRecords = useRecordEditPermission();
+  return canEditRecords ? <DiagnosticsPanel /> : null;
+}
+
+function DiagnosticsPanel() {
   const [logs, setLogs] = useState([]);
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [online, setOnline] = useState(navigator.onLine);
+  const [backend, setBackend] = useState('No request observed');
+  const [copyStatus, setCopyStatus] = useState('');
   const bodyRef = useRef(null);
 
-  // Subscribe to console logs
+  useEffect(() => subscribe((entry) => {
+    setLogs((previous) => [...previous, entry].slice(-200));
+    if (entry.kind === 'api') {
+      setBackend(entry.receivedResponse ? 'Responded to the last observed request' : 'No response to the last observed request');
+    }
+  }), []);
+
   useEffect(() => {
-    const unsubscribe = subscribe(log => {
-      setLogs(prev => [...prev, log].slice(-200));
-    });
-    return unsubscribe;
+    const updateOnline = () => setOnline(navigator.onLine);
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+    return () => {
+      window.removeEventListener('online', updateOnline);
+      window.removeEventListener('offline', updateOnline);
+    };
   }, []);
 
-  // Auto-scroll when open
+  const visible = logs.filter((entry) => {
+    const line = `${entry.type} ${entry.page} ${entry.message}`.toLowerCase();
+    return (filter === 'all' || entry.type === filter) && line.includes(search.toLowerCase());
+  });
+
   useEffect(() => {
-    if (open && bodyRef.current) {
-      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
-    }
+    if (open && bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
   }, [logs, open]);
 
-  // Collapsed state → discreet icon only
+  const copyDiagnostics = async () => {
+    const lines = [
+      `Browser connection: ${online ? 'Online' : 'Offline'}`,
+      `Backend: ${backend}`,
+      ...visible.map(formatEntry),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopyStatus('Diagnostics copied.');
+    } catch (error) {
+      setCopyStatus('Unable to copy diagnostics. Check clipboard permissions.');
+    }
+  };
+
   if (!open) {
-    return (
-      <div style={styles.fab} onClick={() => setOpen(true)} title="Show console">
-        🖥️
-      </div>
-    );
+    return <button type="button" className="diagnostics-toggle" aria-label="Show console output" onClick={() => setOpen(true)}>🖥️</button>;
   }
 
-  // Expanded console
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <span>Console Output</span>
-        <button style={styles.closeBtn} onClick={() => setOpen(false)}>
-          ✕
-        </button>
+    <section className="diagnostics-panel" aria-label="Console Output">
+      <header className="diagnostics-header">
+        <strong>Console Output</strong>
+        <button type="button" onClick={() => setOpen(false)} aria-label="Close console output">×</button>
+      </header>
+      <div className="diagnostics-status">
+        <span>Browser connection: {online ? 'Online' : 'Offline'}</span>
+        <span>Backend: {backend}</span>
       </div>
-
-      <div style={styles.body} ref={bodyRef}>
-        {logs.map((l, i) => (
-          <div key={i} style={{ ...styles.line, ...styles[l.type] }}>
-            [{l.type}] {l.message}
-          </div>
+      <div className="diagnostics-controls">
+        <label>Severity
+          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <option value="all">All</option>
+            <option value="log">Info</option>
+            <option value="warn">Warnings</option>
+            <option value="error">Errors</option>
+          </select>
+        </label>
+        <label>Search
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <button type="button" onClick={() => { setLogs([]); setCopyStatus(''); }}>Clear</button>
+        <button type="button" onClick={copyDiagnostics}>Copy</button>
+      </div>
+      <p className="diagnostics-privacy">Raw messages, URLs and request data are omitted for privacy. API activity covers the shared API client only.</p>
+      <div className="diagnostics-body" ref={bodyRef} aria-label="Diagnostic entries">
+        {visible.length === 0 ? <p>No matching diagnostics.</p> : visible.map((entry, index) => (
+          <div className={`diagnostics-entry diagnostics-${entry.type}`} key={index}>{formatEntry(entry)}</div>
         ))}
       </div>
-    </div>
+      {copyStatus && <p className="diagnostics-copy-status" role="status">{copyStatus}</p>}
+    </section>
   );
 }
 
-const styles = {
-  /* collapsed icon */
-  fab: {
-    position: 'fixed',
-    bottom: 16,
-    right: 16,
-    width: 36,
-    height: 36,
-    borderRadius: '50%',
-    background: '#333',
-    color: '#fff',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    fontSize: 18,
-    boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
-    zIndex: 9999,
-  },
-
-  /* expanded panel */
-  container: {
-    position: 'fixed',
-    bottom: 16,
-    right: 16,
-    width: 420,
-    height: 180,
-    border: '1px solid #444',
-    borderRadius: 6,
-    background: '#fff',
-    fontFamily: 'Candara',
-    display: 'flex',
-    flexDirection: 'column',
-    zIndex: 9999,
-  },
-  header: {
-    padding: '6px 10px',
-    background: '#222',
-    color: '#fff',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    fontSize: 13,
-  },
-  closeBtn: {
-    background: 'none',
-    border: 'none',
-    color: '#fff',
-    cursor: 'pointer',
-    fontSize: 14,
-  },
-  body: {
-    padding: 8,
-    overflowY: 'auto',
-    flex: 1,
-    background: '#fafafa',
-  },
-  line: {
-    marginBottom: 4,
-    whiteSpace: 'pre-wrap',
-    fontSize: 12,
-  },
-  log: { color: '#000' },
-  warn: { color: '#f0ad4e' },
-  error: { color: '#ff5c5c' },
-};
+function formatEntry(entry) {
+  return `[${new Date(entry.time).toLocaleTimeString()}] [${entry.type.toUpperCase()}] ${entry.page}: ${entry.message}`;
+}

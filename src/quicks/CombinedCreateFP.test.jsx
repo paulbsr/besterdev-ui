@@ -19,7 +19,6 @@ jest.mock("../websites/WebSiteAPIProvider", () => ({
   useWebsiteApi: () => ({ websiterootdata: [], setRefreshWebsiterootdata: jest.fn() }),
 }));
 jest.mock("../dbsearch/DBSearchComponentBanner", () => ({ actions }) => <div>{actions}</div>);
-jest.mock("../consolelogs/ConsoleFrame", () => () => null);
 jest.mock("../websockets/WebSocketComponent", () => () => null);
 jest.mock("../oauth2/BearerToken", () => () => null);
 jest.mock("react-toastify", () => ({
