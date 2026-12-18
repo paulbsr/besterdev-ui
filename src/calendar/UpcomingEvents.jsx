@@ -252,7 +252,7 @@ export default function UpcomingEvents() {
               ))}
               {byDate[date].tasks.map((task, index) => (
                 <li key={task.id != null ? `task-${task.id}` : `task-missing-${index}`}>
-                  <CalendarTask task={task} showPrefix />
+                  <CalendarTask task={task} showPrefix showDetails={false} />
                 </li>
               ))}
               {adding && editing.date === date && <li className="is-editing">{renderForm()}</li>}

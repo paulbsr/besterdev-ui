@@ -54,27 +54,30 @@ test('shows active and completed tasks due in the next seven days alongside even
       { id: 4, taskname: 'Completed task', taskowner: 'Alex', taskstatus: 'DONE', tasktargetdate: '2024-02-16' },
       { id: 5, taskname: 'Past', taskstatus: 'START', tasktargetdate: '2024-02-14' },
       { id: 6, taskname: 'Later', taskstatus: 'WIP', tasktargetdate: '2024-02-22' },
+      { taskname: 'Unlinked task', taskowner: 'Alex', taskstatus: 'START', tasktargetdate: '2024-02-15' },
     ] : [{ id: 2, date: '2024-02-16', title: 'Meeting' }],
   }));
   render(<MemoryRouter><UpcomingEvents /></MemoryRouter>);
 
   const start = await screen.findByRole('link', { name: /Prepare notes/ });
-  expect(start).toHaveTextContent('TASK: Prepare notes');
+  expect(start).toHaveTextContent(/^TASK: Prepare notes$/);
   expect(start).toHaveClass('calendar-task--start');
   expect(start).toHaveAttribute('href', '/taskedit/1');
-  expect(start).toHaveTextContent('Start · Alex');
   const wip = screen.getByRole('link', { name: /Implement feature/ });
   expect(wip).toHaveClass('calendar-task--wip');
-  expect(screen.getByRole('link', { name: /Fix issue/ })).toHaveClass('calendar-task--problem');
+  expect(wip).toHaveTextContent(/^TASK: Implement feature$/);
+  const problem = screen.getByRole('link', { name: /Fix issue/ });
+  expect(problem).toHaveClass('calendar-task--problem');
+  expect(problem).toHaveTextContent(/^TASK: Fix issue$/);
+  expect(screen.getByText('TASK: Unlinked task').closest('.calendar-task')).toHaveTextContent(/^TASK: Unlinked task$/);
   const meeting = screen.getByRole('button', { name: /Meeting/ });
   expect(meeting).toBeInTheDocument();
   expect(wip.closest('li').parentElement).toBe(meeting.closest('li').parentElement);
   expect(wip.closest('ol')).toBeInTheDocument();
   const completed = screen.getByRole('link', { name: /Completed task/ });
-  expect(completed).toHaveTextContent('TASK: Completed task');
+  expect(completed).toHaveTextContent(/^TASK: Completed task$/);
   expect(completed).toHaveClass('calendar-task--done');
   expect(completed).toHaveAttribute('href', '/taskedit/4');
-  expect(completed).toHaveTextContent('Complete · Alex');
   expect(screen.queryByText('Past')).not.toBeInTheDocument();
   expect(screen.queryByText('Later')).not.toBeInTheDocument();
   expect(OAuth2APIClient.post).not.toHaveBeenCalled();

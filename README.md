@@ -22,6 +22,8 @@ The console icon appears at the right of the banner for approved users with `REC
 
 Upload an audio file or record a conversation in the browser, then preview the recording, confirm consent and start processing. Recording requires microphone permission and HTTPS (or localhost). Chrome and Edge typically record WebM/Opus; recordings exceeding 25 MB are discarded. Obtain everyone's consent before recording.
 
+Transcript timestamps show elapsed minutes and seconds from the start of the recording.
+
 ### Contact Information
 
 Paul Bester

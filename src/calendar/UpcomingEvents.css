@@ -107,11 +107,6 @@
   font-weight: inherit;
 }
 
-.upcoming-events .calendar-task .calendar-task-details {
-  display: inline;
-  color: inherit;
-}
-
 .upcoming-events .calendar-task:focus-visible {
   outline: 2px solid var(--home-accent, #ff855f);
   outline-offset: 2px;

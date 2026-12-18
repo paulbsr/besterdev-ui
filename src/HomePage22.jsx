@@ -358,8 +358,8 @@ export default function HomePage22(props) {
 
       <div className="home-platform-note">
         <p>
-          BesterDev is a full-stack web application independently conceived, architected and developed by me, encompassing the complete software development lifecycle. The frontend is built with <strong>React and JavaScript</strong> hosted on <strong></strong> and supported by a <stong>Heroku</stong>-hosted <strong>Java / Spring Boot microservices backend</strong> persisting to a <strong>PostgreSQL</strong> database and <strong>GitHub</strong> VCS. The technology stack further incorporates, <strong>OpenAI APIs</strong> for generative AI capabilities, <strong>Firebase</strong> for cloud services, <strong>AWS S3</strong> for object storage, and <strong>Auth0</strong> for identity and authentication management. <strong>Groq</strong> for Transcription and <strong>Brevo</strong> for SMTP.{' '}
-          Please feel free to explore the public repos:{' '}
+          BesterDev is a full-stack web application independently conceived, architected and developed by myself. The frontend is a <strong>NodeJS</strong> application built with the <strong>ReactJS</strong> framework hosted on <strong>AWS Amplify</strong> and supported by a <strong>Heroku</strong>-hosted <strong>Java / Spring Boot </strong>microservices backend, persisting to a <strong>PostgreSQL</strong> database. <strong>GitHub</strong> for VCS. <strong>OpenAI APIs</strong> for Generative AI capabilities. <strong>AWS S3</strong> for object storage. <strong>Auth0</strong> is the token vendor and IAM provider. <strong>Groq</strong> for Transcription and <strong>Brevo</strong> for SMTP.{' '}
+          Explore my public repos:{' '}
           <a href="https://github.com/paulbsr/besterdev-ui" target="_blank" rel="noopener noreferrer">Frontend UI</a>
           {' | '}
           <a href="https://github.com/paulbsr/besterdev-api" target="_blank" rel="noopener noreferrer">Backend API</a>.

@@ -174,17 +174,18 @@ test('searches and highlights only the transcript currently displayed in its car
   );
 });
 
-test('shows transcript segment start times from the 13:00 conversation start', async () => {
+test('shows elapsed transcript segment times in minutes and seconds', async () => {
   OAuth2APIClient.get
     .mockResolvedValueOnce({
       data: [{ id: 'one', title: 'Meeting' }],
     })
     .mockResolvedValueOnce({
       data: {
-        transcriptText: 'Opening thought. Next thought.',
+        transcriptText: 'Opening thought. Next thought. Later thought.',
         segments: [
           { start: 5.2, end: 10.1, text: 'Opening thought.' },
           { start: 12.8, end: 25.9, text: 'Next thought.' },
+          { start: 3605.9, end: 3606, text: 'Later thought.' },
         ],
       },
     });
@@ -194,16 +195,17 @@ test('shows transcript segment start times from the 13:00 conversation start', a
 
   const transcriptCard = screen.getByRole('heading', { name: 'Transcript' }).closest('section');
   expect(await within(transcriptCard).findByText('Opening thought.')).toBeInTheDocument();
-  expect(within(transcriptCard).getByText('13:00:05', { selector: 'time' })).toBeInTheDocument();
-  expect(within(transcriptCard).getByText('13:00:12', { selector: 'time' })).toBeInTheDocument();
-  expect(within(transcriptCard).getByText('· 00:25')).toBeInTheDocument();
+  expect(within(transcriptCard).getByText('00:05', { selector: 'time' })).toHaveAttribute('datetime', 'PT5S');
+  expect(within(transcriptCard).getByText('00:12', { selector: 'time' })).toBeInTheDocument();
+  expect(within(transcriptCard).getByText('60:05', { selector: 'time' })).toHaveAttribute('datetime', 'PT3605S');
+  expect(within(transcriptCard).getByText('· 1:00:06')).toBeInTheDocument();
 
   fireEvent.change(
     within(transcriptCard).getByRole('searchbox', { name: 'Search this transcript' }),
     { target: { value: 'thought' } },
   );
   expect(within(transcriptCard).getByRole('status')).toHaveTextContent(
-    '2 matches found at 13:00:05, 13:00:12',
+    '3 matches found at 00:05, 00:12, 60:05',
   );
 });
 
@@ -429,9 +431,9 @@ test('shows idle, processing and success states and resets on file selection', a
   const transcriptLines = transcript.querySelectorAll('.audio-intelligence-transcript-line');
   expect(transcriptLines).toHaveLength(2);
   expect(transcriptLines[0]).toHaveTextContent('Hello.');
-  expect(transcriptLines[0].querySelector('time')).toHaveTextContent('13:00:05');
+  expect(transcriptLines[0].querySelector('time')).toHaveTextContent('00:05');
   expect(transcriptLines[1]).toHaveTextContent('How are you?');
-  expect(transcriptLines[1].querySelector('time')).toHaveTextContent('13:00:12');
+  expect(transcriptLines[1].querySelector('time')).toHaveTextContent('00:12');
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 
   selectFile();

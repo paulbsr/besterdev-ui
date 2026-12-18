@@ -97,12 +97,11 @@ const normalizeTranscriptSegments = (segments) => {
 };
 
 const formatTranscriptTime = (seconds) => {
-    const totalSeconds = (13 * 60 * 60 + Math.floor(seconds)) % (24 * 60 * 60);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const totalSeconds = Math.floor(seconds);
+    const minutes = Math.floor(totalSeconds / 60);
     const remainder = totalSeconds % 60;
 
-    return [hours, minutes, remainder]
+    return [minutes, remainder]
         .map(value => String(value).padStart(2, "0"))
         .join(":");
 };
@@ -1004,7 +1003,7 @@ function AudioIntelligence() {
                                                 {line.start !== null && (
                                                     <time
                                                         className="audio-intelligence-transcript-time"
-                                                        dateTime={formatTranscriptTime(line.start)}
+                                                        dateTime={`PT${Math.floor(line.start)}S`}
                                                     >
                                                         {formatTranscriptTime(line.start)}
                                                     </time>
