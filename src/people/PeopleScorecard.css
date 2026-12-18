@@ -52,16 +52,6 @@
   padding-top: 6px;
 }
 
-.people-scorecard-route .home-breaking-news .ticker {
-  border: 1px solid rgba(255, 133, 95, 0.3);
-  background: linear-gradient(180deg, #3a2927, #2a2022) !important;
-}
-
-.people-scorecard-route .home-breaking-news .ticker a,
-.people-scorecard-route .home-breaking-news .ticker i {
-  color: #ffe3d8 !important;
-}
-
 .people-scorecard-route .home-breaking-news .home-breaking-news-source {
   color: var(--people-accent) !important;
 }

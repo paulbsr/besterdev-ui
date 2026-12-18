@@ -1,0 +1,9 @@
+.icon-pill[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.icon-pill[aria-disabled="true"] svg {
+  cursor: not-allowed !important;
+}

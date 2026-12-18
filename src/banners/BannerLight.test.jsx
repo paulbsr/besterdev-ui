@@ -5,8 +5,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BannerLight, { TechStackIcons } from './BannerLight';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
-jest.mock('../iam/useRecordEditPermission', () => () => false);
+jest.mock('../iam/useRecordEditPermission', () => jest.fn());
 jest.mock('../oauth2/OAuth2APIClient', () => ({
   __esModule: true,
   default: { get: jest.fn() },
@@ -18,6 +19,7 @@ jest.mock('../iam/IamContext', () => ({ useIam: jest.fn() }));
 jest.mock('react-tooltip', () => ({ Tooltip: () => null }));
 
 beforeEach(() => {
+  useRecordEditPermission.mockReturnValue(true);
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
   useIam.mockReturnValue({
     iamUser: {
@@ -28,6 +30,55 @@ beforeEach(() => {
     loading: false,
     error: null
   });
+});
+
+test.each(['click', 'Enter', ' '])('opens an internal icon using %s without edit permission', (action) => {
+  useRecordEditPermission.mockReturnValue(false);
+  render(
+    <MemoryRouter initialEntries={['/home']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Routes>
+        <Route path="/home" element={<BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />} />
+        <Route path="/transcription" element={<h1>Audio Intelligence page</h1>} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  const icon = screen.getByRole('button', { name: 'Audio Intelligence' });
+  if (action === 'click') {
+    fireEvent.click(icon);
+  } else {
+    fireEvent.keyDown(icon, { key: action });
+  }
+  expect(screen.getByRole('heading', { name: 'Audio Intelligence page' })).toBeInTheDocument();
+});
+
+test('disables external icons in the banner without edit permission', () => {
+  useRecordEditPermission.mockReturnValue(false);
+  const renderIcons = () => <MemoryRouter><BannerLight showBreakingNewsTopic={false} showInternalLinks={false} /></MemoryRouter>;
+  const { rerender } = render(renderIcons());
+  const icon = screen.getByRole('link', { name: 'ReactJS' });
+  expect(icon).toHaveAttribute('aria-disabled', 'true');
+  expect(icon).not.toHaveAttribute('href');
+  expect(icon).toHaveAttribute('tabindex', '-1');
+
+  useRecordEditPermission.mockReturnValue(true);
+  rerender(renderIcons());
+  expect(screen.getByRole('link', { name: 'ReactJS' })).toHaveAttribute('href', 'https://react.dev');
+  expect(screen.getByRole('link', { name: 'ReactJS' })).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('restricts homepage tech-stack links without edit permission', () => {
+  useRecordEditPermission.mockReturnValue(false);
+  const { rerender } = render(<TechStackIcons />);
+  const icon = screen.getByRole('link', { name: 'ReactJS' });
+  expect(icon).toHaveAttribute('aria-disabled', 'true');
+  expect(icon).not.toHaveAttribute('href');
+  expect(icon).toHaveAttribute('tabindex', '-1');
+
+  useRecordEditPermission.mockReturnValue(true);
+  rerender(<TechStackIcons />);
+  expect(screen.getByRole('link', { name: 'ReactJS' })).toHaveAttribute('href', 'https://react.dev');
+  expect(screen.getByRole('link', { name: 'ReactJS' })).toHaveAttribute('aria-disabled', 'false');
 });
 
 test('omits the Firebase link from the tech stack', () => {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tooltip } from 'react-tooltip';
 import '../Fonts.css';
+import './BannerLight.css';
 import 'react-tooltip/dist/react-tooltip.css';
 import { useBreakingNewsApi } from '../breakingnews/BreakingNewsApiContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
@@ -100,13 +101,17 @@ const externalLinks = [
   { tooltip: 'Grog Transcription', icon: <AiFillGoogleCircle style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },
 ];
 
-const renderExternalLinks = (links) => links.map(({ tooltip, icon, href }) => (
+const renderExternalLinks = (links, canEditRecords) => links.map(({ tooltip, icon, href }) => (
   <a
     key={tooltip}
     className="icon-pill"
     data-tooltip-id="banner-light-tooltip"
     data-tooltip-content={tooltip}
-    href={href}
+    href={canEditRecords ? href : undefined}
+    role="link"
+    aria-label={tooltip}
+    aria-disabled={!canEditRecords}
+    tabIndex={canEditRecords ? undefined : -1}
     target="_blank"
     rel="noreferrer"
   >
@@ -114,12 +119,15 @@ const renderExternalLinks = (links) => links.map(({ tooltip, icon, href }) => (
   </a>
 ));
 
-export const TechStackIcons = () => (
-  <div className="home-tech-stack" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: '15px' }}>
-    <span style={{ fontFamily: 'Segoe UI', color: 'var(--home-text, #336791)' }}>my tech stack</span>
-    {renderExternalLinks(externalLinks)}
-  </div>
-);
+export const TechStackIcons = () => {
+  const canEditRecords = useRecordEditPermission();
+  return (
+    <div className="home-tech-stack" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: '15px' }}>
+      <span style={{ fontFamily: 'Segoe UI', color: 'var(--home-text, #336791)' }}>my tech stack</span>
+      {renderExternalLinks(externalLinks, canEditRecords)}
+    </div>
+  );
+};
 
 const BannerLight = ({
   showBreakingNewsTopic = true,
@@ -304,7 +312,8 @@ const BannerLight = ({
       ))}
 
       {showExternalLinks && renderExternalLinks(
-        externalLinks.filter(({ tooltip }) => !(showGitHubProfile && tooltip === 'GitHub'))
+        externalLinks.filter(({ tooltip }) => !(showGitHubProfile && tooltip === 'GitHub')),
+        canEditRecords
       )}
     </div>
   );
