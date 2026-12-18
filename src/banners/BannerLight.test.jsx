@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import BannerLight from './BannerLight';
+import BannerLight, { TechStackIcons } from './BannerLight';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
 
@@ -28,6 +28,12 @@ beforeEach(() => {
     loading: false,
     error: null
   });
+});
+
+test('omits the Firebase link from the tech stack', () => {
+  const { container } = render(<TechStackIcons />);
+  expect(container.querySelector('a[href*="firebase"]')).not.toBeInTheDocument();
+  expect(container.querySelector('a[href="https://manage.auth0.com"]')).toBeInTheDocument();
 });
 
 test.each(['click', 'Enter', ' '])('opens Audio Intelligence using %s', (action) => {

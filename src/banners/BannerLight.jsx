@@ -29,10 +29,8 @@ import {
 } from 'react-icons/gi';
 import {
   SiSpringboot,
-  SiFirebase,
   SiJavascript,
   SiOpenai,
-  SiVault,
   SiGooglecloud,
   SiAuth0,
   SiSwagger,
@@ -95,8 +93,6 @@ const externalLinks = [
   { tooltip: 'Heroku Hosting', icon: <BiLogoHeroku style={iconStyle('#6762a6', 33)} />, href: 'https://dashboard.heroku.com/apps' },
   { tooltip: 'Google Account', icon: <BiLogoGoogle style={iconStyle('#4688F1', 33)} />, href: 'https://myaccount.google.com/' },
   { tooltip: 'Google Cloud', icon: <SiGooglecloud style={iconStyle('#4688F1', 31)} />, href: 'https://console.cloud.google.com' },
-  { tooltip: 'Firebase IAM', icon: <SiFirebase style={iconStyle('#FFCB2B', 33)} />, href: 'https://console.firebase.google.com' },
-  { tooltip: 'HashiCorp Vault', icon: <SiVault style={iconStyle('#FED81C', 30)} />, href: 'https://portal.cloud.hashicorp.com' },
   { tooltip: 'Auth0 IAM', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
   { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: 'https:///besterdev-api-13a0246c9cf2.herokuapp.com/swagger-ui/index.html' },
   { tooltip: 'Brevo SMTP', icon: <TbCircleLetterB style={iconStyle('#0B996F', 37)} />, href: 'https://app.brevo.com' },

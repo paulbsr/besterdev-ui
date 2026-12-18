@@ -8,7 +8,7 @@ The problem this tool attempts to solve is knowledge entropy. Creating, managing
 
 ## The Tech Stack
 
-This tool is developed using RectJS on NodeJS and hosted on the AWS Aplify free-tier platform with AuthN provided by Google's Firebase. 
+This tool is developed using ReactJS on NodeJS and hosted on AWS Amplify, with authentication provided by Auth0.
 
 ### Calendar
 

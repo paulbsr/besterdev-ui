@@ -39,13 +39,6 @@ import PageCalendar from './pages/PageCalendar';
 import IamManagementPage from './pages/IamManagementPage';
 import AudioIntelligence from './transcription/AudioIntelligence';
 
-// Firebase
-import { initializeApp } from 'firebase/app';
-import firebase from 'firebase/compat/app';
-import { getAuth } from 'firebase/auth';
-import 'firebase/compat/firestore';
-import 'firebase/compat/auth';
-
 // Styles
 import 'react-tooltip/dist/react-tooltip.css';
 import './index.css';
@@ -56,22 +49,6 @@ import Auth0ProviderWithNavigate from './iam/Auth0ProviderWithNavigate';
 import Auth0RootRedirect from './iam/Auth0RootRedirect';
 import { IamProvider } from './iam/IamContext';
 import ProtectedRoute from './iam/ProtectedRoute';
-
-
-// --- Firebase Configuration ---
-const firebaseConfig = {
-  apiKey: "AIzaSyCwDLcoI45eQU61Y7GVXlBDAx-3Du_gQuA",
-  authDomain: "besterdev-432e9.firebaseapp.com",
-  projectId: "besterdev-432e9",
-  storageBucket: "besterdev-432e9.appspot.com",
-  messagingSenderId: "352042484093",
-  appId: "1:352042484093:web:3b62f25c3b000848720c14",
-  measurementId: "G-FCGGY1NE36"
-};
-
-firebase.initializeApp(firebaseConfig);
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
 
 
 // --- Main App Component ---
