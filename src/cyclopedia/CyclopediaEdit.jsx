@@ -137,7 +137,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
         </div>
         {canEditRecords && !isEditing && (
           <button
-            className="cyclopedia-edit-button cyclopedia-edit-button-primary"
+            className="cyclopedia-edit-button cyclopedia-edit-button-secondary"
             type="button"
             onClick={() => startEdit(record)}
           >
@@ -201,7 +201,7 @@ export default function CyclopediaEdit({ cyclopediaId }) {
 
             <div className="cyclopedia-edit-form-actions cyclopedia-edit-field-wide">
               <button
-                className="cyclopedia-edit-button cyclopedia-edit-button-primary"
+                className="cyclopedia-edit-button cyclopedia-edit-button-secondary"
                 type="submit"
                 disabled={saving}
               >

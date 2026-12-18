@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PageSwagger from './PageSwagger';
 
@@ -32,4 +32,35 @@ test('shows shared page controls and embeds the configured API documentation', (
   expect(screen.getByTitle('Swagger UI')).toHaveAttribute('src', 'https://api.example.test/swagger-ui/index.html');
   expect(screen.getByRole('link', { name: 'Open Swagger in a new tab' }))
     .toHaveAttribute('href', 'https://api.example.test/swagger-ui/index.html');
+});
+
+test('resizes only for valid messages from the embedded API and can shrink again', () => {
+  render(<PageSwagger />);
+  const frame = screen.getByTitle('Swagger UI');
+  const postMessage = jest.spyOn(frame.contentWindow, 'postMessage').mockImplementation(() => {});
+  fireEvent.load(frame);
+  expect(postMessage).toHaveBeenCalledWith(
+    { type: 'bester-swagger-resize-request' }, 'https://api.example.test'
+  );
+
+  const send = (origin, source, height) => fireEvent(window, new MessageEvent('message', {
+    origin, source, data: { type: 'bester-swagger-height', height },
+  }));
+  send('https://untrusted.example', frame.contentWindow, 3000);
+  send('https://api.example.test', window, 3000);
+  send('https://api.example.test', frame.contentWindow, Infinity);
+  send('https://api.example.test', frame.contentWindow, 0);
+  send('https://api.example.test', frame.contentWindow, -1);
+  fireEvent(window, new MessageEvent('message', {
+    origin: 'https://api.example.test',
+    source: frame.contentWindow,
+    data: { type: 'other-message', height: 3000 },
+  }));
+  expect(frame.style.height).toBe('');
+
+  send('https://api.example.test', frame.contentWindow, 2300.5);
+  expect(frame).toHaveStyle({ height: '2301px' });
+  send('https://api.example.test', frame.contentWindow, 720);
+  expect(frame).toHaveStyle({ height: '720px' });
+  postMessage.mockRestore();
 });

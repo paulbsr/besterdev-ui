@@ -362,15 +362,6 @@
   opacity: 0.65;
 }
 
-.cyclopedia-edit-button-primary {
-  background: var(--home-accent, #ff855f);
-  color: #17202f;
-}
-
-.cyclopedia-edit-button-primary:hover:not(:disabled) {
-  background: #e06f4f;
-}
-
 .cyclopedia-edit-button-secondary {
   border-color: var(--home-border, #293447);
   background: #1d293a;

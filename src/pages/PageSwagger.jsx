@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import BannerWhite from '../banners/BannerWhite';
 import GradientLine from '../gradientlines/GradientLine';
 import BannerLight from '../banners/BannerLight';
@@ -14,6 +14,26 @@ import './PageSwagger.css';
 
 const Swagger = () => {
   const swaggerUrl = `${OAuth2APIClient.defaults.baseURL}/swagger-ui/index.html`;
+  const swaggerOrigin = new URL(swaggerUrl).origin;
+  const iframeRef = useRef(null);
+  const [iframeHeight, setIframeHeight] = useState(null);
+
+  const requestHeight = () => {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'bester-swagger-resize-request' }, swaggerOrigin);
+  };
+
+  useEffect(() => {
+    const handleMessage = (event) => {
+      if (event.origin !== swaggerOrigin || event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type !== 'bester-swagger-height' ||
+          !Number.isFinite(event.data.height) || event.data.height <= 0) return;
+      setIframeHeight(Math.ceil(event.data.height));
+    };
+
+    window.addEventListener('message', handleMessage);
+    iframeRef.current?.contentWindow?.postMessage({ type: 'bester-swagger-resize-request' }, swaggerOrigin);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [swaggerOrigin]);
 
   return (
     <div className="home-route" data-theme="dark">
@@ -39,7 +59,13 @@ const Swagger = () => {
             <a className="swagger-open-link" href={swaggerUrl} target="_blank" rel="noopener noreferrer">
               Open Swagger in a new tab
             </a>
-            <iframe title="Swagger UI" src={swaggerUrl} />
+            <iframe
+              ref={iframeRef}
+              title="Swagger UI"
+              src={swaggerUrl}
+              onLoad={requestHeight}
+              style={iframeHeight === null ? undefined : { height: `${iframeHeight}px` }}
+            />
           </section>
         </div>
       </main>
