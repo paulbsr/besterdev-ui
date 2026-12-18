@@ -124,31 +124,29 @@ function DHKeyExchange2({ howto_ids }) {
   if (error) return <p>An error in HowtoStepAccordion occurred</p>
 
   return (
-    <div>
+    <div className="dh-exchange-flow">
       <div>
-        <table className="Table4" style={{ width: '1350px' }}>
+        <table className="Table4 dh-exchange-steps">
           <thead>
             <tr >
-              <th><BsPatchQuestion style={{ color: '#D5441C', fontSize: '32px' }} />&nbsp;
-                Diffie-Hellman Key Exhange in Practice
-                <div></div>
-                <div><img src={DHImage} /></div>
-                <div className='Font-Segoe-Medium-Howto-Desc'></div>
+              <th>
+                <h1><BsPatchQuestion aria-hidden="true" /> Diffie-Hellman Key Exchange in Practice</h1>
+                <img src={DHImage} alt="Diagram illustrating a shared secret key exchange" />
               </th>
             </tr>
           </thead>
 
-          {howtodata.howto_steps && howtodata.howto_steps.map((step) =>
+          {howtodata.howto_steps && howtodata.howto_steps.map((step, index) =>
 
           (
-            <tbody>&nbsp;
+            <tbody key={index}>
               <tr>
                 <td style={{ fontFamily: 'Segoe UI', fontSize: '18px', fontStyle: 'italic' }}>
                   <div><u>Step-1</u>: Generate the DH Parameters <b>P, G, L values</b></div>
                   <div>
                     <Tooltip title='Produce the Parameters P, G and L ' placement="top-end">
-                      <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateDHParameters()}>
-                        <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                      <button aria-label="Produce the parameters P, G and L" type='button' onClick={() => generateDHParameters()}>
+                        <TbHttpGet />
                       </button>
                     </Tooltip>
                   </div>
@@ -165,7 +163,7 @@ function DHKeyExchange2({ howto_ids }) {
                   <div>&nbsp;</div>
                   <img src={DHStep1} alt="Step 1" />
                 </td>
-              </tr>&nbsp;
+              </tr>
 
 
 
@@ -175,8 +173,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-2</u>: Generate object of type <b>DHParameterSpec</b></div>
                     <div>
                       <Tooltip title='Create object of type DHParameterSpec' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateDHParameterSpecObject()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a DHParameterSpec object" type='button' onClick={() => generateDHParameterSpecObject()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -186,7 +184,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep2} alt="Step 2" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
               {
                 <tr>
@@ -194,8 +192,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-3</u>: Generate the <b>server-side DH KeyPair</b> using the DHParameterSpec Object</div>
                     <div>
                       <Tooltip title='Create a Public/Private KeyPair for the server' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateKeyPairServer()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a server key pair" type='button' onClick={() => generateKeyPairServer()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -206,7 +204,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep3} alt="Step 3" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
 
               {
@@ -215,8 +213,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-4</u>: Generate the <b>client-side DH KeyPair</b> using the DHParameterSpec Object</div>
                     <div>
                       <Tooltip title='Create a Public/Private KeyPair for the client' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateKeyPairClient()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a client key pair" type='button' onClick={() => generateKeyPairClient()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -227,7 +225,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep4} alt="Step 4" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
 
               {
@@ -236,8 +234,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-5</u>: Generate the <b>server-side SharedSecret</b> through KeyAgreement</div>
                     <div>
                       <Tooltip title='Create a server-side SharedSecret' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateSharedSecretServer()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a server shared secret" type='button' onClick={() => generateSharedSecretServer()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -246,7 +244,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep5} alt="Step 5" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
 
               {
@@ -255,8 +253,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-6</u>: Generate the <b>client-side SharedSecret</b> through KeyAgreement</div>
                     <div>
                       <Tooltip title='Create a client-side SharedSecret' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateSharedSecretClient()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a client shared secret" type='button' onClick={() => generateSharedSecretClient()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -265,7 +263,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep6} alt="Step 6" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
 
               {
@@ -274,8 +272,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-7</u>: Generate the <b>SHA-256 Digest</b> of the SharedSecret</div>
                     <div>
                       <Tooltip title='Create a Hash of the SharedSecret' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateSharedSecretHash()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create a shared secret hash" type='button' onClick={() => generateSharedSecretHash()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -284,7 +282,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep7} alt="Step 7" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
               {
                  <tr>
@@ -292,8 +290,8 @@ function DHKeyExchange2({ howto_ids }) {
                     <div><u>Step-8</u>: Derive an <b>AES-128 SecretKey</b> from the hashed SharedSecret</div>
                     <div>
                       <Tooltip title='Create a Hash of the SharedSecret' placement="top-end">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => generateAESSecretKey()}>
-                          <TbHttpGet style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '40px' }} />
+                        <button aria-label="Create an AES secret key" type='button' onClick={() => generateAESSecretKey()}>
+                          <TbHttpGet />
                         </button>
                       </Tooltip>
                     </div>
@@ -302,7 +300,7 @@ function DHKeyExchange2({ howto_ids }) {
                     <img src={DHStep8} alt="Step 8" />
                   </td>
                 </tr>
-              }&nbsp;
+              }
 
             </tbody>
           )

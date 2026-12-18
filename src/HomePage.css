@@ -686,7 +686,13 @@
 }
 
 .home-route .home-banner-name-letter {
-  color: #336791 !important;
+  color: var(--home-accent, #D5441C) !important;
+}
+
+@property --home-brand-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 .home-brand-mark {
@@ -697,14 +703,39 @@
   display: grid;
   width: 60px;
   height: 60px;
+  box-sizing: border-box;
   margin: 0;
   place-items: center;
+  border: 1px solid var(--home-accent, #ff855f);
+  border-color: color-mix(in srgb, var(--home-accent, #ff855f) 25%, transparent);
   border-radius: 16px;
   background: linear-gradient(145deg, #213b5c, #0c1726);
   vertical-align: middle;
   box-shadow: 0 5px 14px rgba(17, 24, 39, 0.2);
   text-decoration: none;
   transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.home-brand-mark::after {
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--home-brand-border-angle), transparent 0deg 300deg, var(--home-accent, #ff855f) 335deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  content: "";
+  animation: home-brand-border-orbit 12s linear infinite;
+}
+
+@keyframes home-brand-border-orbit {
+  to {
+    --home-brand-border-angle: 360deg;
+  }
 }
 
 .home-banner-content {
@@ -775,7 +806,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-brand-mark,
-  .home-brand-mark-ring {
+  .home-brand-mark-ring,
+  .home-brand-mark::after {
     animation: none;
     transition: none;
   }

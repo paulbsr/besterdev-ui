@@ -42,18 +42,17 @@ const BannerWhite = () => {
                     <span className="home-brand-mark-letter" aria-hidden="true">B</span>
                 </Link>
 
-                <TbLetterB className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />
-                <TbLetterE className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />
-                <TbLetterS className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />
-                <TbLetterT className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />
-                <TbLetterE className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />
-                <TbLetterR className="home-banner-bester-letter home-banner-name-letter" style={{ color: '#336791', fontSize: '40px' }} />. i e
+                <TbLetterB className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
+                <TbLetterE className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
+                <TbLetterS className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
+                <TbLetterT className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
+                <TbLetterE className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
+                <TbLetterR className="home-banner-bester-letter home-banner-name-letter" style={{ color: 'var(--home-accent, #D5441C)', fontSize: '40px' }} />
 
                 {/* Tagline spacing */}
                 &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
                 &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
-                &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
-                &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;
+
 
                 <TbLetterC className="home-banner-brand-letter" style={{ color: '#D5441C', fontSize: '9px' }} />
                 <TbLetterO className="home-banner-bester-letter" style={{ color: '#336791', fontSize: '10px' }} />
