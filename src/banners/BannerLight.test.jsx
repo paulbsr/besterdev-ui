@@ -85,6 +85,7 @@ test('omits the Firebase link from the tech stack', () => {
   const { container } = render(<TechStackIcons />);
   expect(container.querySelector('a[href*="firebase"]')).not.toBeInTheDocument();
   expect(container.querySelector('a[href="https://manage.auth0.com"]')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Swagger' })).toHaveAttribute('href', '/swagger');
 });
 
 test.each(['click', 'Enter', ' '])('opens Audio Intelligence using %s', (action) => {

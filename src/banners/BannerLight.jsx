@@ -95,7 +95,7 @@ const externalLinks = [
   { tooltip: 'Google Account', icon: <BiLogoGoogle style={iconStyle('#4688F1', 33)} />, href: 'https://myaccount.google.com/' },
   { tooltip: 'Google Cloud', icon: <SiGooglecloud style={iconStyle('#4688F1', 31)} />, href: 'https://console.cloud.google.com' },
   { tooltip: 'Auth0 IAM', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
-  { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: 'https:///besterdev-api-13a0246c9cf2.herokuapp.com/swagger-ui/index.html' },
+  { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: '/swagger' },
   { tooltip: 'Brevo SMTP', icon: <TbCircleLetterB style={iconStyle('#0B996F', 37)} />, href: 'https://app.brevo.com' },
   { tooltip: 'Hosting Ireland', icon: <BsHSquareFill style={iconStyle('#91e08e', 28)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
   { tooltip: 'Grog Transcription', icon: <AiFillGoogleCircle style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },

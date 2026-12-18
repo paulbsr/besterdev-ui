@@ -1,0 +1,29 @@
+.swagger-page .home-intro {
+  padding-top: 6px;
+  margin-bottom: 20px;
+}
+
+.swagger-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.swagger-open-link {
+  justify-self: start;
+  color: var(--home-link);
+  font-size: 0.85rem;
+}
+
+.swagger-open-link:hover {
+  color: var(--home-accent);
+}
+
+.swagger-panel iframe {
+  display: block;
+  width: 100%;
+  height: 85vh;
+  min-height: 600px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--home-bg);
+}
