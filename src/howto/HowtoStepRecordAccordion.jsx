@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Tooltip } from '@mui/material';
+import { Tooltip as ReactTooltip } from 'react-tooltip';
 import { MdAddCircleOutline } from 'react-icons/md';
 import { GiCheckMark } from 'react-icons/gi';
 import { PiArrowCounterClockwiseBold } from 'react-icons/pi';
@@ -13,6 +14,7 @@ import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 function HowtoStepRecordAccordion({
   howtodata,
+  canAddEdit,
   step_idd,
   step_number,
   step_name,
@@ -20,8 +22,10 @@ function HowtoStepRecordAccordion({
   setCheckForRecords,
 }) {
   const canEditRecords = useRecordEditPermission();
+  const addRecordTooltipId = useId();
   const [isExpanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [selectedRecord, setSelectedRecord] = useState(null);
   const [steprecordNumber, setStepRecordNumber] = useState('');
   const [steprecord, setStepRecord] = useState('');
   const step = howtodata.howto_steps.find((item) => item.step_id === step_idd);
@@ -80,31 +84,40 @@ function HowtoStepRecordAccordion({
       <header className="howto-records-header">
         <h3>Step records</h3>
         <div className="howto-record-tools">
-          <Tooltip title="Add a step record">
-            <button
-              className="howto-icon-button"
-              type="button"
-              aria-label="Add a step record"
-              aria-expanded={isExpanded}
-              onClick={() => setExpanded((value) => !value)}
-            >
-              <MdAddCircleOutline aria-hidden="true" />
-            </button>
-          </Tooltip>
-          {(canEditRecords || !step?.step_image) && <ImageUpload
-            stepidfk={step_idd}
-            parentstepname={step_name}
-            parentstepid={step_idd}
-            checkForRecords={checkForRecords}
-            setCheckForRecords={setCheckForRecords}
-          />}
+          {canAddEdit && (
+            <>
+              <ReactTooltip id={addRecordTooltipId} place="top" />
+              <button
+                className="howto-icon-button"
+                type="button"
+                aria-label="Add a step record"
+                aria-expanded={isExpanded}
+                data-tooltip-id={addRecordTooltipId}
+                data-tooltip-content="Add a step record"
+                onClick={() => setExpanded((value) => !value)}
+              >
+                <MdAddCircleOutline aria-hidden="true" />
+              </button>
+              <ImageUpload
+                stepidfk={step_idd}
+                parentstepname={step_name}
+                parentstepid={step_idd}
+                checkForRecords={checkForRecords}
+                setCheckForRecords={setCheckForRecords}
+              />
+            </>
+          )}
         </div>
       </header>
 
       {stepRecords.length ? (
         <ol className="howto-record-list">
           {stepRecords.map((record) => (
-            <li className="howto-record-item" key={record.steprecord_id}>
+            <li
+              className={`howto-record-item${selectedRecord === record.steprecord_id ? ' is-selected' : ''}`}
+              key={record.steprecord_id}
+              onFocusCapture={() => setSelectedRecord(record.steprecord_id)}
+            >
               {canEditRecords && record.steprecord_id === editing ? (
                 <div className="howto-record-edit-fields">
                   <label className="howto-edit-field howto-record-number-field">
@@ -125,10 +138,15 @@ function HowtoStepRecordAccordion({
                   </label>
                 </div>
               ) : (
-                <p className="howto-record-text">
+                <button
+                  className="howto-record-text"
+                  type="button"
+                  aria-pressed={selectedRecord === record.steprecord_id}
+                  onClick={() => setSelectedRecord(record.steprecord_id)}
+                >
                   <strong>{step_number}.{record.steprecord_number}</strong>
                   <span>{record.steprecord}</span>
-                </p>
+                </button>
               )}
               {canEditRecords && <div className="howto-step-actions">
                 {record.steprecord_id === editing ? (
@@ -171,7 +189,7 @@ function HowtoStepRecordAccordion({
         <p className="howto-edit-state howto-record-empty">No records have been added to this step yet.</p>
       )}
 
-      {isExpanded && (
+      {canAddEdit && isExpanded && (
         <HowtoStepRecordCreate
           step_idd={step_idd}
           setCheckForRecords={setCheckForRecords}

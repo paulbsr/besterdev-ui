@@ -278,7 +278,11 @@
 }
 
 .howto-button {
+  display: inline-flex;
   min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   padding: 8px 11px;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -288,16 +292,19 @@
   cursor: pointer;
 }
 
-.howto-button-primary {
-  border-color: var(--home-accent, #ff855f);
-  background: var(--home-accent, #ff855f);
-  color: #172033;
+.howto-button svg {
+  flex-shrink: 0;
+  color: var(--home-accent, #ff855f);
 }
 
 .howto-button-secondary {
   border-color: var(--home-border, #293447);
   background: #1d293a;
   color: var(--home-text, #e6ebf2);
+}
+
+.howto-button-secondary:hover {
+  background: var(--home-bg, #0c111b);
 }
 
 .howto-steps-list {
@@ -398,7 +405,7 @@
   border: 1px solid var(--home-border, #293447);
   border-radius: 8px;
   background: #1d293a;
-  color: var(--home-link, #a8c9ec);
+  color: var(--home-accent, #ff855f);
   cursor: pointer;
   transition: color 140ms ease, border-color 140ms ease;
 }
@@ -539,16 +546,35 @@
   background: #101725;
 }
 
+.howto-record-item.is-selected {
+  border-color: var(--home-accent, #ff855f);
+}
+
 .howto-record-text {
   display: flex;
   min-width: 0;
   flex: 1;
   gap: 9px;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--home-text, #e6ebf2);
+  font: inherit;
   font-size: 12px;
   line-height: 1.55;
+  text-align: left;
   white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.howto-record-text:focus-visible {
+  outline: 2px solid var(--home-accent, #ff855f);
+  outline-offset: 3px;
+}
+
+:is(body, #root) .howto-edit-page .howto-steps-card :is(.howto-step-toggle, .howto-record-text):hover:not(:disabled):not([aria-disabled="true"]) {
+  background: transparent !important;
 }
 
 .howto-record-text strong {
@@ -586,19 +612,6 @@
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--home-border, #293447);
-}
-
-.howto-edit-page .howto-image-upload-button {
-  width: 40px !important;
-  height: 25px !important;
-  border: 1px solid var(--home-border, #293447) !important;
-  border-radius: 8px !important;
-  background: #1d293a !important;
-  color: var(--home-accent, #ff855f) !important;
-}
-
-.howto-edit-page .howto-image-upload-button svg {
-  color: inherit !important;
 }
 
 @media (max-width: 640px) {

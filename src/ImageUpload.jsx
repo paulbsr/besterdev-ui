@@ -53,8 +53,9 @@ export function ImageUpload(props) {
                     <Tooltip id="image-upload-tooltip" place="top" />
 
                     <button
-                        className="howto-image-upload-button"
+                        className="howto-icon-button howto-image-upload-button"
                         type="button"
+                        aria-label="Add or replace step image"
                         onClick={onImageUpload}
                         data-tooltip-id="image-upload-tooltip"
                         data-tooltip-content="Add or Replace an image to this Step"

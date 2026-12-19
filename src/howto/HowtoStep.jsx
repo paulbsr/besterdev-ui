@@ -18,6 +18,7 @@ export default function HowtoStep({
   step_obj,
   step_image,
   howtodata,
+  canAddEdit,
   checkForRecords,
   setCheckForRecords,
 }) {
@@ -190,6 +191,7 @@ export default function HowtoStep({
             step_idd={step_id}
             howto_id={howto_id}
             howtodata={howtodata}
+            canAddEdit={canAddEdit}
             step_number={step_number}
             step_name={step_name}
             checkForRecords={checkForRecords}

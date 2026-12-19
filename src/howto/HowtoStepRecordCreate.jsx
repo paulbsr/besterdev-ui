@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaCheck } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
@@ -53,7 +54,9 @@ export default function HowtoStepRecordCreate({
           required
         />
       </label>
-      <button className="howto-button howto-button-primary" type="submit">Add record</button>
+      <button className="howto-button howto-button-secondary" type="submit">
+        <FaCheck aria-hidden="true" /> Add record
+      </button>
     </form>
   );
 }

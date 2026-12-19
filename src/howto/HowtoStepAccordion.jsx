@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { BsPatchQuestion } from 'react-icons/bs';
+import { useAuth0 } from '@auth0/auth0-react';
 import HowtoStep from './HowtoStep';
 import HowtoStepCreate from './HowtoStepCreate';
 import HowtoUrlCreate from './HowtoUrlCreate';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useIam } from '../iam/IamContext';
+import { hasIamPermission } from '../iam/permissions';
 
 function HowtoStepAccordion({ howto_ids }) {
+  const { isAuthenticated, isLoading: authLoading } = useAuth0();
+  const { iamUser, loading: iamLoading, error: iamError } = useIam();
+  const canAddEdit = isAuthenticated && !authLoading && !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'ADD_EDIT');
   const [checkForRecords, setCheckForRecords] = useState(false);
   const [howtodata, setHowtoData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -64,7 +71,7 @@ function HowtoStepAccordion({ howto_ids }) {
         </div>
       </header>
 
-      <div className="howto-create-tools">
+      {canAddEdit && <div className="howto-create-tools">
         <HowtoStepCreate
           howto_idb={howto_ids}
           howto_name={howtodata.howto_name}
@@ -75,7 +82,7 @@ function HowtoStepAccordion({ howto_ids }) {
           howto_name={howtodata.howto_name}
           setCheckForRecords={setCheckForRecords}
         />
-      </div>
+      </div>}
 
       <div className="howto-steps-list">
         {howtodata.howto_steps.length ? (
@@ -90,12 +97,15 @@ function HowtoStepAccordion({ howto_ids }) {
               step_obj={step.step_obj}
               step_image={step.step_image?.image_data}
               howtodata={howtodata}
+              canAddEdit={canAddEdit}
               checkForRecords={checkForRecords}
               setCheckForRecords={setCheckForRecords}
             />
           ))
         ) : (
-          <p className="howto-edit-state">No steps yet. Add the first step to this guide.</p>
+          <p className="howto-edit-state">
+            {canAddEdit ? 'No steps yet. Add the first step to this guide.' : 'No steps yet.'}
+          </p>
         )}
       </div>
     </section>

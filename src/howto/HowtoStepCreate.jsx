@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { GiHummingbird } from 'react-icons/gi';
 import { IoFootstepsOutline } from 'react-icons/io5';
+import { FaCheck } from 'react-icons/fa';
+import { PiArrowCounterClockwiseBold } from 'react-icons/pi';
 import { toast } from 'react-toastify';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
@@ -95,10 +97,12 @@ export default function HowtoStepCreate({
             />
           </label>
           <div className="howto-create-actions">
-            <button className="howto-button howto-button-primary" type="submit">
+            <button className="howto-button howto-button-secondary" type="submit">
+              <FaCheck aria-hidden="true" />
               Add step to {howto_name}
             </button>
             <button className="howto-button howto-button-secondary" type="button" onClick={() => setExpanded(false)}>
+              <PiArrowCounterClockwiseBold aria-hidden="true" />
               Cancel
             </button>
           </div>
