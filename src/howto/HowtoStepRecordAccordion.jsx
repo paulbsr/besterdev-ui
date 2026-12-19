@@ -22,7 +22,7 @@ function HowtoStepRecordAccordion({
   setCheckForRecords,
 }) {
   const canEditRecords = useRecordEditPermission();
-  const addRecordTooltipId = useId();
+  const recordTooltipId = useId();
   const [isExpanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(null);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -81,19 +81,19 @@ function HowtoStepRecordAccordion({
 
   return (
     <section className="howto-records">
+      {(canAddEdit || canEditRecords) && <ReactTooltip id={recordTooltipId} place="top" />}
       <header className="howto-records-header">
         <h3>Step records</h3>
         <div className="howto-record-tools">
           {canAddEdit && (
             <>
-              <ReactTooltip id={addRecordTooltipId} place="top" />
               <button
                 className="howto-icon-button"
                 type="button"
                 aria-label="Add a step record"
                 aria-expanded={isExpanded}
-                data-tooltip-id={addRecordTooltipId}
-                data-tooltip-content="Add a step record"
+                data-tooltip-id={recordTooltipId}
+                data-tooltip-content="Add a Step Record"
                 onClick={() => setExpanded((value) => !value)}
               >
                 <MdAddCircleOutline aria-hidden="true" />
@@ -161,24 +161,18 @@ function HowtoStepRecordAccordion({
                         <PiArrowCounterClockwiseBold aria-hidden="true" />
                       </button>
                     </Tooltip>
-                    <Tooltip title="Delete record">
-                      <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" onClick={() => onEditDelete(record)}>
-                        <FaRegTrashAlt aria-hidden="true" />
-                      </button>
-                    </Tooltip>
+                    <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Delete Step Record" onClick={() => onEditDelete(record)}>
+                      <FaRegTrashAlt aria-hidden="true" />
+                    </button>
                   </>
                 ) : (
                   <>
-                    <Tooltip title="Edit record">
-                      <button className="howto-icon-button" type="button" aria-label="Edit step record" onClick={() => handleEdit(record)}>
-                        <BsPencil aria-hidden="true" />
-                      </button>
-                    </Tooltip>
-                    <Tooltip title="Delete record">
-                      <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" onClick={() => onEditDelete(record)}>
-                        <FaRegTrashAlt aria-hidden="true" />
-                      </button>
-                    </Tooltip>
+                    <button className="howto-icon-button" type="button" aria-label="Edit step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Edit Step Rcord" onClick={() => handleEdit(record)}>
+                      <BsPencil aria-hidden="true" />
+                    </button>
+                    <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Delete Step Record" onClick={() => onEditDelete(record)}>
+                      <FaRegTrashAlt aria-hidden="true" />
+                    </button>
                   </>
                 )}
               </div>}

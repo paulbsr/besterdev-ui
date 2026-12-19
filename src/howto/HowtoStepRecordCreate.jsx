@@ -46,7 +46,7 @@ export default function HowtoStepRecordCreate({
         />
       </label>
       <label className="howto-edit-field">
-        <span>Record details</span>
+        <span>Record Details</span>
         <input
           value={steprecord}
           onChange={(event) => setStepRecord(event.target.value)}
@@ -55,7 +55,7 @@ export default function HowtoStepRecordCreate({
         />
       </label>
       <button className="howto-button howto-button-secondary" type="submit">
-        <FaCheck aria-hidden="true" /> Add record
+        <FaCheck aria-hidden="true" /> Add
       </button>
     </form>
   );

@@ -27,7 +27,7 @@ test.each([
   expect(Boolean(addRecord)).toBe(allowed);
   if (allowed) {
     expect(addRecord).toHaveAttribute('data-tooltip-id');
-    expect(addRecord).toHaveAttribute('data-tooltip-content', 'Add a step record');
+    expect(addRecord).toHaveAttribute('data-tooltip-content', 'Add a Step Record');
   }
   expect(Boolean(screen.queryByRole('button', { name: 'Upload image' }))).toBe(allowed);
 });
@@ -57,4 +57,31 @@ test('highlights the selected step record and moves selection between records', 
   expect(first.closest('li')).not.toHaveClass('is-selected');
   expect(second).toHaveAttribute('aria-pressed', 'true');
   expect(second.closest('li')).toHaveClass('is-selected');
+});
+
+test('uses the add-record tooltip for edit and delete in both display and edit modes', () => {
+  useRecordEditPermission.mockReturnValue(true);
+  render(
+    <HowtoStepRecordAccordion
+      howtodata={{ howto_steps: [{
+        step_id: 1,
+        step_records: [{ steprecord_id: 1, steprecord_number: 1, steprecord: 'First detail' }],
+      }] }}
+      step_idd={1}
+      step_number={1}
+      canAddEdit
+    />
+  );
+  const tooltipId = screen.getByRole('button', { name: 'Add a step record' }).getAttribute('data-tooltip-id');
+  const edit = screen.getByRole('button', { name: 'Edit step record' });
+  const remove = screen.getByRole('button', { name: 'Delete step record' });
+  expect(edit).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(edit).toHaveAttribute('data-tooltip-content', 'Edit Step Rcord');
+  expect(remove).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(remove).toHaveAttribute('data-tooltip-content', 'Delete Step Record');
+
+  fireEvent.click(edit);
+  expect(screen.getByRole('button', { name: 'Delete step record' })).toHaveAttribute('data-tooltip-id', tooltipId);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel record editing' }));
+  expect(screen.getByRole('button', { name: 'Edit step record' })).toBeInTheDocument();
 });

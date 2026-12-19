@@ -64,7 +64,7 @@ test.each([
 
 test('uses the themed button for adding a step record', () => {
   render(<HowtoStepRecordCreate />);
-  const button = screen.getByRole('button', { name: 'Add record' });
+  const button = screen.getByRole('button', { name: 'Add' });
   expect(button).toHaveClass('howto-button-secondary');
   expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
 });

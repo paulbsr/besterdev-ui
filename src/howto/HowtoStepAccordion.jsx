@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react';
 import { BsPatchQuestion } from 'react-icons/bs';
-import { useAuth0 } from '@auth0/auth0-react';
 import HowtoStep from './HowtoStep';
 import HowtoStepCreate from './HowtoStepCreate';
 import HowtoUrlCreate from './HowtoUrlCreate';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
-import { useIam } from '../iam/IamContext';
-import { hasIamPermission } from '../iam/permissions';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 function HowtoStepAccordion({ howto_ids }) {
-  const { isAuthenticated, isLoading: authLoading } = useAuth0();
-  const { iamUser, loading: iamLoading, error: iamError } = useIam();
-  const canAddEdit = isAuthenticated && !authLoading && !iamLoading && !iamError &&
-    hasIamPermission(iamUser, 'ADD_EDIT');
+  const canAddEdit = useRecordEditPermission();
   const [checkForRecords, setCheckForRecords] = useState(false);
   const [howtodata, setHowtoData] = useState(null);
   const [loading, setLoading] = useState(true);

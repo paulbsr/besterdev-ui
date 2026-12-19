@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { Tooltip } from '@mui/material';
+import { Tooltip as ReactTooltip } from 'react-tooltip';
 import { AiOutlineEdit } from 'react-icons/ai';
 import { GiCheckMark } from 'react-icons/gi';
 import { PiArrowCounterClockwiseBold } from 'react-icons/pi';
@@ -23,6 +24,7 @@ export default function HowtoStep({
   setCheckForRecords,
 }) {
   const [isExpanded, setExpanded] = useState(false);
+  const editTooltipId = useId();
   const canEditRecords = useRecordEditPermission();
   const [editingState, setEditing] = useState(false);
   const editing = canEditRecords && editingState;
@@ -117,11 +119,12 @@ export default function HowtoStep({
               </Tooltip>
             </>
           ) : canEditRecords && isExpanded && step_name !== 'DONE' ? (
-            <Tooltip title={`Edit step ${step_number}`}>
-              <button className="howto-icon-button" type="button" aria-label={`Edit step ${step_number}`} onClick={handleEdit}>
+            <>
+              <ReactTooltip id={editTooltipId} place="top" />
+              <button className="howto-icon-button" type="button" aria-label={`Edit step ${step_number}`} data-tooltip-id={editTooltipId} data-tooltip-content={`Edit Step-${step_number}`} onClick={handleEdit}>
                 <AiOutlineEdit aria-hidden="true" />
               </button>
-            </Tooltip>
+            </>
           ) : null}
         </div>
       </header>
