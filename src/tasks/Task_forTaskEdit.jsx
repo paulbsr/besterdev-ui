@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "../Fonts.css";
 import "./Task.css";
-import { BsArrowCounterclockwise } from "react-icons/bs"; //Revert & Pencil grey
-import { GiCheckMark } from "react-icons/gi"; //Commit grey
+import { FiEdit2, FiSave, FiX } from "react-icons/fi";
 import { Tooltip } from "@mui/material";
 import { toast } from 'react-toastify';
 import TaskRecordAccordion_forTaskEdit from "./TaskRecordAccordion_forTaskEdit";
@@ -133,15 +132,15 @@ export default function Task_forTaskEdit({
                     {editing ? (
                         <>
                             <Tooltip title="Commit" placement="top-end" describeChild>
-                                <button className="task-editor-action" type="button" onClick={onEditSave}><GiCheckMark aria-hidden="true" /> Save</button>
+                                <button className="task-editor-action" type="button" onClick={onEditSave}><FiSave aria-hidden="true" /> Save</button>
                             </Tooltip>
                             <Tooltip title="Revert" placement="top-end" describeChild>
-                                <button className="task-editor-action task-editor-action-secondary" type="button" onClick={onEditCancel}><BsArrowCounterclockwise aria-hidden="true" /> Cancel</button>
+                                <button className="task-editor-action task-editor-action-secondary" type="button" onClick={onEditCancel}><FiX aria-hidden="true" /> Cancel</button>
                             </Tooltip>
                         </>
                     ) : canEditRecords && taskstatus !== "DONE" ? (
                         <Tooltip title={`Edit Task: ${id}`} placement="top-end" describeChild>
-                            <button className="task-editor-action" type="button" onClick={handleEdit}>Edit task</button>
+                            <button className="task-editor-action" type="button" onClick={handleEdit}><FiEdit2 aria-hidden="true" /> Edit task</button>
                         </Tooltip>
                     ) : null}
                 </div>

@@ -36,6 +36,78 @@ function fillCyclopediaForm() {
   fireEvent.change(screen.getByPlaceholderText("Description"), { target: { value: "Description" } });
 }
 
+describe("quick task save", () => {
+  test("saves the task name with the quick-save defaults and clears the form", async () => {
+    OAuth2APIClient.post.mockResolvedValue({});
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "Task" }));
+    const form = screen.getByPlaceholderText("Task name").closest("form");
+    expect(form.querySelectorAll("input")).toHaveLength(1);
+    expect(form.querySelector("select")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Task name"), { target: { value: "New task" } });
+
+    const earliest = new Date();
+    earliest.setDate(earliest.getDate() + 2);
+    fireEvent.click(screen.getByRole("button", { name: "Quick Save" }));
+    const latest = new Date();
+    latest.setDate(latest.getDate() + 2);
+
+    await waitFor(() => expect(OAuth2APIClient.post).toHaveBeenCalledTimes(1));
+    const [url, payload] = OAuth2APIClient.post.mock.calls[0];
+    expect(url).toMatch(/\/tasks\/create$/);
+    expect(payload).toMatchObject({
+      taskname: "New task",
+      taskrequirement: "TBC",
+      asms: "188118",
+      projecthandle: "BesterDev User Stories",
+      taskowner: "Bester",
+      taskstatus: "START",
+    });
+    expect(new Date(payload.tasktargetdate).getTime()).toBeGreaterThanOrEqual(earliest.getTime());
+    expect(new Date(payload.tasktargetdate).getTime()).toBeLessThanOrEqual(latest.getTime());
+    await waitFor(() => expect(screen.getByPlaceholderText("Task name")).toHaveValue(""));
+    expect(toast.success).toHaveBeenCalledWith("Task created");
+  });
+
+  test("requires a non-blank task name", () => {
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "Task" }));
+    fireEvent.change(screen.getByPlaceholderText("Task name"), { target: { value: "   " } });
+    fireEvent.click(screen.getByRole("button", { name: "Quick Save" }));
+
+    expect(OAuth2APIClient.post).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Task name required");
+  });
+
+  test("retains the task name and reports a failed save", async () => {
+    OAuth2APIClient.post.mockRejectedValue(new Error("Create failed"));
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "Task" }));
+    fireEvent.change(screen.getByPlaceholderText("Task name"), { target: { value: "New task" } });
+    fireEvent.click(screen.getByRole("button", { name: "Quick Save" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Failed to create task"));
+    expect(screen.getByPlaceholderText("Task name")).toHaveValue("New task");
+    consoleError.mockRestore();
+  });
+
+  test("submits the quick-save form", async () => {
+    OAuth2APIClient.post.mockResolvedValue({});
+    render(<CombinedCreateFP />);
+    fireEvent.click(screen.getByRole("button", { name: "Task" }));
+    const name = screen.getByPlaceholderText("Task name");
+    fireEvent.change(name, { target: { value: "New task" } });
+    fireEvent.submit(name.closest("form"));
+    await waitFor(() => expect(name).toHaveValue(""));
+    expect(OAuth2APIClient.post.mock.calls[0][1]).toMatchObject({
+      taskname: "New task",
+      taskrequirement: "TBC",
+    });
+  });
+});
+
 describe("SHA-256 salting", () => {
   let originalCrypto;
   let originalTextEncoder;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MdTask } from 'react-icons/md';
+import { FiArrowLeft } from 'react-icons/fi';
 import TaskForTaskEdit from './Task_forTaskEdit';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
@@ -37,7 +38,7 @@ export default function TaskEdit({ task_id }) {
             <p className="task-editor-subtitle">View and manage task details and progress.</p>
           </div>
         </div>
-        <Link className="task-editor-back" to="/taskmanage">Back to tasks</Link>
+        <Link className="task-editor-back" to="/taskmanage"><FiArrowLeft aria-hidden="true" /> Back to tasks</Link>
       </header>
 
       <section className="task-editor-card" aria-label="Task details">

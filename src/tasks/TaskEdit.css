@@ -75,24 +75,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px solid var(--home-accent, #ff855f);
-  border-radius: 9px;
-  background: transparent;
+  gap: 5px;
+  min-width: 86px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--home-border, #293447);
+  border-radius: 8px;
+  background: #1d293a;
   color: var(--home-text, #e6ebf2);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font: 0.78rem "Segoe UI", sans-serif;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.task-editor-back svg,
+.task-editor-action svg {
+  color: var(--home-accent, #ff855f);
 }
 
 .task-editor-back:hover,
 .task-editor-action:hover {
-  background: #302322;
+  border-color: var(--home-accent, #ff855f);
+  background: #1d293a;
+  color: var(--home-accent, #ff855f);
 }
 
 .task-editor-card {

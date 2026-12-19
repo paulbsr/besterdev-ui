@@ -15,8 +15,6 @@ import { uploadCyclopediaImage } from "../cyclopedia/CyclopediaImageUpload";
 import { useWebsiteApi } from "../websites/WebSiteAPIProvider";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient";
 
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import DBSearchComponentBanner from "../dbsearch/DBSearchComponentBanner";
 import WebSocketComponent from "../websockets/WebSocketComponent";
 import BearerToken from "../oauth2/BearerToken";
@@ -25,6 +23,7 @@ import "../Fonts.css";
 import "../HomePage.css";
 
 const API_BASE = "https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1";
+const BESTERDEV_MODULE = { id: "188118", handle: "BesterDev User Stories" };
 
 /* -------------------------------------------------------
    Small reusable UI pieces
@@ -199,51 +198,35 @@ export default function CombinedCreateFP({ className = '' }) {
 
   /* ---------------- Task ---------------- */
 
-  const [task, setTask] = useState({
-    moduleId: "",
-    projectHandle: "",
-    name: "",
-    requirement: "",
-    targetDate: null,
-  });
+  const [taskName, setTaskName] = useState("");
 
-  const TASK_MODULES = [
-    { id: "188118", handle: "BesterDev User Stories", label: "BesterDev User Story" },
-    { id: "113092", handle: "Random Tasks", label: "Random Tasks" },
-    // { id: "168272", handle: "Dissertation", label: "Dissertation" },
-  ];
-
-  const submitTask = async (e) => {
+  const quickSaveTask = async (e) => {
     e.preventDefault();
-
-    if (!task.targetDate) {
-      toast.error("Target date required");
+    if (!taskName.trim()) {
+      toast.error("Task name required");
       return;
     }
+
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 2);
 
     try {
       await OAuth2APIClient.post(
         `${API_BASE}/tasks/create`,
         {
-          taskname: task.name,
-          taskrequirement: task.requirement,
+          taskname: taskName,
+          taskrequirement: "TBC",
           taskowner: "Bester",
           taskstatus: "START",
-          tasktargetdate: task.targetDate.toISOString(),
+          tasktargetdate: targetDate.toISOString(),
           taskcreatedate: new Date().toISOString(),
-          asms: task.moduleId,
-          projecthandle: task.projectHandle,
+          asms: BESTERDEV_MODULE.id,
+          projecthandle: BESTERDEV_MODULE.handle,
         }
       );
 
       toast.success("Task created");
-      setTask({
-        moduleId: "",
-        projectHandle: "",
-        name: "",
-        requirement: "",
-        targetDate: null,
-      });
+      setTaskName("");
     } catch (err) {
       console.error(err);
       toast.error("Failed to create task");
@@ -566,81 +549,27 @@ export default function CombinedCreateFP({ className = '' }) {
 
       {open === "task" && (
         <Card>
-          <form onSubmit={submitTask} className="grid-2">
+          <form onSubmit={quickSaveTask} className="grid-2">
 
 
             <input
               placeholder="Task name"
               style={{ ...inputStyle, width: '410px', marginRight: '10px', marginTop: '10px', }}
-              value={task.name}
-              onChange={(e) =>
-                setTask((p) => ({
-                  ...p,
-                  name: e.target.value,
-                }))
-              }
+              value={taskName}
+              onChange={(e) => setTaskName(e.target.value)}
               required
-            />
-
-
-            <input
-              placeholder="Task Description"
-              style={{ ...inputStyle, width: '770px', marginRight: '10px' }}
-              value={task.requirement}
-              onChange={(e) =>
-                setTask((p) => ({
-                  ...p,
-                  requirement: e.target.value,
-                }))
-              }
-            />
-
-
-            <select
-              style={{ ...inputStyle, width: '139px', marginRight: '10px', height: '29.5px', padding: "6px 14px" }}
-              value={task.moduleId}
-              onChange={(e) => {
-                const mod = TASK_MODULES.find(
-                  (m) => m.id === e.target.value
-                );
-                setTask((p) => ({
-                  ...p,
-                  moduleId: mod.id,
-                  projectHandle: mod.handle,
-                }));
-              }}
-              required
-            >
-              <option value="" disabled>
-                Module
-              </option>
-              {TASK_MODULES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-
-            <DatePicker
-              selected={task.targetDate}
-              onChange={(date) =>
-                setTask((p) => ({ ...p, targetDate: date }))
-              }
-              minDate={new Date()}
-              dateFormat="yyyy-MM-dd"
-              className="custom-datepicker-input"
             />
 
             <button type="submit"
               style={{
-                width: '60px',
+                width: '90px',
                 height: '27.5px',
                 border: '1px solid #336791',
                 borderRadius: '6px',
                 backgroundColor: '#ffffff',
                 color: '#336791',
                 cursor: 'pointer',
-              }}>Save
+              }}>Quick Save
             </button>
 
           </form>

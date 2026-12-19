@@ -29,7 +29,13 @@ test('displays task details immediately and preserves inline editing', async () 
   expect(screen.getByText('Describe the feature')).toBeInTheDocument();
   expect(screen.getByText('2025.10.15')).toBeInTheDocument();
   expect(screen.getByText('STATUS')).toBeInTheDocument();
+  const backLink = screen.getByRole('link', { name: 'Back to tasks' });
+  expect(backLink).toHaveAttribute('href', '/taskmanage');
+  expect(backLink.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('button', { name: 'Edit task' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Edit task' }));
+  expect(screen.getByRole('button', { name: 'Save' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('button', { name: 'Cancel' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.getByLabelText('Task name')).toHaveValue('Update documentation');
   expect(screen.getByLabelText('Requirement')).toHaveValue('Describe the feature');
   expect(screen.getByLabelText('Target date')).toHaveValue('2025-10-15');
