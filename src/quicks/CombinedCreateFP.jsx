@@ -337,6 +337,15 @@ export default function CombinedCreateFP({ className = '' }) {
       >
         <div className="tickerfp">
           <SectionButton
+            icon={MdTask}
+            label="Task"
+            active={open === "task"}
+            onClick={() => toggle("task")}
+          />
+        </div>
+
+        <div className="tickerfp">
+          <SectionButton
             icon={GiGiftOfKnowledge}
             label="Cyclopedia"
             active={open === "cyclopedia"}
@@ -350,15 +359,6 @@ export default function CombinedCreateFP({ className = '' }) {
             label="Web Resource"
             active={open === "website"}
             onClick={() => toggle("website")}
-          />
-        </div>
-
-        <div className="tickerfp">
-          <SectionButton
-            icon={MdTask}
-            label="Task"
-            active={open === "task"}
-            onClick={() => toggle("task")}
           />
         </div>
 

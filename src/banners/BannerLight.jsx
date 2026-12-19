@@ -9,6 +9,7 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
 import { hasIamPermission } from '../iam/permissions';
 import useRecordEditPermission from '../iam/useRecordEditPermission';
+import { getTickerPaused, setTickerPaused, subscribeToTickerPlayback } from './tickerPlayback';
 
 import {
   FaReact,
@@ -149,6 +150,15 @@ const BannerLight = ({
     hasIamPermission(iamUser, 'TASKS_ACCESS');
   const canManageIam = !iamLoading && !iamError &&
     hasIamPermission(iamUser, 'USER_MANAGEMENT');
+  const [tickersPaused, setTickersPaused] = useState(getTickerPaused());
+
+  useEffect(() => subscribeToTickerPlayback(setTickersPaused), []);
+
+  const toggleTickers = () => {
+    const paused = !tickersPaused;
+    setTickerPaused(paused);
+    setTickersPaused(paused);
+  };
 
   // Load search phrase
   useEffect(() => {
@@ -216,7 +226,28 @@ const BannerLight = ({
         style={{ fontWeight: 700 }}
       />
       {showBreakingNewsTopic && <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>&nbsp;&nbsp;
-        <GiRapidshareArrow style={iconStyle('#336791', 28)} />
+        <button
+          type="button"
+          aria-label={tickersPaused ? 'Play tickers' : 'Pause tickers'}
+          data-tooltip-id="banner-light-tooltip"
+          data-tooltip-content={tickersPaused ? 'Play tickers' : 'Pause tickers'}
+          onClick={toggleTickers}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: 0,
+            background: 'transparent',
+            padding: 0,
+          }}
+        >
+          <GiRapidshareArrow
+            style={{
+              ...iconStyle(tickersPaused ? '#D5441C' : '#336791', 28),
+            }}
+            aria-hidden="true"
+          />
+        </button>
         <span style={{ fontFamily: 'Segoe UI', color: 'var(--home-text, #336791)' }}>
           Breaking News topic:
         </span>

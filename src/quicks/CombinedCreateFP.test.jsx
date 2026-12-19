@@ -29,6 +29,13 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+test("places the Task button first", () => {
+  render(<CombinedCreateFP />);
+
+  const buttons = screen.getAllByRole("button");
+  expect(buttons[0]).toHaveAccessibleName("Task");
+});
+
 function fillCyclopediaForm() {
   render(<CombinedCreateFP />);
   fireEvent.click(screen.getByRole("button", { name: "Cyclopedia" }));

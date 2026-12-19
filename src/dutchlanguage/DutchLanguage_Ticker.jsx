@@ -1,13 +1,22 @@
-import { useState, useEffect, React } from 'react';
+import { useState, useEffect, useRef, React } from 'react';
 import { Stack } from "@mui/material";
 import { useNavigate } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { subscribeToTickerPlayback } from '../banners/tickerPlayback';
 import '../Fonts.css'
 
 
 export default function DutchLanguage_Ticker() {
   const [sentences, setSentences] = useState([]);
   const navigate = useNavigate();
+  const marqueeRef = useRef(null);
+
+  useEffect(() => subscribeToTickerPlayback((paused) => {
+    const marquee = marqueeRef.current;
+    if (!marquee) return;
+    if (paused) marquee.stop?.();
+    else marquee.start?.();
+  }), []);
 
   useEffect(() => {
     const fetchDutchSentences = async () => {
@@ -50,7 +59,7 @@ export default function DutchLanguage_Ticker() {
   return (
     <>
       {sentences.length > 0 ? (
-        <marquee scrollamount="5">
+        <marquee ref={marqueeRef} scrollamount="5">
           <Stack direction="row">
             {sentences.map((sentence, index) => (
               <div className="ticker" key={index}>

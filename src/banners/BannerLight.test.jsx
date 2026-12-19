@@ -6,6 +6,7 @@ import BannerLight, { TechStackIcons } from './BannerLight';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { useIam } from '../iam/IamContext';
 import useRecordEditPermission from '../iam/useRecordEditPermission';
+import { setTickerPaused } from './tickerPlayback';
 
 jest.mock('../iam/useRecordEditPermission', () => jest.fn());
 jest.mock('../oauth2/OAuth2APIClient', () => ({
@@ -19,6 +20,7 @@ jest.mock('../iam/IamContext', () => ({ useIam: jest.fn() }));
 jest.mock('react-tooltip', () => ({ Tooltip: () => null }));
 
 beforeEach(() => {
+  setTickerPaused(false);
   useRecordEditPermission.mockReturnValue(true);
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
   useIam.mockReturnValue({
@@ -30,6 +32,22 @@ beforeEach(() => {
     loading: false,
     error: null
   });
+});
+
+test('pauses and plays tickers from the top-left arrow with a tooltip', () => {
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic showInternalLinks={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  const pauseButton = screen.getByRole('button', { name: 'Pause tickers' });
+  expect(pauseButton).toHaveAttribute('data-tooltip-content', 'Pause tickers');
+
+  fireEvent.click(pauseButton);
+
+  const playButton = screen.getByRole('button', { name: 'Play tickers' });
+  expect(playButton).toHaveAttribute('data-tooltip-content', 'Play tickers');
 });
 
 test.each(['click', 'Enter', ' '])('opens an internal icon using %s without edit permission', (action) => {
