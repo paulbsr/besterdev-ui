@@ -86,56 +86,6 @@ const App = () => {
 
   console.log('In <Index.js> is NewsAPI searchPhrase:', searchPhrase);
 
-  // --- Routes ---
-  // return (
-  //   <RefreshProvider>
-  //     <Router>
-  //       <Routes>
-  //         {/* Default landing page */}
-  //         <Route path="/" element={<Navigate to="/home" replace />} />
-
-  //         {/* Dutch Language page */}
-  //         <Route path="/dutchlanguage" element={<PageDutchLanguage />} />
-  //         <Route path="/dutchlanguagebook" element={<PageDutchLanguageBook />} />
-
-  //         {/* Real home page */}
-  //         <Route path="/home" element={<PageHome searchPhrase={searchPhrase} />} />
-
-  //         {/* Search pages */}
-  //         <Route path="/search" element={<PageSearch />} />
-  //         <Route path="/screen" element={<PageSearch />} />
-  //         <Route path="/hunt" element={<PageSearch />} />
-
-  //         {/* Management pages */}
-  //         <Route path="/candidatemanage" element={<PageManage />} />
-  //         <Route path="/howtomanage" element={<PageHowtoManage />} />
-  //         <Route path="/cyclopediamanage" element={<PageCyclopedia />} />
-  //         <Route path="/webresourcemanage" element={<PageResources />} />
-  //         <Route path="/peoplescorecard" element={<PagePeopleScorecard />} />
-  //         <Route path="/taskmanage" element={<PageTaskManage />} />
-  //         <Route path="/calendar" element={<ProtectedRoute><PageCalendar /></ProtectedRoute>} />
-
-  //         {/* Editors */}
-  //         <Route path="/taskedit/:task_id" element={<PageTaskEdit />} />
-  //         <Route path="/cyclopediaedit/:cyclopediaId" element={<PageCyclopediaEdit />} />
-  //         <Route path="/howtoedit/:howto_id" element={<PageHowtoEdit />} />
-
-  //         {/* Misc pages */}
-  //         <Route path="/mycv" element={<PageMyCV />} />
-  //         <Route path="/dhkeyexchange" element={<PageDHKeyExchange />} />
-  //         <Route path="/swagger" element={<PageSwagger />} />
-  //         <Route path="/transcription" element={<AudioIntelligence />} />
-
-  //         {/* Catch-all */}
-  //         <Route path="*" element={<Navigate to="/dutchlanguage" replace />} />
-
-  //         {/* NASA GCN */}
-  //         <Route path="/nasagcn" element={<PageNasaGcn />} />
-  //       </Routes>
-  //     </Router>
-  //   </RefreshProvider>
-  // );
-
 return (
   <RefreshProvider>
     <Routes>
@@ -188,7 +138,14 @@ return (
       <Route path="/mycv" element={<PageMyCV />} />
       <Route path="/dhkeyexchange" element={<PageDHKeyExchange />} />
       <Route path="/swagger" element={<PageSwagger />} />
-      <Route path="/transcription" element={<AudioIntelligence />} />
+      <Route
+        path="/transcription"
+        element={
+          <ProtectedRoute requiredPermission="AUDIO_ACCESS">
+            <AudioIntelligence />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/nasagcn" element={<PageNasaGcn />} />
 
       {/* Catch-all */}
@@ -199,44 +156,7 @@ return (
 
 };
 
-// --- Render App ---
-// ReactDOM.render(
-//   <React.StrictMode>
-//     {/* <Auth0Provider domain={process.env.REACT_APP_AUTH0_DOMAIN} clientId={process.env.REACT_APP_AUTH0_CLIENT_ID} authorizationParams={{ redirect_uri: window.location.origin }}> */}
-//       <Auth0Provider
-//     domain={process.env.REACT_APP_AUTH0_DOMAIN}
-//     clientId={process.env.REACT_APP_AUTH0_CLIENT_ID}
-//     authorizationParams={{
-//         redirect_uri: window.location.origin
-//     }}
-    
-//     // onRedirectCallback={(appState) => {
-//     //     const returnTo = appState?.returnTo || '/home';
-//     //     window.location.replace(returnTo);
-//     // }}
 
-// onRedirectCallback={(appState) => {
-//     console.log('Auth0 redirect callback:', appState);
-//     console.log('Current URL:', window.location.href);
-
-//     const returnTo = appState?.returnTo || '/home';
-//     window.location.replace(returnTo);
-// }}
-
-// >
-//       <HowtoAPIProvider>
-//         <CyclopediaAPIProvider>
-//           <WebSiteAPIProvider>
-//             <BreakingNewsAPIProvider>
-//               <App />
-//             </BreakingNewsAPIProvider>
-//           </WebSiteAPIProvider>
-//         </CyclopediaAPIProvider>
-//       </HowtoAPIProvider>
-//     </Auth0Provider>
-//   </React.StrictMode>,
-//   document.getElementById('root')
-// );
 
 ReactDOM.render(
   <React.StrictMode>

@@ -1,6 +1,8 @@
 import React, { useContext, useState } from "react";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { GiHummingbird } from "react-icons/gi";
+import { FaCheck, FaPlus } from "react-icons/fa";
+import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import AlertContext from "../Generic/Alerts/AlertContext";
 
 export default function PeopleScorecardCreate({ checkForRecords, setCheckForRecords }) {
@@ -80,7 +82,8 @@ export default function PeopleScorecardCreate({ checkForRecords, setCheckForReco
           <strong id="people-create-title">Add a scorecard task</strong>
           <span>Create a team objective or work item</span>
         </span>
-        <span className="people-create-action">
+        <span className="people-button people-button-secondary people-create-button">
+          {isExpanded ? <PiArrowCounterClockwiseBold aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
           {isExpanded ? "Close" : "New task"}
         </span>
       </button>
@@ -107,10 +110,12 @@ export default function PeopleScorecardCreate({ checkForRecords, setCheckForReco
           />
 
           <div className="people-create-form-actions">
-            <button className="people-button people-button-primary" type="submit">
+            <button className="people-button people-button-secondary people-create-button" type="submit">
+              <FaCheck aria-hidden="true" />
               Add task
             </button>
-            <button className="people-button people-button-secondary" type="button" onClick={() => setExpanded(false)}>
+            <button className="people-button people-button-secondary people-create-button" type="button" onClick={() => setExpanded(false)}>
+              <PiArrowCounterClockwiseBold aria-hidden="true" />
               Cancel
             </button>
           </div>

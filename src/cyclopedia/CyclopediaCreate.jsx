@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { GiHummingbird } from "react-icons/gi";
+import { FaCheck, FaPlus } from "react-icons/fa";
+import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { toast } from "react-toastify";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient";
 import { CyclopediaImageUpload, uploadCyclopediaImage } from "./CyclopediaImageUpload";
@@ -68,7 +70,8 @@ export default function CyclopediaCreate({ onCreated }) {
           <strong id="cyclopedia-create-title">Add a Cyclopedia entry</strong>
           <span>Create a searchable knowledge entry</span>
         </span>
-        <span className="cyclopedia-button cyclopedia-button-secondary">
+        <span className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button">
+          {isExpanded ? <PiArrowCounterClockwiseBold aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
           {isExpanded ? "Close" : "New entry"}
         </span>
       </button>
@@ -116,19 +119,21 @@ export default function CyclopediaCreate({ onCreated }) {
 
           <div className="cyclopedia-form-field cyclopedia-form-field-wide">
             <span>Image <span className="cyclopedia-form-optional">(optional)</span></span>
-            <CyclopediaImageUpload onImageSelected={setCyclopediaImage} />
+            <CyclopediaImageUpload onImageSelected={setCyclopediaImage} iconColor="var(--cyclopedia-accent)" />
           </div>
 
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit" disabled={isSubmitting}>
+            <button className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button" type="submit" disabled={isSubmitting}>
+              <FaCheck aria-hidden="true" />
               {isSubmitting ? "Adding..." : "Add entry"}
             </button>
             <button
-              className="cyclopedia-button cyclopedia-button-secondary"
+              className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button"
               type="button"
               onClick={() => setExpanded(false)}
               disabled={isSubmitting}
             >
+              <PiArrowCounterClockwiseBold aria-hidden="true" />
               Cancel
             </button>
           </div>

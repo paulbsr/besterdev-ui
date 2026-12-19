@@ -396,6 +396,17 @@
   font-weight: 650;
 }
 
+.cyclopedia-create-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cyclopedia-create-button svg {
+  color: var(--cyclopedia-accent);
+  flex-shrink: 0;
+}
+
 .cyclopedia-button-primary {
   background: var(--cyclopedia-accent);
   color: #ffffff;

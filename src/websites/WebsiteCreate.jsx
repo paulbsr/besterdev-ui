@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import { GiHummingbird } from "react-icons/gi";
+import { FaCheck, FaPlus } from "react-icons/fa";
+import { PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { toast } from 'react-toastify';
 
 export default function WebSiteCreate({ categories, onCreated }) {
@@ -55,7 +57,10 @@ export default function WebSiteCreate({ categories, onCreated }) {
           <strong id="web-resource-create-title">Add a web resource</strong>
           <span>Create a searchable tool, website, or book entry</span>
         </span>
-        <span className="cyclopedia-create-action">{isExpanded ? "Close" : "New resource"}</span>
+        <span className="cyclopedia-create-action cyclopedia-create-button">
+          {isExpanded ? <PiArrowCounterClockwiseBold aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
+          {isExpanded ? "Close" : "New resource"}
+        </span>
       </button>
 
       {isExpanded && (
@@ -89,8 +94,12 @@ export default function WebSiteCreate({ categories, onCreated }) {
             </label>
           )}
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit">Add resource</button>
-            <button className="cyclopedia-button cyclopedia-button-secondary" type="button" onClick={() => setExpanded(false)}>Cancel</button>
+            <button className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button" type="submit">
+              <FaCheck aria-hidden="true" /> Add resource
+            </button>
+            <button className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button" type="button" onClick={() => setExpanded(false)}>
+              <PiArrowCounterClockwiseBold aria-hidden="true" /> Cancel
+            </button>
           </div>
         </form>
       )}

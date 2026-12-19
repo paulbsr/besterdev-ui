@@ -27,7 +27,7 @@ beforeEach(() => {
     iamUser: {
       approvalStatus: 'APPROVED',
       enabled: true,
-      permissions: ['CALENDAR_ACCESS', 'TASKS_ACCESS']
+      permissions: ['CALENDAR_ACCESS', 'TASKS_ACCESS', 'AUDIO_ACCESS']
     },
     loading: false,
     error: null
@@ -123,6 +123,39 @@ test.each(['click', 'Enter', ' '])('opens Audio Intelligence using %s', (action)
     fireEvent.keyDown(icon, { key: action });
   }
   expect(screen.getByRole('heading', { name: 'Audio Intelligence page' })).toBeInTheDocument();
+});
+
+test.each([
+  ['signed-out', { iamUser: null, loading: false, error: null }],
+  ['without AUDIO_ACCESS', {
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: [] },
+    loading: false,
+    error: null
+  }],
+  ['unapproved', {
+    iamUser: { approvalStatus: 'PENDING', enabled: false, permissions: ['AUDIO_ACCESS'] },
+    loading: false,
+    error: null
+  }],
+  ['loading', {
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: ['AUDIO_ACCESS'] },
+    loading: true,
+    error: null
+  }],
+  ['IAM error', {
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: ['AUDIO_ACCESS'] },
+    loading: false,
+    error: new Error('IAM unavailable')
+  }]
+])('hides Audio Intelligence for %s', (scenario, iamState) => {
+  useIam.mockReturnValue(iamState);
+  render(
+    <MemoryRouter>
+      <BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />
+    </MemoryRouter>
+  );
+
+  expect(screen.queryByRole('button', { name: 'Audio Intelligence' })).not.toBeInTheDocument();
 });
 
 test('does not show the logout icon', () => {

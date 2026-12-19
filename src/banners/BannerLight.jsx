@@ -150,6 +150,8 @@ const BannerLight = ({
     hasIamPermission(iamUser, 'TASKS_ACCESS');
   const canManageIam = !iamLoading && !iamError &&
     hasIamPermission(iamUser, 'USER_MANAGEMENT');
+  const canViewAudio = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'AUDIO_ACCESS');
   const [tickersPaused, setTickersPaused] = useState(getTickerPaused());
 
   useEffect(() => subscribeToTickerPlayback(setTickersPaused), []);
@@ -319,6 +321,7 @@ const BannerLight = ({
           if (path === '/calendar') return canViewCalendar;
           if (path === '/taskmanage') return canViewTasks;
           if (path === '/iam/manage') return canManageIam;
+          if (path === '/transcription') return canViewAudio;
           return true;
         })
         .map(({ tooltip, icon, path }, idx) => (

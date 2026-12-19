@@ -272,16 +272,6 @@
   font-size: 13px;
 }
 
-.people-create-action {
-  padding: 9px 13px;
-  border: 1px solid rgba(255, 133, 95, 0.35);
-  border-radius: 10px;
-  color: var(--people-accent);
-  font-size: 13px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
 .people-create-form {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) auto;
@@ -325,13 +315,6 @@
   gap: 10px;
 }
 
-.people-create-form-actions .people-button {
-  box-sizing: border-box;
-  height: 38px;
-  min-height: 38px;
-  padding: 0 12px;
-}
-
 .people-button {
   min-height: 40px;
   padding: 9px 15px;
@@ -343,15 +326,31 @@
   font-weight: 650;
 }
 
-.people-button-primary {
-  background: var(--people-accent);
-  color: #fff;
+.people-create-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.people-create-button svg {
+  color: var(--people-accent);
+  flex-shrink: 0;
 }
 
 .people-button-secondary {
   border-color: var(--people-border);
   background: var(--people-surface);
   color: var(--people-text);
+}
+
+.people-button-secondary:hover {
+  background: var(--people-bg);
+}
+
+.people-create-toggle .people-button-secondary:hover {
+  border-color: var(--people-accent);
+  background: #1d293a;
+  color: var(--people-accent);
 }
 
 .people-toolbar {

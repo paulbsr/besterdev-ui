@@ -32,6 +32,18 @@ test('hides editing without permission while keeping resource creation available
   expect(screen.getByRole('button', { name: /Add a web resource/i })).toBeInTheDocument();
 });
 
+test('shows decorative icons on the resource creation controls', () => {
+  render(<WebsiteManage />);
+  const toggle = screen.getByRole('button', { name: /New resource/ });
+  fireEvent.click(toggle);
+
+  expect(screen.getByRole('button', { name: 'Add resource' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('button', { name: 'Cancel' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('hides descriptions in the table and edit mode while preserving them on save', async () => {
   OAuth2APIClient.put.mockResolvedValue({});
   render(<WebsiteManage />);

@@ -1,22 +1,16 @@
-import { useState, useEffect, useRef, React } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Stack } from "@mui/material";
-import { useNavigate } from 'react-router-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
-import { subscribeToTickerPlayback } from '../banners/tickerPlayback';
-import '../Fonts.css'
+import { getTickerPaused, subscribeToTickerPlayback } from '../banners/tickerPlayback';
+import '../Fonts.css';
+import './DutchLanguage_Ticker.css';
 
 
 export default function DutchLanguage_Ticker() {
   const [sentences, setSentences] = useState([]);
-  const navigate = useNavigate();
-  const marqueeRef = useRef(null);
+  const [paused, setPaused] = useState(getTickerPaused);
 
-  useEffect(() => subscribeToTickerPlayback((paused) => {
-    const marquee = marqueeRef.current;
-    if (!marquee) return;
-    if (paused) marquee.stop?.();
-    else marquee.start?.();
-  }), []);
+  useEffect(() => subscribeToTickerPlayback(setPaused), []);
 
   useEffect(() => {
     const fetchDutchSentences = async () => {
@@ -35,10 +29,10 @@ export default function DutchLanguage_Ticker() {
 
         let cleaned = (data.answer || "")
           .replace(/optional/i, "")
-          .replace(/[\[\]]/g, "")
+          .replace(/[[\]]/g, "")
           .replace(/Sure!.*translations:?/i, "")
           // 🔴 remove numbered list prefixes
-          .replace(/^\s*\d+[\.\)\-]\s*/gm, "")
+          .replace(/^\s*\d+[.)-]\s*/gm, "")
           .trim();
 
         // Split into sentences (assuming they come separated by newlines or periods)
@@ -59,8 +53,14 @@ export default function DutchLanguage_Ticker() {
   return (
     <>
       {sentences.length > 0 ? (
-        <marquee ref={marqueeRef} scrollamount="5">
-          <Stack direction="row">
+        <div className="dutch-language-ticker">
+          <Stack
+            direction="row"
+            className="dutch-language-ticker-track"
+            role="region"
+            aria-label="Dutch sentences"
+            style={{ animationPlayState: paused ? 'paused' : 'running' }}
+          >
             {sentences.map((sentence, index) => (
               <div className="ticker" key={index}>
                 <span
@@ -77,7 +77,7 @@ export default function DutchLanguage_Ticker() {
               </div>
             ))}
           </Stack>
-        </marquee>
+        </div>
       ) : (
         <div></div>
       )}

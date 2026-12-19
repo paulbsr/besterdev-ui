@@ -39,6 +39,18 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+test('shows decorative icons on the entry controls without changing their labels', () => {
+  render(<CyclopediaCreate />);
+  const toggle = screen.getByRole('button', { name: /New entry/ });
+  fireEvent.click(toggle);
+
+  expect(screen.getByRole('button', { name: 'Add entry' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.getByRole('button', { name: 'Cancel' }).querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('uploads the selected image after the create endpoint returns its new entry ID', async () => {
   const image = new File(['image'], 'cyclopedia.png', { type: 'image/png' });
   OAuth2APIClient.post.mockResolvedValue({

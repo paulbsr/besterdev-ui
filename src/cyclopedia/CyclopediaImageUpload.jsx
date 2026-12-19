@@ -76,8 +76,8 @@ export function CyclopediaImageUpload(props) {
             (
                 <React.Fragment>
                     <Tooltip title='Add / Replace image' placement="top">
-                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer', marginLeft: '15px' }} type='button' onClick={onImageUpload}>
-                            <CiCamera style={{ color: '#4D4D4D', display: 'block', margin: 'auto', fontSize: '33px' }} />
+                        <button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer', marginLeft: '15px' }} type='button' aria-label='Add / Replace image' onClick={onImageUpload}>
+                            <CiCamera aria-hidden="true" style={{ color: props.iconColor || '#4D4D4D', display: 'block', margin: 'auto', fontSize: '33px' }} />
                         </button>
 
                     </Tooltip>

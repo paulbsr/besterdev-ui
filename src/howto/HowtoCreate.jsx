@@ -1,5 +1,7 @@
 import { useContext, useState } from 'react';
 import { GiHummingbird } from 'react-icons/gi';
+import { FaCheck, FaPlus } from 'react-icons/fa';
+import { PiArrowCounterClockwiseBold } from 'react-icons/pi';
 import { toast } from 'react-toastify';
 import AlertContext from '../Generic/Alerts/AlertContext';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
@@ -58,7 +60,10 @@ export default function HowtoCreate({ onCreated }) {
           <strong id="howto-create-title">Add a Howto</strong>
           <span>Create a practical guide or instruction</span>
         </span>
-        <span className="cyclopedia-button cyclopedia-button-secondary">{isExpanded ? 'Close' : 'New Howto'}</span>
+        <span className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button">
+          {isExpanded ? <PiArrowCounterClockwiseBold aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
+          {isExpanded ? 'Close' : 'New Howto'}
+        </span>
       </button>
 
       {isExpanded && (
@@ -88,14 +93,16 @@ export default function HowtoCreate({ onCreated }) {
           </label>
 
           <div className="cyclopedia-create-form-actions cyclopedia-form-field-wide">
-            <button className="cyclopedia-button cyclopedia-button-secondary" type="submit">
+            <button className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button" type="submit">
+              <FaCheck aria-hidden="true" />
               Add Howto
             </button>
             <button
-              className="cyclopedia-button cyclopedia-button-secondary"
+              className="cyclopedia-button cyclopedia-button-secondary cyclopedia-create-button"
               type="button"
               onClick={() => setExpanded(false)}
             >
+              <PiArrowCounterClockwiseBold aria-hidden="true" />
               Cancel
             </button>
           </div>
