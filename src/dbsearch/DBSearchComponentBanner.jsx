@@ -345,12 +345,18 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
               );
             } else if (result.steprecord_id) {
               return (
-                <div className="dbsearchhoverbanner" key={result.id}>
+                <div className="dbsearchhoverbanner" key={`steprecord-${result.steprecord_id}`}>
                   <div className="Font-Segoe-Small-Howto">&nbsp;&nbsp;&nbsp;
                     <BsPatchQuestion className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
                     <IoFootstepsSharp className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
                     <GiFiles className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />&nbsp;
-                    {highlightKeyword(result.steprecord, searchQuery)}
+                    {Number.isInteger(result.howto_id) && result.howto_id > 0 ? (
+                      <a href={`/howtoedit/${result.howto_id}`}>
+                        {highlightKeyword(result.steprecord, searchQuery)}
+                      </a>
+                    ) : (
+                      <>{highlightKeyword(result.steprecord, searchQuery)} (Howto link unavailable)</>
+                    )}
                   </div>
                 </div>
               );

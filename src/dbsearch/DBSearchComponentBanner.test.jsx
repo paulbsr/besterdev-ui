@@ -78,6 +78,46 @@ test('displays web resources returned by name or description with their links', 
   expect(screen.queryByText(/No record exists/)).not.toBeInTheDocument();
 });
 
+test('links matching step records to their respective Howtos and highlights the phrase', async () => {
+  OAuth2APIClient.get.mockResolvedValue({
+    data: [
+      { steprecord_id: 11, steprecord_parent: 101, steprecord: '- Select Bearer Token.', howto_id: 21 },
+      { steprecord_id: 12, steprecord_parent: 102, steprecord: 'Select Bearer Token. again', howto_id: 22 },
+    ],
+  });
+  renderSearch();
+
+  fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'Select Bearer Token.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  const first = await screen.findByRole('link', { name: '- Select Bearer Token.' });
+  const second = screen.getByRole('link', { name: 'Select Bearer Token. again' });
+  expect(first).toHaveAttribute('href', '/howtoedit/21');
+  expect(second).toHaveAttribute('href', '/howtoedit/22');
+  expect(first.querySelector('mark')).toHaveTextContent('Select Bearer Token.');
+});
+
+test('shows step records without an available Howto link', async () => {
+  OAuth2APIClient.get.mockResolvedValue({
+    data: [
+      { steprecord_id: 11, steprecord_parent: 101, steprecord: 'Missing parent', howto_id: null },
+      { steprecord_id: 12, steprecord_parent: 102, steprecord: 'Missing legacy field' },
+      { steprecord_id: 13, steprecord_parent: 103, steprecord: 'Missing invalid parent', howto_id: 0 },
+    ],
+  });
+  renderSearch();
+
+  fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'Missing' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  const unavailable = await screen.findAllByText('Howto link unavailable', { exact: false });
+  expect(unavailable).toHaveLength(3);
+  expect(unavailable[0]).toHaveTextContent('Missing parent');
+  expect(unavailable[1]).toHaveTextContent('Missing legacy field');
+  expect(unavailable[2]).toHaveTextContent('Missing invalid parent');
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
 test('marks icons in BesterDev search results for theme-accent styling', async () => {
   OAuth2APIClient.get.mockResolvedValue({
     data: [{ id: 1, cyclopediaId: 1, cyclopediaName: 'Orange entry', cyclopediaDesc: 'Description' }],
