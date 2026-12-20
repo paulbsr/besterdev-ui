@@ -76,7 +76,7 @@ test('uses the add-record tooltip for edit and delete in both display and edit m
   const edit = screen.getByRole('button', { name: 'Edit step record' });
   const remove = screen.getByRole('button', { name: 'Delete step record' });
   expect(edit).toHaveAttribute('data-tooltip-id', tooltipId);
-  expect(edit).toHaveAttribute('data-tooltip-content', 'Edit Step Rcord');
+  expect(edit).toHaveAttribute('data-tooltip-content', 'Edit Step Record');
   expect(remove).toHaveAttribute('data-tooltip-id', tooltipId);
   expect(remove).toHaveAttribute('data-tooltip-content', 'Delete Step Record');
 

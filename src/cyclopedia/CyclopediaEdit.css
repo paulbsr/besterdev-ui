@@ -368,6 +368,10 @@
   color: var(--home-text, #e6ebf2);
 }
 
+.cyclopedia-edit-button svg {
+  color: var(--home-accent, #ff855f);
+}
+
 .cyclopedia-edit-button-secondary:hover:not(:disabled) {
   border-color: var(--home-link, #a8c9ec);
 }

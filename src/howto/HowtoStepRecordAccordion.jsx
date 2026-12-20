@@ -167,7 +167,7 @@ function HowtoStepRecordAccordion({
                   </>
                 ) : (
                   <>
-                    <button className="howto-icon-button" type="button" aria-label="Edit step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Edit Step Rcord" onClick={() => handleEdit(record)}>
+                    <button className="howto-icon-button" type="button" aria-label="Edit step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Edit Step Record" onClick={() => handleEdit(record)}>
                       <BsPencil aria-hidden="true" />
                     </button>
                     <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Delete Step Record" onClick={() => onEditDelete(record)}>

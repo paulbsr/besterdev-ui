@@ -1,16 +1,33 @@
 import { VscCopy } from "react-icons/vsc";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { toast } from 'react-toastify';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import useRecordEditPermission from '../iam/useRecordEditPermission';
 
 function BearerToken() {
+  const canEditRecords = useRecordEditPermission();
+  const auth0Requests = useRef(new Set());
   const [vendorToken, setVendorToken] = useState(null);
   const [auth0Token, setAuth0Token] = useState(null);
   const [decodedVendor, setDecodedVendor] = useState(null);
   const [decodedAuth0, setDecodedAuth0] = useState(null);
   const [showDecodedVendor, setShowDecodedVendor] = useState(false);
   const [showDecodedAuth0, setShowDecodedAuth0] = useState(false);
+
+  useEffect(() => {
+    const requests = auth0Requests.current;
+    if (!canEditRecords) {
+      setAuth0Token(null);
+      setDecodedAuth0(null);
+      setShowDecodedAuth0(false);
+    }
+
+    return () => {
+      requests.forEach((request) => request.abort());
+      requests.clear();
+    };
+  }, [canEditRecords]);
 
   const handleVendorClick = async () => {
     try {
@@ -32,13 +49,22 @@ function BearerToken() {
   };
 
   const handleAuth0Click = async () => {
+    const controller = new AbortController();
+    auth0Requests.current.add(controller);
     try {
-      const response = await axios.get('https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/auth0/token');
+      const response = await axios.get('https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/auth0/token', {
+        signal: controller.signal,
+      });
 
-      setAuth0Token({ BearerToken: response.data.access_token });
-      console.log('Auth0 BearerToken:', response.data);
+      if (!controller.signal.aborted) {
+        setAuth0Token({ BearerToken: response.data.access_token });
+      }
     } catch (error) {
-      console.error('Auth0 Token error:', error);
+      if (!controller.signal.aborted) {
+        console.error('Auth0 Token error:', error);
+      }
+    } finally {
+      auth0Requests.current.delete(controller);
     }
   };
 
@@ -209,6 +235,7 @@ function BearerToken() {
       )}
 
       {/* Auth0 Token */}
+      {canEditRecords && <>
       <div onClick={handleAuth0Click} style={boxStyle}>
         GET Bearer JWT from Auth0:
         <VscCopy
@@ -263,6 +290,7 @@ function BearerToken() {
           </div>
         </div>
       )}
+      </>}
     </div>
   );
 }

@@ -573,7 +573,7 @@
   outline-offset: 3px;
 }
 
-:is(body, #root) .howto-edit-page .howto-steps-card :is(.howto-step-toggle, .howto-record-text):hover:not(:disabled):not([aria-disabled="true"]) {
+:is(body, #root) .howto-edit-page :is(.howto-step-toggle, .howto-record-text):hover:not(:disabled):not([aria-disabled="true"]) {
   background: transparent !important;
 }
 
@@ -606,12 +606,34 @@
 
 .howto-record-create-form {
   display: grid;
-  grid-template-columns: minmax(80px, 0.25fr) minmax(0, 1fr) auto;
+  /* Preserve the number input's quarter-width while expanding the details field. */
+  grid-template-columns: minmax(20px, 0.052632fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 9px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--home-border, #293447);
+}
+
+.howto-record-create-form .howto-record-number-field {
+  min-width: 0;
+}
+
+.howto-record-create-form .howto-edit-field input:focus-visible {
+  outline-width: 1px;
+  outline-style: dashed;
+  outline-offset: -1px;
+}
+
+.howto-record-create-form .howto-record-number-field input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.howto-record-create-form .howto-record-number-field input[type="number"]::-webkit-inner-spin-button,
+.howto-record-create-form .howto-record-number-field input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 @media (max-width: 640px) {
@@ -641,7 +663,7 @@
   }
 
   .howto-record-create-form {
-    grid-template-columns: minmax(70px, 0.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(20px, 0.061224fr) minmax(0, 1fr);
   }
 
   .howto-record-create-form .howto-button {
@@ -699,5 +721,9 @@
 
   .howto-record-create-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .howto-record-create-form .howto-record-number-field input {
+    width: 25%;
   }
 }
