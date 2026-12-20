@@ -14,7 +14,7 @@ code {
 
 :is(body, #root) :is(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]):hover:not(:disabled):not([aria-disabled="true"]):not(.people-status-fill button) {
   border-color: var(--home-accent, #ff855f) !important;
-  background: #1d293a !important;
+  background: var(--button-hover-background, #1d293a) !important;
   color: var(--home-accent, #ff855f) !important;
 }
 

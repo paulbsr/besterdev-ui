@@ -275,15 +275,15 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
                   )}
                 </div>
               );
-            } else if (result.website_name) {
+            } else if (result.websiteName) {
               return (
-                <div className="dbsearchhoverbanner" key={result.id}>
+                <div className="dbsearchhoverbanner" key={`website-${result.websiteId}`}>
                   <div className="Font-Segoe-Small-Howto">&nbsp;&nbsp;&nbsp;
                     <TbWorldWww className="dbsearch-result-icon" style={{ fontSize: '23px', cursor: 'pointer' }} />&nbsp;
-                    <a href={result.website_url} target="_blank" rel="noopener noreferrer" data-tooltip-id="insert" data-tooltip-content={result.website_desc}>
-                      <b>{highlightKeyword(result.website_name, searchQuery)}</b>
+                    <a href={result.websiteUrl} target="_blank" rel="noopener noreferrer" data-tooltip-id="insert" data-tooltip-content={result.websiteDesc}>
+                      <b>{highlightKeyword(result.websiteName, searchQuery)}</b>
                     </a>
-                    -&nbsp;{result.website_desc}
+                    -&nbsp;{result.websiteDesc}
                   </div>
                 </div>
               );

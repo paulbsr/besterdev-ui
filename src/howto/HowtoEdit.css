@@ -334,6 +334,7 @@
 }
 
 .howto-step-toggle {
+  --button-hover-background: transparent;
   display: flex;
   min-width: 0;
   flex: 1;
@@ -551,6 +552,7 @@
 }
 
 .howto-record-text {
+  --button-hover-background: transparent;
   display: flex;
   min-width: 0;
   flex: 1;
@@ -571,10 +573,6 @@
 .howto-record-text:focus-visible {
   outline: 2px solid var(--home-accent, #ff855f);
   outline-offset: 3px;
-}
-
-:is(body, #root) .howto-edit-page :is(.howto-step-toggle, .howto-record-text):hover:not(:disabled):not([aria-disabled="true"]) {
-  background: transparent !important;
 }
 
 .howto-record-text strong {

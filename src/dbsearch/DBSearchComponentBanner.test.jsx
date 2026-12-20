@@ -46,13 +46,36 @@ test('searches BesterDev and ChatGPT together into separate outputs, then clears
 });
 test('displays BesterDev results for a query containing regex characters', async () => {
   OAuth2APIClient.get.mockResolvedValue({
-    data: [{ id: 1, website_name: 'C++ guide', website_url: 'https://example.com', website_desc: 'Guide' }],
+    data: [{ websiteId: 1, websiteName: 'C++ guide', websiteUrl: 'https://example.com', websiteDesc: 'Guide' }],
   });
+  OAuth2APIClient.post.mockResolvedValue({ data: { answer: 'A useful answer' } });
   renderSearch({ includeAI: true });
 
   fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'C++' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   expect(await screen.findByText('C++')).toBeInTheDocument();
+});
+
+test('displays web resources returned by name or description with their links', async () => {
+  OAuth2APIClient.get.mockResolvedValue({
+    data: [
+      { websiteId: 1, websiteName: 'The Register', websiteUrl: 'https://www.theregister.com/', websiteDesc: 'Technology news' },
+      { websiteId: 2, websiteName: 'Another resource', websiteUrl: 'https://example.com/', websiteDesc: 'A register of resources' },
+    ],
+  });
+  renderSearch();
+
+  fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'register' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  const firstResource = await screen.findByRole('link', { name: /the register/i });
+  const secondResource = screen.getByRole('link', { name: 'Another resource' });
+  expect(firstResource).toHaveAttribute('href', 'https://www.theregister.com/');
+  expect(firstResource).toHaveAttribute('target', '_blank');
+  expect(firstResource.parentElement).toHaveTextContent('Technology news');
+  expect(secondResource).toHaveAttribute('href', 'https://example.com/');
+  expect(secondResource.parentElement).toHaveTextContent('A register of resources');
+  expect(screen.queryByText(/No record exists/)).not.toBeInTheDocument();
 });
 
 test('marks icons in BesterDev search results for theme-accent styling', async () => {
