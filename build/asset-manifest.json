@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.422f2e65.css",
-    "main.js": "/static/js/main.0e4e03c1.js",
+    "main.css": "/static/css/main.f9d23a01.css",
+    "main.js": "/static/js/main.8b02ed9c.js",
     "static/js/20.227605da.chunk.js": "/static/js/20.227605da.chunk.js",
     "static/media/DCU.png": "/static/media/DCU.a0c94c2efd9b9c9ab5dd.png",
     "static/media/TUS.png": "/static/media/TUS.9ffa51a168292acee453.png",
@@ -9,7 +9,6 @@
     "static/media/HP.png": "/static/media/HP.5a6cb151c8bde031c942.png",
     "static/media/TUS2.png": "/static/media/TUS2.c772b732e78f4638076f.png",
     "static/media/Testimonial_TB.png": "/static/media/Testimonial_TB.1aae596f73f8fbf385ab.png",
-    "static/media/banner-avatar.jpeg": "/static/media/banner-avatar.577e09dea01b4638fd3b.jpeg",
     "static/media/DH-AESSecretKey.jpg": "/static/media/DH-AESSecretKey.28c2d64ddb139e02abcd.jpg",
     "static/media/DELL.png": "/static/media/DELL.b3230ae5b5b9aa6664cf.png",
     "static/media/DH-SHA256Digest.jpg": "/static/media/DH-SHA256Digest.8399e4fdf348ce8ab2ae.jpg",
@@ -29,11 +28,11 @@
     "static/media/FelipeSquare.jpg": "/static/media/FelipeSquare.c7f4934720abb543eba0.jpg",
     "static/media/BSR.jpg": "/static/media/BSR.afcfd07b192965b37245.jpg",
     "static/media/ThiagoSquare.jpg": "/static/media/ThiagoSquare.99a9634a07ce9bb5996c.jpg",
-    "static/media/knowledge-hero.svg": "/static/media/knowledge-hero.183bad099b5b4ee514f02a44c08e58e0.svg",
+    "static/media/knowledge-hero.svg": "/static/media/knowledge-hero.07d4eb718c55dc161b1ec4966b4b5166.svg",
     "index.html": "/index.html"
   },
   "entrypoints": [
-    "static/css/main.422f2e65.css",
-    "static/js/main.0e4e03c1.js"
+    "static/css/main.f9d23a01.css",
+    "static/js/main.8b02ed9c.js"
   ]
 }

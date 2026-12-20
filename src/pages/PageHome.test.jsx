@@ -65,6 +65,14 @@ test('keeps the homepage in dark mode without a theme switch', async () => {
   expect(screen.queryByRole('button', { name: /switch to .* mode/i })).not.toBeInTheDocument();
 });
 
+test('exposes the banner wording as text and treats the illustration as decorative', () => {
+  const { container } = render(<MemoryRouter><PageHome /></MemoryRouter>);
+  const banner = container.querySelector('.home-hero');
+
+  expect(banner).toHaveTextContent('Curious Creative Autodidactic');
+  expect(banner.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+});
+
 test('shows the Calendar card to an approved user with CALENDAR_ACCESS', async () => {
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 

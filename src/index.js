@@ -29,7 +29,6 @@ import PageTaskManage from './pages/PageTaskManage';
 import PageHowtoEdit from './pages/PageHowtoEdit';
 import PageResources from './pages/PageResources';
 import PageTaskEdit from './pages/PageTaskEdit';
-import PageNasaGcn from './pages/PageNasaGcn';
 import PageSwagger from './pages/PageSwagger';
 import PageManage from './pages/PageManage';
 import PageSearch from './pages/PageSearch';
@@ -146,8 +145,6 @@ return (
           </ProtectedRoute>
         }
       />
-      <Route path="/nasagcn" element={<PageNasaGcn />} />
-
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/dutchlanguage" replace />} />
     </Routes>

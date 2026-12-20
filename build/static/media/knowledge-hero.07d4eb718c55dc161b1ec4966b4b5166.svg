@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 200" fill="none">
+  <defs>
+    <linearGradient id="knowledge-background" x1="0" y1="0" x2="1600" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08111D"/>
+      <stop offset=".55" stop-color="#112438"/>
+      <stop offset="1" stop-color="#172C40"/>
+    </linearGradient>
+    <radialGradient id="knowledge-ambient" cx="0" cy="0" r="1" gradientTransform="matrix(0 150 -510 0 1170 100)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F59B65" stop-opacity=".22"/>
+      <stop offset=".53" stop-color="#4FABB5" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#4FABB5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="knowledge-idea" x1="1128" y1="42" x2="1218" y2="149" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE7AB"/>
+      <stop offset=".53" stop-color="#FFA66B"/>
+      <stop offset="1" stop-color="#E45B36"/>
+    </linearGradient>
+    <filter id="knowledge-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <style>
+    .knowledge-orbit { transform-origin: 1170px 101px; animation: knowledge-orbit 26s linear infinite; }
+    .knowledge-orbit-reverse { transform-origin: 1170px 101px; animation: knowledge-orbit 34s linear infinite reverse; }
+    .knowledge-drift { animation: knowledge-drift 5s ease-in-out infinite alternate; }
+    .knowledge-drift-late { animation: knowledge-drift 6s ease-in-out -2s infinite alternate; }
+    .knowledge-spark { animation: knowledge-spark 3s ease-in-out infinite alternate; }
+    .knowledge-spark-late { animation: knowledge-spark 4s ease-in-out -1.5s infinite alternate; }
+    @keyframes knowledge-orbit { to { transform: rotate(360deg); } }
+    @keyframes knowledge-drift { to { transform: translateY(-5px); } }
+    @keyframes knowledge-spark { to { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) {
+      .knowledge-orbit, .knowledge-orbit-reverse, .knowledge-drift, .knowledge-drift-late, .knowledge-spark, .knowledge-spark-late { animation: none; }
+    }
+  </style>
+
+  <path fill="url(#knowledge-background)" d="M0 0h1600v200H0z"/>
+  <path fill="url(#knowledge-ambient)" d="M0 0h1600v200H0z"/>
+  <path d="M590 170c185-49 352-42 529-4 172 37 318 30 481-11v45H590v-30Z" fill="#07101B" fill-opacity=".52"/>
+  <g stroke="#86CDD0" stroke-opacity=".13">
+    <path d="M670 37h300M630 72h248M687 139h210M1417 43h156M1450 158h126"/>
+    <path d="M755 30v14m-7-7h14M1487 77v14m-7-7h14M930 158v12m-6-6h12"/>
+  </g>
+  <g fill="#BCE6DF">
+    <circle class="knowledge-spark" cx="835" cy="49" r="2" opacity=".8"/>
+    <circle class="knowledge-spark-late" cx="976" cy="29" r="1.5" opacity=".7"/>
+    <circle class="knowledge-spark" cx="1020" cy="165" r="2" opacity=".65"/>
+    <circle class="knowledge-spark-late" cx="1378" cy="34" r="2" opacity=".8"/>
+    <circle class="knowledge-spark" cx="1461" cy="128" r="1.5" opacity=".7"/>
+    <circle class="knowledge-spark-late" cx="1544" cy="62" r="2" opacity=".65"/>
+  </g>
+
+  <circle cx="1170" cy="101" r="66" fill="#F58D58" fill-opacity=".12" filter="url(#knowledge-glow)"/>
+  <g stroke="#8BD8D5" stroke-width="1">
+    <ellipse cx="1170" cy="101" rx="211" ry="62" stroke-opacity=".24" transform="rotate(-13 1170 101)"/>
+    <ellipse cx="1170" cy="101" rx="164" ry="49" stroke-opacity=".28" transform="rotate(18 1170 101)"/>
+    <circle cx="1170" cy="101" r="75" stroke-opacity=".19" stroke-dasharray="3 7"/>
+    <circle cx="1170" cy="101" r="61" stroke-opacity=".24"/>
+  </g>
+  <g class="knowledge-orbit">
+    <circle cx="1245" cy="101" r="3.5" fill="#FFB578"/>
+    <circle cx="1245" cy="101" r="7" fill="#FFB578" fill-opacity=".3" filter="url(#knowledge-glow)"/>
+  </g>
+  <g class="knowledge-orbit-reverse">
+    <circle cx="1109" cy="101" r="2.5" fill="#9FE9DF"/>
+    <circle cx="1109" cy="101" r="6" fill="#9FE9DF" fill-opacity=".4" filter="url(#knowledge-glow)"/>
+  </g>
+
+  <g class="knowledge-drift">
+    <rect x="918" y="46" width="72" height="48" rx="10" fill="#142D40" stroke="#75C8CD" stroke-opacity=".48"/>
+    <path d="m945 61-9 9 9 9m18-18 9 9-9 9m-4-22-9 27" stroke="#9DE3DD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="980" cy="54" r="2" fill="#FFAA75"/>
+  </g>
+  <g class="knowledge-drift-late">
+    <rect x="1340" y="95" width="74" height="49" rx="10" fill="#142D40" stroke="#75C8CD" stroke-opacity=".48"/>
+    <path d="M1357 110c9-3 15-2 20 2 5-4 11-5 20-2v18c-9-3-15-2-20 2-5-4-11-5-20-2v-18Zm20 2v18" stroke="#9DE3DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1404" cy="103" r="2" fill="#FFAA75"/>
+  </g>
+  <path d="M991 72c40 3 62 8 94 20M1253 110c29 3 57 7 87 10" stroke="#91DAD8" stroke-opacity=".38" stroke-width="1.5" stroke-dasharray="3 6"/>
+
+  <g class="knowledge-drift-late">
+    <circle cx="1170" cy="101" r="39" fill="#0F2232" stroke="#FFD09B" stroke-opacity=".55"/>
+    <circle cx="1170" cy="101" r="29" fill="#F59B65" fill-opacity=".2" filter="url(#knowledge-glow)"/>
+    <path d="M1154 88a16 16 0 1 1 28 11c-3 4-5 6-5 10h-14c0-4-2-6-5-10a16 16 0 0 1-4-11Z" fill="url(#knowledge-idea)"/>
+    <path d="M1163 114h14m-12 5h10" stroke="#FFC492" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1170 67v-5m-18 10-4-4m-3 20h-5m48-16 4-4m3 20h5" stroke="#FFD5A7" stroke-width="2" stroke-linecap="round"/>
+    <path d="m1164 89 4 4 7-8" stroke="#8B412F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

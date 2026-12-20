@@ -11,7 +11,6 @@ const pages = {
   '/dutchlanguagebook': 'Mijn Boek', '/transcription': 'Audio intelligence',
   '/iam/manage': 'IAM management', '/hunt': 'Candidate hunt', '/search': 'Search',
   '/screen': 'Search', '/dhkeyexchange': 'Key exchange', '/swagger': 'API documentation',
-  '/nasagcn': 'NASA GCN',
 };
 
 const apiNames = new Map([
