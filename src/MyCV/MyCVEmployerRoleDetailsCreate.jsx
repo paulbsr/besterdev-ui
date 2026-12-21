@@ -35,7 +35,7 @@ export default function MyCVEmployerRoleDetailsCreate(props) {
           required
           defaultValue={props.parent_role_id1}
           onChange={(e) => setRoledetailname(e.target.value)}
-          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
+          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid var(--cv-accent)', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
 
         &nbsp;
 
@@ -44,7 +44,7 @@ export default function MyCVEmployerRoleDetailsCreate(props) {
           required
           defaultValue={props.parent_role_id1}
           onChange={(e) => setRoledetaildesc(e.target.value)}
-          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
+          style={{ fontFamily: 'Segoe UI', fontSize: 'Large', height: '27.5px', border: '1.25px solid var(--cv-accent)', borderRadius: '4px', padding: 0, paddingLeft: '7px' }} />
           
         &nbsp;
         

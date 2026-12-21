@@ -76,7 +76,7 @@ function MyCVEmployerRoles({ mycvdata1, employer_id1, employer_name, checkForRec
                             required
                             defaultValue={role_desc}
                             onChange={(e) => setRole_desc(e.target.value)}
-                            style={{ fontFamily: 'Calibri', fontSize: 'Large', height: '80.5px', border: '1.25px solid #D5441C', borderRadius: '4px', padding: 0, paddingLeft: '9px', flex: '1 1 auto', minWidth: 0 }} />
+                            style={{ fontFamily: 'Calibri', fontSize: 'Large', height: '80.5px', border: '1.25px solid var(--cv-accent)', borderRadius: '4px', padding: 0, paddingLeft: '9px', flex: '1 1 auto', minWidth: 0 }} />
                         :
                         null
                 }
@@ -87,9 +87,9 @@ function MyCVEmployerRoles({ mycvdata1, employer_id1, employer_name, checkForRec
                     {editing === role_id ?
                         (
                             <>
-                                <Tooltip title='Commit' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditSave(role_id)}><GiCheckMark style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
-                                <Tooltip title='Discard' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditCancel()}><PiArrowCounterClockwiseBold style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
-                                <Tooltip title='Purge' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditDelete(role_id)}>< FaRegTrashAlt style={{ color: '#D5441C', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
+                                <Tooltip title='Commit' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditSave(role_id)}><GiCheckMark style={{ color: 'var(--cv-accent)', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
+                                <Tooltip title='Discard' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditCancel()}><PiArrowCounterClockwiseBold style={{ color: 'var(--cv-accent)', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
+                                <Tooltip title='Purge' placement="top-end"><button style={{ height: '20px', width: '20px', padding: 0, border: 'none', borderRadius: '3px', backgroundColor: 'white', outline: 'none', cursor: 'pointer' }} type='button' onClick={() => onEditDelete(role_id)}>< FaRegTrashAlt style={{ color: 'var(--cv-accent)', display: 'round', margin: 'auto', fontSize: '15px' }} /></button></Tooltip>
                             </>
                         )
                         :

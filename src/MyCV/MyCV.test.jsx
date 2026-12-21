@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import MyCV from './MyCV';
@@ -7,10 +7,34 @@ import MyCV from './MyCV';
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn() }));
 jest.mock('./MyCVEmployerRoles', () => () => null);
 
+const feedbackEntries = [
+  { cyclopediaId: 2402, cyclopediaName: 'Leadership feedback one', cyclopediaDesc: 'First feedback entry' },
+  { cyclopediaId: 2403, cyclopediaName: 'Leadership feedback two', cyclopediaDesc: 'Second feedback entry' },
+  { cyclopediaId: 38052, cyclopediaName: 'Leadership feedback three', cyclopediaDesc: 'Third feedback entry' },
+];
+
+const mockMyCVRequests = (expertiseEntries) => {
+  OAuth2APIClient.get.mockImplementation((url) => {
+    const feedbackEntry = feedbackEntries.find(
+      (entry) => url.endsWith(`/cyclopedia/${entry.cyclopediaId}`)
+    );
+    return Promise.resolve({
+      data: url.endsWith('/expertise')
+        ? expertiseEntries || [
+          { id: 1, expertise_desc: 'Software Engineering' },
+          { id: 2, expertise_desc: 'Example expertise' },
+          { id: 3, expertise_desc: 'Third expertise' },
+          { id: 4, expertise_desc: 'Fourth expertise' },
+          { id: 5, expertise_desc: 'Fifth expertise' },
+          { id: 6, expertise_desc: 'Sixth expertise' },
+        ]
+        : feedbackEntry || [],
+    });
+  });
+};
+
 test('opens areas of expertise by default and allows it to be toggled', async () => {
-  OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
-    data: url.endsWith('/expertise') ? [{ id: 1, expertise_desc: 'Example expertise' }] : [],
-  }));
+  mockMyCVRequests();
   render(<MyCV />);
 
   const toggle = screen.getByRole('button', { name: /areas of expertise/i });
@@ -23,5 +47,66 @@ test('opens areas of expertise by default and allows it to be toggled', async ()
 
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(await screen.findByText('Software Engineering')).toBeInTheDocument();
   expect(screen.getByText('Example expertise')).toBeInTheDocument();
+
+  const softwareEngineering = screen.getByRole('button', { name: 'Software Engineering' });
+  fireEvent.click(softwareEngineering);
+  expect(screen.getByText(
+    'Applying engineering practices to design, build, test, and maintain reliable software.'
+  )).toBeInTheDocument();
+  expect(softwareEngineering).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+  fireEvent.click(screen.getByRole('button', { name: 'Example expertise' }));
+  expect(await screen.findByText('Example expertise', { selector: '.cv-expertise-popover' })).toBeInTheDocument();
+  expect(softwareEngineering).toHaveAttribute('aria-expanded', 'false');
+});
+
+test.each([
+  ['Software Engineering', 'Applying engineering practices to design, build, test, and maintain reliable software.'],
+  ['Example expertise', 'Example expertise'],
+  ['Third expertise', 'Third expertise'],
+  ['Fourth expertise', 'Fourth expertise'],
+  ['Fifth expertise', 'Fifth expertise'],
+  ['Sixth expertise', 'Sixth expertise'],
+])('opens an anchored popover for %s', async (name, detail) => {
+  mockMyCVRequests();
+  render(<MyCV />);
+
+  const popoverButton = await screen.findByRole('button', { name });
+  fireEvent.click(popoverButton);
+  expect(popoverButton).toHaveAttribute('aria-expanded', 'true');
+  const content = await screen.findByText(detail, { selector: '.cv-expertise-popover' });
+  expect(content).toHaveClass('cv-expertise-popover');
+  expect(document.getElementById(popoverButton.getAttribute('aria-describedby'))).toContainElement(content);
+  fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+  expect(popoverButton).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('shows Cyclopedia and testimonial feedback entries', async () => {
+  mockMyCVRequests();
+  render(<MyCV />);
+
+  const toggle = screen.getByRole('button', { name: 'Feedback' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+
+  expect(screen.getAllByRole('heading', {
+    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
+    level: 3,
+  })).toHaveLength(1);
+  expect(await screen.findByText('First feedback entry')).toBeInTheDocument();
+  expect(screen.getByText('Second feedback entry')).toBeInTheDocument();
+  expect(screen.getByText('Third feedback entry')).toBeInTheDocument();
+  expect(screen.getByText(/in appreciation for all you do/i)).toBeInTheDocument();
+  expect(screen.getByText(/welcoming environment for all skill levels/i)).toBeInTheDocument();
+  const feedbackList = screen.getByRole('list', { name: 'Feedback entries' });
+  const feedbackHeadings = within(feedbackList).getAllByRole('heading', { level: 3 })
+    .map((heading) => heading.textContent);
+  expect(feedbackHeadings).toHaveLength(5);
+  expect(feedbackHeadings.slice(0, 2)).toEqual([
+    'Feedback, Tony Bolton, VP of Global Telecoms · 2021',
+    'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
+  ]);
 });

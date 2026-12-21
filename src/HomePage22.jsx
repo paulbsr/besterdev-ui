@@ -13,13 +13,13 @@ import { hasIamPermission } from './iam/permissions';
 import { TechStackIcons } from './banners/BannerLight';
 import UpcomingEvents from './calendar/UpcomingEvents';
 import { GitHubCalendar } from 'react-github-calendar';
+import { FEATURED_CYCLOPEDIA_IDS } from './cyclopedia/featuredCyclopedia';
 import './HomePage.css';
 
 const WEEKS_SHOWN = 53;
 const BLOCK_MARGIN = 2;
 const LABEL_ALLOWANCE = 36;
 const FIRST_CONTRIBUTION_YEAR = 2020;
-const FEATURED_CYCLOPEDIA_IDS = [2402, 2403, 38052];
 const FEATURED_ORDER_KEY = 'homepage-featured-cyclopedia-order';
 
 // Sizes the contribution blocks so the whole year fits the container width.

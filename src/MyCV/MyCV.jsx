@@ -13,17 +13,39 @@ import Testimonial_TB from './Testimonial_TB.png';
 import Testimonial_2 from './Testimonial_2.png';
 import { GiCheckMark, GiSkills } from 'react-icons/gi';
 import { MdOutlineSummarize, MdWorkOutline } from 'react-icons/md';
-import { FaHighlighter } from 'react-icons/fa6';
+import { FaComments } from 'react-icons/fa6';
 import { IoTrophyOutline } from 'react-icons/io5';
+import { Popover } from '@mui/material';
 import MyCVEmployerRoles from './MyCVEmployerRoles';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { FEATURED_CYCLOPEDIA_IDS } from '../cyclopedia/featuredCyclopedia';
 
 const apiBaseUrl = 'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/mycv';
+const EXPERTISE_DETAILS = {
+  'people leadership & management': '21 years in diverse technical domains',
+  'software engineering': 'Applying engineering practices to design, build, test, and maintain reliable software.',
+  'network engineering': 'WAN modernization & carrier migration',
+  'data centre build-out': 'Recommissioned a mothballed DC within 9 months',
+  'overseas/expat assignment': '2 years in Malaysia',
+  'contact centre': 'Supported large-scale contact centre operations'
+};
+const TESTIMONIAL_FEEDBACK = [
+  {
+    id: 'testimonial-1',
+    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2021',
+    description: 'Paul, in appreciation for all you do, always going above and beyond. We’d be lost without your support. Thx, Tony.',
+  },
+  {
+    id: 'testimonial-2',
+    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
+    description: 'Continue creating a welcoming environment for all skill levels. Continue superb organization for very complex tasks. Continue being the guy that can get things done without specific instruction or guidance. Continue educating those who are newer to the workforce.',
+  },
+];
 
-function SectionHeading({ icon, children, expanded, onClick, id }) {
+function SectionHeading({ icon, children, expanded, onClick, id, className = '' }) {
   return (
     <button
-      className="cv-section-toggle"
+      className={`cv-section-toggle ${className}`.trim()}
       type="button"
       aria-expanded={expanded}
       aria-controls={id}
@@ -39,12 +61,16 @@ function SectionHeading({ icon, children, expanded, onClick, id }) {
 export default function MyCV() {
   const [checkForRecords, setCheckForRecords] = useState(true);
   const [isExpandedExpertise, setExpandedExpertise] = useState(true);
-  const [isExpandedHighlights, setExpandedHighlights] = useState(false);
+  const [expandedExpertiseId, setExpandedExpertiseId] = useState(null);
+  const [expertiseAnchor, setExpertiseAnchor] = useState(null);
+  const [isExpandedFeedback, setExpandedFeedback] = useState(false);
   const [isExpandedTestimonials, setExpandedTestimonials] = useState(false);
   const [mycvdata, setMycvdata] = useState([]);
   const [mycvcareersummary, setMycvcareersummary] = useState([]);
   const [mycvcareerexpertise, setMycvcareerexpertise] = useState([]);
-  const [mycvcareerhighlights, setMycvcareerhighlights] = useState([]);
+  const [feedbackEntries, setFeedbackEntries] = useState([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(true);
+  const [feedbackError, setFeedbackError] = useState(null);
 
   useEffect(() => {
     OAuth2APIClient.get(apiBaseUrl)
@@ -71,13 +97,42 @@ export default function MyCV() {
   }, [checkForRecords]);
 
   useEffect(() => {
-    OAuth2APIClient.get(`${apiBaseUrl}/highlights`)
-      .then(({ data }) => {
-        data.sort((a, b) => b.id - a.id);
-        setMycvcareerhighlights(data);
+    let active = true;
+
+    Promise.all(FEATURED_CYCLOPEDIA_IDS.map((id) =>
+      OAuth2APIClient.get(`/api/v1/cyclopedia/${id}`, {
+        caller: 'MyCV/leadershipFeedback',
+      }).then(({ data }) => {
+        if (!data || Number(data.cyclopediaId) !== id) {
+          throw new Error(`Cyclopedia record ${id} is missing or invalid.`);
+        }
+        return data;
       })
-      .catch((error) => console.error('Error fetching CV highlights:', error));
-  }, [checkForRecords]);
+    ))
+      .then((records) => {
+        if (active) setFeedbackEntries(records);
+      })
+      .catch((error) => {
+        if (active) {
+          console.error('Failed to load leadership feedback:', error);
+          setFeedbackError('Unable to load leadership feedback.');
+        }
+      })
+      .finally(() => {
+        if (active) setFeedbackLoading(false);
+      });
+
+    return () => { active = false; };
+  }, []);
+
+  const displayedFeedbackEntries = [
+    ...TESTIMONIAL_FEEDBACK,
+    ...feedbackEntries.map((entry) => ({
+      id: `cyclopedia-${entry.cyclopediaId}`,
+      name: entry.cyclopediaName,
+      description: entry.cyclopediaDesc,
+    })),
+  ];
 
   return (
     <div className="cv-route" data-theme="dark">
@@ -149,34 +204,75 @@ export default function MyCV() {
                 </SectionHeading>
                 {isExpandedExpertise && (
                   <ul className="cv-expertise-list" id="cv-expertise-content">
-                    {mycvcareerexpertise.map((expertise) => (
-                      <li key={expertise.id}>
-                        <GiCheckMark aria-hidden="true" />
-                        {expertise.expertise_desc}
-                      </li>
-                    ))}
+                    {mycvcareerexpertise.map((expertise) => {
+                      const isExpanded = expandedExpertiseId === expertise.id;
+                      const detailsId = `cv-expertise-details-${expertise.id}`;
+                      const expertiseName = expertise.expertise_desc.trim().toLowerCase();
+                      const detail = EXPERTISE_DETAILS[expertiseName]
+                        ?? (expertiseName.includes('software engineering')
+                          ? EXPERTISE_DETAILS['software engineering']
+                          : expertise.expertise_desc);
+                      return (
+                        <li key={expertise.id}>
+                          <button
+                            className="cv-expertise-toggle"
+                            type="button"
+                            aria-expanded={isExpanded}
+                            aria-describedby={isExpanded ? detailsId : undefined}
+                            onClick={(event) => {
+                              setExpertiseAnchor(isExpanded ? null : event.currentTarget);
+                              setExpandedExpertiseId(isExpanded ? null : expertise.id);
+                            }}
+                          >
+                            <GiCheckMark aria-hidden="true" />
+                            <span>{expertise.expertise_desc}</span>
+                          </button>
+                          <Popover
+                            id={detailsId}
+                            open={isExpanded}
+                            anchorEl={expertiseAnchor}
+                            onClose={() => {
+                              setExpandedExpertiseId(null);
+                              setExpertiseAnchor(null);
+                            }}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                            PaperProps={{ className: 'cv-expertise-popover' }}
+                          >
+                            {detail}
+                          </Popover>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>
 
               <section className="cv-panel cv-accordion-panel">
                 <SectionHeading
-                  icon={<FaHighlighter aria-hidden="true" />}
-                  expanded={isExpandedHighlights}
-                  onClick={() => setExpandedHighlights((expanded) => !expanded)}
-                  id="cv-highlights-content"
+                  icon={<FaComments aria-hidden="true" />}
+                  expanded={isExpandedFeedback}
+                  onClick={() => setExpandedFeedback((expanded) => !expanded)}
+                  id="cv-feedback-content"
+                  className="cv-feedback-toggle"
                 >
-                  Career highlights
+                  Feedback
                 </SectionHeading>
-                {isExpandedHighlights && (
-                  <ul className="cv-highlight-list" id="cv-highlights-content">
-                    {mycvcareerhighlights.map((highlight) => (
-                      <li key={highlight.id}>
-                        <GiCheckMark aria-hidden="true" />
-                        {highlight.highlight_desc}
-                      </li>
-                    ))}
-                  </ul>
+                {isExpandedFeedback && (
+                  <div id="cv-feedback-content">
+                    {feedbackLoading && <p role="status">Loading feedback...</p>}
+                    {feedbackError && <p role="alert">{feedbackError}</p>}
+                    <ul className="cv-feedback-list" aria-label="Feedback entries">
+                      {displayedFeedbackEntries.map((entry) => (
+                        <li key={entry.id}>
+                          <GiCheckMark aria-hidden="true" />
+                          <div className="cv-feedback-entry">
+                            {entry.name && <h3>{entry.name}</h3>}
+                            <p>{entry.description}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </section>
 

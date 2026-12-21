@@ -9,7 +9,7 @@
   --cv-border: #e5e7eb;
   --cv-text: #172033;
   --cv-muted: #687386;
-  --cv-accent: #d5441c;
+  --cv-accent: #ffb080;
   --cv-link: #315a7d;
 
   min-height: 100vh;
@@ -24,7 +24,7 @@
   --cv-border: #293447;
   --cv-text: #e6ebf2;
   --cv-muted: #a0aec0;
-  --cv-accent: #ff855f;
+  --cv-accent: #ffb080;
   --cv-link: #a8c9ec;
 }
 
@@ -174,11 +174,13 @@
   font-size: calc(0.88rem + 2px);
   font-style: normal;
   line-height: 1.7;
-  text-align: left;
+  text-align: justify;
 }
 
 .cv-summary-copy p,
-.cv-expertise-list li,
+.cv-feedback-entry h3,
+.cv-feedback-entry p,
+.cv-expertise-toggle,
 .cv-career-panel .cv-panel-heading h2,
 .cv-career-panel .cv-panel-heading p,
 .cv-employer-heading h3,
@@ -190,7 +192,10 @@
 }
 
 .cv-summary-copy p:hover,
-.cv-expertise-list li:hover,
+.cv-feedback-entry h3:hover,
+.cv-feedback-entry p:hover,
+.cv-expertise-toggle:hover,
+.cv-expertise-toggle:focus-visible,
 .cv-career-panel .cv-panel-heading h2:hover,
 .cv-career-panel .cv-panel-heading p:hover,
 .cv-employer-heading h3:hover,
@@ -263,6 +268,16 @@
   cursor: pointer;
 }
 
+.cv-section-toggle.cv-feedback-toggle {
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.cv-section-toggle.cv-feedback-toggle:hover,
+.cv-section-toggle.cv-feedback-toggle:focus-visible {
+  background-color: color-mix(in srgb, var(--cv-accent) 14%, transparent);
+}
+
 .cv-section-toggle > svg {
   flex: 0 0 auto;
   color: var(--cv-accent);
@@ -277,7 +292,7 @@
 }
 
 .cv-expertise-list,
-.cv-highlight-list {
+.cv-feedback-list {
   display: grid;
   gap: 10px 16px;
   margin: 0;
@@ -289,12 +304,12 @@
   grid-template-columns: repeat(auto-fit, minmax(max(210px, calc((100% - 32px) / 3)), 1fr));
 }
 
-.cv-highlight-list {
+.cv-feedback-list {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .cv-expertise-list li,
-.cv-highlight-list li {
+.cv-feedback-list li {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -303,12 +318,62 @@
   line-height: 1.5;
 }
 
-.cv-expertise-list li svg,
-.cv-highlight-list li svg {
+.cv-expertise-list li {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-expertise-toggle {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cv-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cv-expertise-toggle > svg,
+.cv-feedback-list li svg {
   flex: 0 0 auto;
   margin-top: 3px;
   color: var(--cv-accent);
   font-size: 0.78rem;
+}
+
+.cv-expertise-popover.MuiPaper-root {
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 1px solid #293447;
+  background: #151d2b;
+  color: var(--cv-accent, #ffb080);
+  font-family: Verdana, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.cv-feedback-entry h3 {
+  margin: 0;
+  color: var(--cv-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.cv-feedback-entry p {
+  margin: 5px 0 0;
+  color: var(--cv-muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-align: justify;
+}
+
+.cv-career-panel,
+.cv-career-panel .cv-role-toggle {
+  text-align: justify;
 }
 
 .cv-employers {
@@ -399,6 +464,13 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.15s ease;
+}
+
+.cv-role-toggle:hover,
+.cv-role-toggle:focus-visible {
+  background-color: color-mix(in srgb, var(--cv-accent) 14%, transparent);
 }
 
 .cv-role-dates {

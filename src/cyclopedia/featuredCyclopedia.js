@@ -1,0 +1,1 @@
+export const FEATURED_CYCLOPEDIA_IDS = [2402, 2403, 38052];
