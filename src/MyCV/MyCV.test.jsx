@@ -11,13 +11,12 @@ const feedbackEntries = [
   { cyclopediaId: 2402, cyclopediaName: 'Leadership feedback one', cyclopediaDesc: 'First feedback entry' },
   { cyclopediaId: 2403, cyclopediaName: 'Leadership feedback two', cyclopediaDesc: 'Second feedback entry' },
   { cyclopediaId: 38052, cyclopediaName: 'Leadership feedback three', cyclopediaDesc: 'Third feedback entry' },
+  { cyclopediaId: 38053, cyclopediaName: 'Leadership feedback four', cyclopediaDesc: 'Fourth feedback entry' },
+  { cyclopediaId: 40000, cyclopediaName: 'Other topic', cyclopediaDesc: 'Not leadership feedback' },
 ];
 
 const mockMyCVRequests = (expertiseEntries) => {
   OAuth2APIClient.get.mockImplementation((url) => {
-    const feedbackEntry = feedbackEntries.find(
-      (entry) => url.endsWith(`/cyclopedia/${entry.cyclopediaId}`)
-    );
     return Promise.resolve({
       data: url.endsWith('/expertise')
         ? expertiseEntries || [
@@ -28,7 +27,9 @@ const mockMyCVRequests = (expertiseEntries) => {
           { id: 5, expertise_desc: 'Fifth expertise' },
           { id: 6, expertise_desc: 'Sixth expertise' },
         ]
-        : feedbackEntry || [],
+        : url === '/api/v1/cyclopedia'
+          ? feedbackEntries
+          : [],
     });
   });
 };
@@ -92,21 +93,16 @@ test('shows Cyclopedia and testimonial feedback entries', async () => {
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(toggle);
 
-  expect(screen.getAllByRole('heading', {
-    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
-    level: 3,
-  })).toHaveLength(1);
   expect(await screen.findByText('First feedback entry')).toBeInTheDocument();
   expect(screen.getByText('Second feedback entry')).toBeInTheDocument();
   expect(screen.getByText('Third feedback entry')).toBeInTheDocument();
+  expect(screen.getByText('Fourth feedback entry')).toBeInTheDocument();
+  expect(screen.queryByText('Not leadership feedback')).not.toBeInTheDocument();
   expect(screen.getByText(/in appreciation for all you do/i)).toBeInTheDocument();
   expect(screen.getByText(/welcoming environment for all skill levels/i)).toBeInTheDocument();
   const feedbackList = screen.getByRole('list', { name: 'Feedback entries' });
   const feedbackHeadings = within(feedbackList).getAllByRole('heading', { level: 3 })
     .map((heading) => heading.textContent);
-  expect(feedbackHeadings).toHaveLength(5);
-  expect(feedbackHeadings.slice(0, 2)).toEqual([
-    'Feedback, Tony Bolton, VP of Global Telecoms · 2021',
-    'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
-  ]);
+  expect(feedbackHeadings).toHaveLength(6);
+  expect(feedbackHeadings.slice(0, 2)).toEqual(['Feedback, VP', 'Feedback, VP']);
 });

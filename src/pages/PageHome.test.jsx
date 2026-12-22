@@ -35,10 +35,16 @@ const featuredRecords = [
   { cyclopediaId: 38052, cyclopediaName: 'Featured Three', cyclopediaDesc: 'Third description' }
 ];
 
-const mockHomeRequests = (randomRecords = []) => {
+const mockHomeRequests = (randomRecords = [], cyclopediaRecords = []) => {
   OAuth2APIClient.get.mockImplementation((url) => {
     const record = featuredRecords.find((item) => url === `/api/v1/cyclopedia/${item.cyclopediaId}`);
-    return Promise.resolve({ data: record || (url.endsWith('/cyclopedia/alphabet/random') ? randomRecords : []) });
+    const data = record ||
+      (url.endsWith('/cyclopedia/alphabet/random')
+        ? randomRecords
+        : url === '/api/v1/cyclopedia'
+          ? cyclopediaRecords
+          : []);
+    return Promise.resolve({ data });
   });
 };
 
@@ -137,6 +143,28 @@ test('shows featured records first without duplicates and changes their order on
     random.mockRestore();
     sessionStorage.removeItem('homepage-featured-cyclopedia-order');
   }
+});
+
+test('shows every Leadership Feedback Cyclopedia entry at the top of the card', async () => {
+  mockHomeRequests([], [
+    { cyclopediaId: 101, cyclopediaName: 'Leadership Feedback', cyclopediaDesc: 'Feedback one' },
+    { cyclopediaId: 102, cyclopediaName: 'Leadership Feedback', cyclopediaDesc: 'Feedback two' },
+    { cyclopediaId: 103, cyclopediaName: 'Another entry', cyclopediaDesc: 'Not feedback' }
+  ]);
+  render(<MemoryRouter><PageHome /></MemoryRouter>);
+
+  expect(await screen.findByText('Feedback one', { exact: false })).toBeInTheDocument();
+  const card = await screen.findByRole('region', { name: 'Cyclopedia' });
+  const rows = within(card).getAllByRole('row').map((row) => row.textContent);
+
+  expect(rows.slice(0, 2)).toEqual([
+    expect.stringContaining('Leadership Feedback:'),
+    expect.stringContaining('Leadership Feedback:')
+  ]);
+  expect(rows[0]).toContain('Feedback one');
+  expect(rows[1]).toContain('Feedback two');
+  expect(rows.some((text) => text.includes('Another entry'))).toBe(false);
+  expect(rows.slice(2).every((text) => text.includes('Featured'))).toBe(true);
 });
 
 test('reports a featured-record loading error while retaining random results', async () => {

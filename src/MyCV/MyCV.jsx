@@ -18,28 +18,40 @@ import { IoTrophyOutline } from 'react-icons/io5';
 import { Popover } from '@mui/material';
 import MyCVEmployerRoles from './MyCVEmployerRoles';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
-import { FEATURED_CYCLOPEDIA_IDS } from '../cyclopedia/featuredCyclopedia';
 
 const apiBaseUrl = 'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/mycv';
 const EXPERTISE_DETAILS = {
-  'people leadership & management': '21 years in diverse technical domains',
-  'software engineering': 'Applying engineering practices to design, build, test, and maintain reliable software.',
-  'network engineering': 'WAN modernization & carrier migration',
-  'data centre build-out': 'Recommissioned a mothballed DC within 9 months',
-  'overseas/expat assignment': '2 years in Malaysia',
-  'contact centre': 'Supported large-scale contact centre operations'
+  'people leadership & management': '21 years in diverse technical domains.',
+  'software engineering': 'Connected Vehicle IoT & Enterprise Application.',
+  'network engineering': 'Carrier Migration & SD-WAN Modernization at 84 facilities. ',
+  'data centre build-out': 'Recommissioned mothballed facility within 9 months',
+  'overseas/expat assignment': 'Bootstrapped a Support Organization in Malaysia.',
+  'contact centre': 'Modernization and support.',
+  'programme & project management': 'Prolific organizer. Hyper efficient, salted PM. PRINCE2 qualified.',
+  'recruitment': 'Including high-volume campaigns at all levels.',
+  'organizational start-up': 'Multiple greenfield team formation and scaling.',
+  'training / upskilling': 'Live and encourage the philosophy of Lifelong Learning.',
+  'insourcing': 'Multitude of enterprise-level insourcing incl. contact centre, video collaboration, unified communications, audio conferencing.',
+  'customer relationship': 'Excellent customer-facing etiquette, both commercial & internal.',
+  'collaboration technologies': 'Integrated Cisco Telepresence. Microsoft Teams. On-prem Audio Conferencing.',
+  'outsourcing': 'Microsoft Azure replatforming.',
+  'vendor management': 'Extensive supplier management experience.',
+  'crisis response & management': 'Covid-19 pandemic business continuity.',
+  'connected vehicle / automotive iot': 'M2M and Consumer eSIM.'
 };
 const TESTIMONIAL_FEEDBACK = [
+    {
+    id: 'testimonial-2',
+    name: 'Leadership Feedback - Vice President, IT',
+    description: '"Continue creating a welcoming environment for all skill levels. Continue superb organization for very complex tasks. Continue being the guy that can get things done without specific instruction or guidance. Continue educating those who are newer to the workforce."',
+  },
+
   {
     id: 'testimonial-1',
-    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2021',
-    description: 'Paul, in appreciation for all you do, always going above and beyond. We’d be lost without your support. Thx, Tony.',
+    name: 'Leadership Feedback - Vice President, IT',
+    description: '"Paul, in appreciation for all you do, always going above and beyond. We’d be lost without your support. Thx, Tony."',
   },
-  {
-    id: 'testimonial-2',
-    name: 'Feedback, Tony Bolton, VP of Global Telecoms · 2023',
-    description: 'Continue creating a welcoming environment for all skill levels. Continue superb organization for very complex tasks. Continue being the guy that can get things done without specific instruction or guidance. Continue educating those who are newer to the workforce.',
-  },
+
 ];
 
 function SectionHeading({ icon, children, expanded, onClick, id, className = '' }) {
@@ -99,18 +111,18 @@ export default function MyCV() {
   useEffect(() => {
     let active = true;
 
-    Promise.all(FEATURED_CYCLOPEDIA_IDS.map((id) =>
-      OAuth2APIClient.get(`/api/v1/cyclopedia/${id}`, {
-        caller: 'MyCV/leadershipFeedback',
-      }).then(({ data }) => {
-        if (!data || Number(data.cyclopediaId) !== id) {
-          throw new Error(`Cyclopedia record ${id} is missing or invalid.`);
+    OAuth2APIClient.get('/api/v1/cyclopedia', {
+      caller: 'MyCV/leadershipFeedback',
+    })
+      .then(({ data }) => {
+        if (!Array.isArray(data)) {
+          throw new Error('Cyclopedia response is invalid.');
         }
-        return data;
-      })
-    ))
-      .then((records) => {
-        if (active) setFeedbackEntries(records);
+        if (active) {
+          setFeedbackEntries(data.filter((entry) =>
+            entry?.cyclopediaName?.trim().toLowerCase().startsWith('leadership feedback')
+          ));
+        }
       })
       .catch((error) => {
         if (active) {
@@ -255,7 +267,7 @@ export default function MyCV() {
                   id="cv-feedback-content"
                   className="cv-feedback-toggle"
                 >
-                  Feedback
+                  Testimonial Feedback
                 </SectionHeading>
                 {isExpandedFeedback && (
                   <div id="cv-feedback-content">
@@ -267,7 +279,7 @@ export default function MyCV() {
                           <GiCheckMark aria-hidden="true" />
                           <div className="cv-feedback-entry">
                             {entry.name && <h3>{entry.name}</h3>}
-                            <p>{entry.description}</p>
+                            <p><i>{entry.description}</i></p>
                           </div>
                         </li>
                       ))}
@@ -376,11 +388,11 @@ export default function MyCV() {
                   <div className="cv-testimonials" id="cv-testimonials-content">
                     <figure>
                       <img src={Testimonial_TB} alt="Professional testimonial" />
-                      <figcaption>Tony Bolton, VP of Global Telecoms · 2021</figcaption>
+                      <figcaption>Tony Bolton, VP of Global Telecoms</figcaption>
                     </figure>
                     <figure>
                       <img src={Testimonial_2} alt="Professional testimonial" />
-                      <figcaption>Tony Bolton, VP of Global Telecoms · 2021</figcaption>
+                      <figcaption>Tony Bolton, VP of Global Telecoms</figcaption>
                     </figure>
                   </div>
                 )}

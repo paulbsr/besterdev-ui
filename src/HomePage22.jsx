@@ -89,6 +89,9 @@ export default function HomePage22(props) {
   const [featuredRecords, setFeaturedRecords] = useState([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [featuredError, setFeaturedError] = useState(null);
+  const [leadershipFeedbackRecords, setLeadershipFeedbackRecords] = useState([]);
+  const [leadershipFeedbackLoading, setLeadershipFeedbackLoading] = useState(true);
+  const [leadershipFeedbackError, setLeadershipFeedbackError] = useState(null);
   const randomLetter = fourtyRandomRecords.find((record) => record?.cyclopediaName)
     ?.cyclopediaName.trim().charAt(0).toUpperCase();
   const navigate = useNavigate();
@@ -138,6 +141,35 @@ export default function HomePage22(props) {
       })
       .finally(() => {
         if (active) setFeaturedLoading(false);
+      });
+
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    OAuth2APIClient.get('/api/v1/cyclopedia', {
+      caller: 'HomePage22/leadershipFeedback'
+    })
+      .then(({ data }) => {
+        if (!Array.isArray(data)) {
+          throw new Error('Cyclopedia response is invalid.');
+        }
+        if (active) {
+          setLeadershipFeedbackRecords(data.filter((record) =>
+            record?.cyclopediaName?.trim().toLowerCase() === 'leadership feedback'
+          ));
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          console.error('Failed to load Leadership Feedback Cyclopedia records:', error);
+          setLeadershipFeedbackError('Unable to load Leadership Feedback entries.');
+        }
+      })
+      .finally(() => {
+        if (active) setLeadershipFeedbackLoading(false);
       });
 
     return () => { active = false; };
@@ -253,14 +285,27 @@ export default function HomePage22(props) {
       <div className="home-overview-sections">
         <section className="home-overview-card" aria-label="Cyclopedia">
           {featuredError && <p role="alert">{featuredError}</p>}
+          {leadershipFeedbackError && <p role="alert">{leadershipFeedbackError}</p>}
           <div className="home-overview-cyclopedia-list">
             <table className="Table-home-centre">
             <tbody>
-              {featuredLoading ? (
+              {featuredLoading || leadershipFeedbackLoading ? (
                 <tr><td>Loading featured Cyclopedia records...</td></tr>
-              ) : [...featuredRecords, ...fourtyRandomRecords.filter((record) =>
-                record && !FEATURED_CYCLOPEDIA_IDS.includes(Number(record.cyclopediaId))
-              )].map((rowc) => (
+              ) : [
+                ...leadershipFeedbackRecords,
+                ...featuredRecords.filter((record) =>
+                  !leadershipFeedbackRecords.some((leadershipRecord) =>
+                    Number(leadershipRecord.cyclopediaId) === Number(record.cyclopediaId)
+                  )
+                ),
+                ...fourtyRandomRecords.filter((record) =>
+                  record &&
+                  !FEATURED_CYCLOPEDIA_IDS.includes(Number(record.cyclopediaId)) &&
+                  !leadershipFeedbackRecords.some((leadershipRecord) =>
+                    Number(leadershipRecord.cyclopediaId) === Number(record.cyclopediaId)
+                  )
+                )
+              ].map((rowc) => (
                 <tr key={rowc.cyclopediaId}>
                   <td>
                     {rowc && (
