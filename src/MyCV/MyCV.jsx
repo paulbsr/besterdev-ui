@@ -17,6 +17,7 @@ import { FaComments } from 'react-icons/fa6';
 import { IoTrophyOutline } from 'react-icons/io5';
 import { Popover } from '@mui/material';
 import MyCVEmployerRoles from './MyCVEmployerRoles';
+import MyCVSummaryRecord from './MyCVSummaryRecord';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 const apiBaseUrl = 'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/mycv';
@@ -193,15 +194,10 @@ export default function MyCV() {
                   </div>
                 </div>
                 <div className="cv-summary-copy">
-                  {mycvcareersummary.flatMap((summary) =>
-                    summary.career_summary
-                      .split(/\r?\n/)
-                      .map((paragraph) => paragraph.trim())
-                      .filter(Boolean)
-                      .map((paragraph, index) => (
-                        <p key={`${summary.id}-${index}`}>{paragraph}</p>
-                      ))
-                  )}
+                  {mycvcareersummary.map((summary) => (
+                    <MyCVSummaryRecord key={summary.id} summary={summary}
+                      onSaved={() => setCheckForRecords((value) => !value)} />
+                  ))}
                 </div>
               </section>
 

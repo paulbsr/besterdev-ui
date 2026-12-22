@@ -14,6 +14,10 @@ This tool is developed using ReactJS on NodeJS and hosted on AWS Amplify, with a
 
 The `/calendar` page loads and saves events through the API (`/api/v1/calendar/events`). Select a day and press Enter to add an event; click an event to edit it (clear the text and press Enter to delete). The home page shows the next 7 days of events.
 
+### CV
+
+Approved, enabled users with `RECORDS_EDIT_DELETE` can edit the Professional Summary and role descriptions. Saving requires the SPA audience configuration and the secured CV APIs.
+
 ### Console diagnostics
 
 The console icon appears at the right of the banner for approved users with `RECORDS_EDIT_DELETE`. The panel shows privacy-safe summaries, browser connection status and outcomes from the shared API client while the panel is present. API timing starts after token acquisition; backend status reflects the last observed request, not a health check. Raw console messages, URLs and request data are omitted; copied diagnostics contain the currently filtered entries.

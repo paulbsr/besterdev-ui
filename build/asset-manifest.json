@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.95db70f6.css",
-    "main.js": "/static/js/main.9fe9aa80.js",
+    "main.css": "/static/css/main.fd0ce807.css",
+    "main.js": "/static/js/main.dcaa034d.js",
     "static/js/20.227605da.chunk.js": "/static/js/20.227605da.chunk.js",
     "static/media/DCU.png": "/static/media/DCU.a0c94c2efd9b9c9ab5dd.png",
     "static/media/TUS.png": "/static/media/TUS.9ffa51a168292acee453.png",
@@ -32,7 +32,7 @@
     "index.html": "/index.html"
   },
   "entrypoints": [
-    "static/css/main.95db70f6.css",
-    "static/js/main.9fe9aa80.js"
+    "static/css/main.fd0ce807.css",
+    "static/js/main.dcaa034d.js"
   ]
 }

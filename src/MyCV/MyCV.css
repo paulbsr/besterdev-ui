@@ -191,9 +191,6 @@
   transition: color 0.15s ease;
 }
 
-.cv-summary-copy p:hover,
-.cv-feedback-entry h3:hover,
-.cv-feedback-entry p:hover,
 .cv-expertise-toggle:hover,
 .cv-expertise-toggle:focus-visible,
 .cv-career-panel .cv-panel-heading h2:hover,
@@ -206,8 +203,19 @@
   color: var(--cv-accent);
 }
 
-.cv-summary-copy p:last-child {
+.cv-summary-copy p:hover,
+.cv-feedback-entry h3:hover,
+.cv-feedback-entry p:hover {
+  color: var(--cv-link);
+}
+
+.cv-summary-copy > .cv-editable-text:last-child p:last-child {
   margin-bottom: 0;
+}
+
+.cv-summary-copy .cv-editable-text-editor {
+  font-size: calc(0.88rem + 2px);
+  line-height: 1.7;
 }
 
 .cv-accordion-panel {
@@ -270,12 +278,13 @@
 
 .cv-section-toggle.cv-feedback-toggle {
   border-radius: 6px;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .cv-section-toggle.cv-feedback-toggle:hover,
 .cv-section-toggle.cv-feedback-toggle:focus-visible {
-  background-color: color-mix(in srgb, var(--cv-accent) 14%, transparent);
+  background-color: color-mix(in srgb, var(--cv-link) 14%, transparent);
+  color: var(--cv-link);
 }
 
 .cv-section-toggle > svg {
@@ -487,13 +496,70 @@
   line-height: 1.6;
 }
 
+.cv-editable-text .cv-edit-button {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  font: inherit;
+  margin-left: 8px;
+  padding: 2px;
+  vertical-align: baseline;
+}
+
+.cv-route .cv-editable-text .cv-edit-button svg {
+  color: var(--cv-accent);
+}
+
+.cv-route .cv-editable-text .cv-edit-button:hover svg,
+.cv-route .cv-editable-text .cv-edit-button:focus-visible svg {
+  color: var(--cv-link);
+}
+
+.cv-editable-text .cv-edit-button:focus-visible {
+  outline: 2px solid var(--cv-accent);
+  outline-offset: 2px;
+}
+
+.cv-editable-text-editor textarea {
+  padding: 6px 8px;
+}
+
+.cv-editable-text-editor textarea:not([aria-hidden="true"]) {
+  min-height: 80px;
+  cursor: text;
+}
+
+.cv-editable-text-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cv-editable-text-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--cv-border);
+  border-radius: 4px;
+  color: var(--cv-text);
+  padding: 4px 10px;
+}
+
+.cv-editable-text-actions button svg {
+  color: var(--cv-accent);
+}
+
 .cv-route .mycvhover {
   color: var(--cv-text);
   overflow-wrap: anywhere;
 }
 
+.cv-route .cv-role-description .mycvhover:hover {
+  color: var(--cv-link);
+}
+
 .cv-role-details input,
-.cv-role-details textarea {
+.cv-role-details textarea,
+.cv-editable-text-editor textarea {
   box-sizing: border-box;
   max-width: 100%;
   border: 1px solid var(--cv-border) !important;
@@ -503,7 +569,8 @@
   font: inherit !important;
 }
 
-.cv-role-details textarea {
+.cv-role-details textarea:not([aria-hidden="true"]),
+.cv-editable-text-editor textarea:not([aria-hidden="true"]) {
   width: 100% !important;
 }
 
@@ -540,7 +607,8 @@
   padding: 4px 8px;
 }
 
-.cv-role-details button {
+.cv-role-details button,
+.cv-editable-text button {
   background: transparent !important;
 }
 

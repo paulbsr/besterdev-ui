@@ -10,6 +10,7 @@ import MyCVEmployerRoleDetailsCreate from './MyCVEmployerRoleDetailsCreate';
 import { MdAddCircleOutline } from "react-icons/md";
 import OAuth2APIClient from "../oauth2/OAuth2APIClient"
 import useRecordEditPermission from '../iam/useRecordEditPermission';
+import MyCVEditableText from './MyCVEditableText';
 
 function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, role_desc, role_name, checkForRecords, setCheckForRecords }) {
     const canEditRecords = useRecordEditPermission();
@@ -22,7 +23,6 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
     const filteredRoles = filteredEmployers[0].employer_roles.sort((a, b) => b.role_id - a.role_id); //HIERDIE WER GOED,  HY RETURN SLEGS DIE ROLLE VIR DIE GEGEWE EMPLOYER!
     const specificRole = filteredRoles.filter((detail, key) => { return detail.role_id === role_idd });
     const filteredRoleDetails = specificRole[0].role_detail.sort((a, b) => b.roledetail_id - a.roledetail_id);
-
 
     const handleEdit = (roledetail_id, newroledetailname, newroledetaildesc) => {
         setEditing(roledetail_id);
@@ -118,7 +118,15 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
 
     return (
         <div>
-            <div className="mycvhover" style={{ cursor: 'pointer' }}>{role_desc}</div>
+            <MyCVEditableText value={role_desc} label="Role description" canEdit={canEditRecords}
+                path={`/api/v1/iam/cv/roles/${role_idd}/description`} field="role_desc"
+                onSaved={() => setCheckForRecords((value) => !value)}>
+                {(editButton) => (
+                    <div className="cv-role-description">
+                        <span className="mycvhover">{role_desc}</span>{editButton}
+                    </div>
+                )}
+            </MyCVEditableText>
 
             {filteredRoleDetails.map(({ roledetail_id, roledetail_name, roledetail_desc }) => (
                 <div>
