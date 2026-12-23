@@ -1,5 +1,4 @@
 import { useId, useState } from 'react';
-import { Tooltip } from '@mui/material';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import { MdAddCircleOutline } from 'react-icons/md';
 import { GiCheckMark } from 'react-icons/gi';
@@ -151,16 +150,12 @@ function HowtoStepRecordAccordion({
               {canEditRecords && <div className="howto-step-actions">
                 {record.steprecord_id === editing ? (
                   <>
-                    <Tooltip title="Save changes">
-                      <button className="howto-icon-button" type="button" aria-label="Save record changes" onClick={() => onEditSave(record.steprecord_id)}>
-                        <GiCheckMark aria-hidden="true" />
-                      </button>
-                    </Tooltip>
-                    <Tooltip title="Cancel editing">
-                      <button className="howto-icon-button" type="button" aria-label="Cancel record editing" onClick={onEditCancel}>
-                        <PiArrowCounterClockwiseBold aria-hidden="true" />
-                      </button>
-                    </Tooltip>
+                    <button className="howto-icon-button" type="button" aria-label="Save record changes" data-tooltip-id={recordTooltipId} data-tooltip-content="Save changes" onClick={() => onEditSave(record.steprecord_id)}>
+                      <GiCheckMark aria-hidden="true" />
+                    </button>
+                    <button className="howto-icon-button" type="button" aria-label="Cancel record editing" data-tooltip-id={recordTooltipId} data-tooltip-content="Cancel editing" onClick={onEditCancel}>
+                      <PiArrowCounterClockwiseBold aria-hidden="true" />
+                    </button>
                     <button className="howto-icon-button howto-icon-button-danger" type="button" aria-label="Delete step record" data-tooltip-id={recordTooltipId} data-tooltip-content="Delete Step Record" onClick={() => onEditDelete(record)}>
                       <FaRegTrashAlt aria-hidden="true" />
                     </button>

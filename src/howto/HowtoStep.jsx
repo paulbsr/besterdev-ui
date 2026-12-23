@@ -1,5 +1,4 @@
 import { useState, useEffect, useId, useRef } from 'react';
-import { Tooltip } from '@mui/material';
 import { Tooltip as ReactTooltip } from 'react-tooltip';
 import { AiOutlineEdit } from 'react-icons/ai';
 import { GiCheckMark } from 'react-icons/gi';
@@ -28,6 +27,7 @@ export default function HowtoStep({
   const canEditRecords = useRecordEditPermission();
   const [editingState, setEditing] = useState(false);
   const editing = canEditRecords && editingState;
+  const showEditAction = canEditRecords && isExpanded && step_name !== 'DONE';
   const [imageOpen, setImageOpen] = useState(false);
 
   useEffect(() => {
@@ -102,29 +102,26 @@ export default function HowtoStep({
           <span className="howto-step-title">
             {editing ? stepname || 'Untitled step' : step_name}
           </span>
+          {(editing || showEditAction) && (
+            <span className={`howto-step-actions-space${editing ? ' is-editing' : ''}`} aria-hidden="true" />
+          )}
           <span className="howto-step-indicator" aria-hidden="true">{isExpanded ? '−' : '+'}</span>
         </button>
         <div className="howto-step-actions">
+          {(editing || showEditAction) && <ReactTooltip id={editTooltipId} place="top" />}
           {editing ? (
             <>
-              <Tooltip title="Save changes">
-                <button className="howto-icon-button" type="button" aria-label="Save step changes" onClick={onEditSave}>
-                  <GiCheckMark aria-hidden="true" />
-                </button>
-              </Tooltip>
-              <Tooltip title="Cancel editing">
-                <button className="howto-icon-button" type="button" aria-label="Cancel step editing" onClick={onEditCancel}>
-                  <PiArrowCounterClockwiseBold aria-hidden="true" />
-                </button>
-              </Tooltip>
-            </>
-          ) : canEditRecords && isExpanded && step_name !== 'DONE' ? (
-            <>
-              <ReactTooltip id={editTooltipId} place="top" />
-              <button className="howto-icon-button" type="button" aria-label={`Edit step ${step_number}`} data-tooltip-id={editTooltipId} data-tooltip-content={`Edit Step-${step_number}`} onClick={handleEdit}>
-                <AiOutlineEdit aria-hidden="true" />
+              <button className="howto-icon-button" type="button" aria-label="Save step changes" data-tooltip-id={editTooltipId} data-tooltip-content="Save changes" onClick={onEditSave}>
+                <GiCheckMark aria-hidden="true" />
+              </button>
+              <button className="howto-icon-button" type="button" aria-label="Cancel step editing" data-tooltip-id={editTooltipId} data-tooltip-content="Cancel editing" onClick={onEditCancel}>
+                <PiArrowCounterClockwiseBold aria-hidden="true" />
               </button>
             </>
+          ) : showEditAction ? (
+            <button className="howto-icon-button" type="button" aria-label={`Edit step ${step_number}`} data-tooltip-id={editTooltipId} data-tooltip-content={`Edit Step-${step_number}`} onClick={handleEdit}>
+              <AiOutlineEdit aria-hidden="true" />
+            </button>
           ) : null}
         </div>
       </header>

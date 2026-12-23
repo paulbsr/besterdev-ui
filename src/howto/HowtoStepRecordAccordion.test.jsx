@@ -59,7 +59,7 @@ test('highlights the selected step record and moves selection between records', 
   expect(second.closest('li')).toHaveClass('is-selected');
 });
 
-test('uses the add-record tooltip for edit and delete in both display and edit modes', () => {
+test('uses the add-record tooltip for record actions in both display and edit modes', () => {
   useRecordEditPermission.mockReturnValue(true);
   render(
     <HowtoStepRecordAccordion
@@ -82,6 +82,12 @@ test('uses the add-record tooltip for edit and delete in both display and edit m
 
   fireEvent.click(edit);
   expect(screen.getByRole('button', { name: 'Delete step record' })).toHaveAttribute('data-tooltip-id', tooltipId);
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel record editing' }));
+  const save = screen.getByRole('button', { name: 'Save record changes' });
+  const cancel = screen.getByRole('button', { name: 'Cancel record editing' });
+  expect(save).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(save).toHaveAttribute('data-tooltip-content', 'Save changes');
+  expect(cancel).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(cancel).toHaveAttribute('data-tooltip-content', 'Cancel editing');
+  fireEvent.click(cancel);
   expect(screen.getByRole('button', { name: 'Edit step record' })).toBeInTheDocument();
 });

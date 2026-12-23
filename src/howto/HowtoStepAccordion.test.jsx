@@ -82,7 +82,7 @@ test('allows an authorized user to create a step record', async () => {
   ));
 });
 
-test('shows the themed tooltip on the edit-step control', async () => {
+test('uses the themed tooltip for step edit, save and cancel controls', async () => {
   useAuth0.mockReturnValue({ isAuthenticated: true });
   useIam.mockReturnValue({ iamUser: activeUser(['RECORDS_EDIT_DELETE']), loading: false, error: null });
   render(<HowtoStepAccordion howto_ids="1" />);
@@ -91,6 +91,14 @@ test('shows the themed tooltip on the edit-step control', async () => {
   const edit = screen.getByRole('button', { name: 'Edit step 1' });
   expect(edit).toHaveAttribute('data-tooltip-id');
   expect(edit).toHaveAttribute('data-tooltip-content', 'Edit Step-1');
+  const tooltipId = edit.getAttribute('data-tooltip-id');
   fireEvent.click(edit);
-  expect(screen.getByRole('button', { name: 'Cancel step editing' })).toBeInTheDocument();
+  const save = screen.getByRole('button', { name: 'Save step changes' });
+  const cancel = screen.getByRole('button', { name: 'Cancel step editing' });
+  expect(save).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(save).toHaveAttribute('data-tooltip-content', 'Save changes');
+  expect(cancel).toHaveAttribute('data-tooltip-id', tooltipId);
+  expect(cancel).toHaveAttribute('data-tooltip-content', 'Cancel editing');
+  fireEvent.click(cancel);
+  expect(screen.getByRole('button', { name: 'Edit step 1' })).toBeInTheDocument();
 });

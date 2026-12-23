@@ -327,10 +327,13 @@
 }
 
 .howto-step-header {
+  --step-action-width: 40px;
+  --step-toggle-gap: 9px;
+  --step-header-padding: 10px;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  padding: 8px var(--step-header-padding);
 }
 
 .howto-step-toggle {
@@ -339,7 +342,7 @@
   min-width: 0;
   flex: 1;
   align-items: center;
-  gap: 9px;
+  gap: var(--step-toggle-gap);
   padding: 5px 0;
   border: 0;
   background: transparent;
@@ -386,8 +389,23 @@
 
 .howto-step-indicator {
   flex: 0 0 auto;
+  width: 14px;
   color: var(--home-muted, #a0aec0);
   font-size: 19px;
+  text-align: center;
+}
+
+.howto-step-actions-space {
+  flex: 0 0 var(--step-action-width);
+}
+
+.howto-step-actions-space.is-editing {
+  flex-basis: calc(var(--step-action-width) + var(--step-action-width) + 5px);
+}
+
+.howto-step-header > .howto-step-actions {
+  position: absolute;
+  right: calc(var(--step-header-padding) + 14px + var(--step-toggle-gap));
 }
 
 .howto-step-actions {
@@ -687,12 +705,14 @@
   }
 
   .howto-step-header {
-    gap: 4px;
+    --step-action-width: 27px;
+    --step-toggle-gap: 6px;
+    --step-header-padding: 7px;
     padding: 7px;
   }
 
-  .howto-step-toggle {
-    gap: 6px;
+  .howto-step-actions-space.is-editing {
+    flex-basis: calc(var(--step-action-width) + var(--step-action-width) + 3px);
   }
 
   .howto-step-actions {
