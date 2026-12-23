@@ -30,7 +30,7 @@ const EXPERTISE_DETAILS = {
   'contact centre': 'Modernization and support.',
   'programme & project management': 'Prolific organizer. Hyper efficient, salted PM. PRINCE2 qualified.',
   'recruitment': 'Including high-volume campaigns at all levels.',
-  'organizational start-up': 'Multiple greenfield team formation and scaling.',
+  'organizational start-up': 'Multiple greenfield team formation, upskilling and scaling.',
   'training / upskilling': 'Live and encourage the philosophy of Lifelong Learning.',
   'insourcing': 'Multitude of enterprise-level insourcing incl. contact centre, video collaboration, unified communications, audio conferencing.',
   'customer relationship': 'Excellent customer-facing etiquette, both commercial & internal.',

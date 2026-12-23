@@ -81,8 +81,8 @@ test('displays web resources returned by name or description with their links', 
 test('links matching step records to their respective Howtos and highlights the phrase', async () => {
   OAuth2APIClient.get.mockResolvedValue({
     data: [
-      { steprecord_id: 11, steprecord_parent: 101, steprecord: '- Select Bearer Token.', howto_id: 21 },
-      { steprecord_id: 12, steprecord_parent: 102, steprecord: 'Select Bearer Token. again', howto_id: 22 },
+      { steprecord_id: 11, steprecord_parent: 101, step_number: 1, steprecord_number: 2, steprecord: '- Select Bearer Token.', howto_id: 21 },
+      { steprecord_id: 12, steprecord_parent: 102, step_number: 4, steprecord_number: 5, steprecord: 'Select Bearer Token. again', howto_id: 22 },
     ],
   });
   renderSearch();
@@ -95,12 +95,41 @@ test('links matching step records to their respective Howtos and highlights the 
   expect(first).toHaveAttribute('href', '/howtoedit/21');
   expect(second).toHaveAttribute('href', '/howtoedit/22');
   expect(first.querySelector('mark')).toHaveTextContent('Select Bearer Token.');
+  expect(first.parentElement.querySelector('.dbsearch-step-number')).toHaveTextContent('Step Record-1.2');
+  expect(second.parentElement.querySelector('.dbsearch-step-number')).toHaveTextContent('Step Record-4.5');
+  expect(first.parentElement.querySelector('.dbsearch-step-number').previousElementSibling).toHaveClass('dbsearch-result-icon');
+});
+
+test('links each matching Howto step to its parent document', async () => {
+  OAuth2APIClient.get.mockResolvedValue({
+    data: [
+      { step_id: 1, step_number: 4, step_name: 'Configure connection', step_obj: 'Connect', howto_id: 21 },
+      { step_id: 2, step_number: 0, step_name: 'Configure account', step_obj: 'Sign in', howto_id: 22 },
+      { step_id: 3, step_name: 'Configure orphan', step_obj: 'Review', howto_id: null },
+    ],
+  });
+  renderSearch();
+  fireEvent.change(screen.getByLabelText('Search query'), { target: { value: 'Configure' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  const first = await screen.findByRole('link', { name: 'Configure connection' });
+  expect(first).toHaveAttribute('href', '/howtoedit/21');
+  expect(first.querySelector('mark')).toHaveTextContent('Configure');
+  const number = first.parentElement.querySelector('.dbsearch-step-number');
+  expect(number).toHaveTextContent('Step-4');
+  expect(number.previousElementSibling).toHaveClass('dbsearch-result-icon');
+  expect(screen.getByRole('link', { name: 'Configure account' })).toHaveAttribute('href', '/howtoedit/22');
+  expect(screen.getByRole('link', { name: 'Configure account' }).parentElement.querySelector('.dbsearch-step-number')).toHaveTextContent('Step-0');
+  expect(screen.getByText('Howto link unavailable', { exact: false }).closest('.dbsearchhoverbanner'))
+    .toHaveTextContent('Configure orphan');
+  expect(screen.getByText('Howto link unavailable', { exact: false }).querySelector('.dbsearch-step-number')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Configure orphan' })).not.toBeInTheDocument();
 });
 
 test('shows step records without an available Howto link', async () => {
   OAuth2APIClient.get.mockResolvedValue({
     data: [
-      { steprecord_id: 11, steprecord_parent: 101, steprecord: 'Missing parent', howto_id: null },
+      { steprecord_id: 11, steprecord_parent: 101, step_number: 4, steprecord_number: 5, steprecord: 'Missing parent', howto_id: null },
       { steprecord_id: 12, steprecord_parent: 102, steprecord: 'Missing legacy field' },
       { steprecord_id: 13, steprecord_parent: 103, steprecord: 'Missing invalid parent', howto_id: 0 },
     ],
@@ -116,6 +145,9 @@ test('shows step records without an available Howto link', async () => {
   expect(unavailable[1]).toHaveTextContent('Missing legacy field');
   expect(unavailable[2]).toHaveTextContent('Missing invalid parent');
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  expect(unavailable[0].querySelector('.dbsearch-step-number')).toHaveTextContent('Step Record-4.5');
+  expect(unavailable[1].querySelector('.dbsearch-step-number')).not.toBeInTheDocument();
+  expect(unavailable[2].querySelector('.dbsearch-step-number')).not.toBeInTheDocument();
 });
 
 test('marks icons in BesterDev search results for theme-accent styling', async () => {

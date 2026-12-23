@@ -294,6 +294,7 @@
 .combined-quick-adds.home-quick-adds .home-search-card.combined-quick-add-search-card .home-db-search-submit,
 .combined-quick-adds.home-quick-adds .home-search-card.combined-quick-add-search-card .home-db-search-clear {
   width: 86px;
+  height: 30.5px !important;
   border-color: transparent !important;
   border-radius: 9px !important;
   background: #23364a !important;

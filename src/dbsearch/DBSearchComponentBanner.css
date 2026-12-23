@@ -1,5 +1,10 @@
 .dbsearch-result-icon,
+.dbsearch-step-number,
 .home-db-search-submit svg,
 .home-db-search-clear svg {
   color: var(--home-accent, #ff855f);
+}
+
+.dbsearch-step-number {
+  margin-left: 4px;
 }

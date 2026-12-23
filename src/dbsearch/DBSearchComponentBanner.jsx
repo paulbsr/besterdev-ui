@@ -316,7 +316,7 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
                   <div className="Font-Segoe-Small-Howto">&nbsp;&nbsp;&nbsp;
                     <MdTask className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
                     <a href={`/taskedit/${result.parentid}`} rel="noopener noreferrer" data-tooltip-id="insert" data-tooltip-content={`TaskID#${result.parentid}`}>
-                      <GiFiles className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />&nbsp;
+                        <GiFiles className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />&nbsp;
                       {highlightKeyword(result.childrecord, searchQuery)}
                     </a>
                   </div>
@@ -335,11 +335,18 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
               );
             } else if (result.step_name) {
               return (
-                <div className="dbsearchhoverbanner" key={result.id}>
+                <div className="dbsearchhoverbanner" key={`step-${result.step_id}`}>
                   <div className="Font-Segoe-Small-Howto">&nbsp;&nbsp;&nbsp;
                     <BsPatchQuestion className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
-                    <IoFootstepsSharp className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />&nbsp;
-                    <b>{highlightKeyword(result.step_name, searchQuery)}</b> which has a Step Objective to: <i>" {result.step_obj} " </i>
+                    <IoFootstepsSharp className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
+                    {Number.isInteger(result.step_number) && (
+                      <span className="dbsearch-step-number">Step-{result.step_number}</span>
+                    )}&nbsp;
+                    {Number.isInteger(result.howto_id) && result.howto_id > 0 ? (
+                      <a href={`/howtoedit/${result.howto_id}`}><b>{highlightKeyword(result.step_name, searchQuery)}</b></a>
+                    ) : (
+                      <><b>{highlightKeyword(result.step_name, searchQuery)}</b> (Howto link unavailable)</>
+                    )} which has a Step Objective to: <i>" {result.step_obj} " </i>
                   </div>
                 </div>
               );
@@ -349,7 +356,10 @@ const DBSearchComponentBanner = ({ includeAI = false, actions, showButtonIcons =
                   <div className="Font-Segoe-Small-Howto">&nbsp;&nbsp;&nbsp;
                     <BsPatchQuestion className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
                     <IoFootstepsSharp className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
-                    <GiFiles className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />&nbsp;
+                    <GiFiles className="dbsearch-result-icon" style={{ fontSize: '21px', cursor: 'pointer' }} />
+                    {Number.isInteger(result.step_number) && Number.isInteger(result.steprecord_number) && (
+                      <span className="dbsearch-step-number">Step Record-{result.step_number}.{result.steprecord_number}</span>
+                    )}&nbsp;
                     {Number.isInteger(result.howto_id) && result.howto_id > 0 ? (
                       <a href={`/howtoedit/${result.howto_id}`}>
                         {highlightKeyword(result.steprecord, searchQuery)}
