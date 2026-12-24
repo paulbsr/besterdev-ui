@@ -211,6 +211,21 @@ test('shows zero duration without calculating a packet rate', async () => {
   expect(screen.getByText('Average packet rate: Not available')).toBeInTheDocument();
 });
 
+test('explains unavailable timing for packets without timestamps', async () => {
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcapng', fileSize: 28, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcapng', packetCount: 2, protocols: [], topEndpoints: [],
+    metrics: { durationSeconds: null, averagePacketsPerSecond: null, capturedBytes: 84,
+      uniqueSourceIps: 1, uniqueDestinationIps: 1, detectedProtocols: ['udp'], truncatedPackets: 0,
+      malformedPackets: 0, untimestampedPackets: 1 },
+  }));
+  render(<PcapUpload />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Analyse traffic.pcapng' }));
+  expect(await screen.findByText(/1 packet has no timestamp; duration and rate are unavailable/)).toBeInTheDocument();
+  expect(screen.getByText('Average packet rate: Not available')).toBeInTheDocument();
+});
+
 test('shows host, MAC, conversation and port details with only existing DNS results', async () => {
   global.fetch.mockResolvedValueOnce(response([{
     id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',

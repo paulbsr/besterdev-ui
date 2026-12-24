@@ -27,6 +27,7 @@ function validMetrics(metrics) {
   return metrics && ['capturedBytes', 'uniqueSourceIps', 'uniqueDestinationIps', 'truncatedPackets', 'malformedPackets']
     .every((key) => nonNegative(metrics[key]))
     && ['durationSeconds', 'averagePacketsPerSecond'].every((key) => metrics[key] === null || nonNegative(metrics[key]))
+    && (metrics.untimestampedPackets === undefined || nonNegative(metrics.untimestampedPackets))
     && Array.isArray(metrics.detectedProtocols) && metrics.detectedProtocols.every((name) => typeof name === 'string');
 }
 
@@ -247,6 +248,12 @@ export default function PcapUpload() {
                         : `${analysis.metrics.durationSeconds.toLocaleString(undefined, { maximumFractionDigits: 9 })} seconds`}</p>
                       <p>Average packet rate: {analysis.metrics.averagePacketsPerSecond === null ? 'Not available'
                         : `${analysis.metrics.averagePacketsPerSecond.toLocaleString(undefined, { maximumFractionDigits: 9 })} packets/sec`}</p>
+                      {analysis.metrics.untimestampedPackets > 0 && <p>
+                        {analysis.metrics.untimestampedPackets.toLocaleString()}{' '}
+                        {analysis.metrics.untimestampedPackets === 1 ? 'packet has' : 'packets have'} no timestamp;
+                        {' '}duration and rate are unavailable.
+                        First and last timestamps only include timestamped packets.
+                      </p>}
                       <p>Total captured data: {(analysis.metrics.capturedBytes / 1024 / 1024).toFixed(2)} MiB
                         {' '}({analysis.metrics.capturedBytes.toLocaleString()} packet bytes)</p>
                       <p>Unique source IPs: {analysis.metrics.uniqueSourceIps.toLocaleString()}</p>
