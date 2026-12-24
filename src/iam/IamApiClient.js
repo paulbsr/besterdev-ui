@@ -1,3 +1,5 @@
+import { recordApiResult } from '../consolelogs/ConsoleCapture';
+
 const getApiBaseUrl = () => process.env.REACT_APP_API_BASE_URL ||
   (process.env.NODE_ENV === 'development'
     ? 'http://localhost:8000'
@@ -12,19 +14,29 @@ export const requestIamApi = async (getAccessTokenSilently, path, options = {}) 
   const accessToken = await getAccessTokenSilently({
     authorizationParams: { audience }
   });
+  const { diagnostics = false, ...fetchOptions } = options;
   const headers = {
-    ...options.headers,
+    ...fetchOptions.headers,
     Authorization: `Bearer ${accessToken}`
   };
 
-  if (options.body && !headers['Content-Type']) {
+  if (fetchOptions.body && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...options,
-    headers
-  });
+  const startedAt = Date.now();
+  const diagnosticRequest = { url: path, method: fetchOptions.method || 'GET' };
+  let response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
+      ...fetchOptions,
+      headers
+    });
+  } catch (error) {
+    if (diagnostics) recordApiResult(diagnosticRequest, undefined, Date.now() - startedAt);
+    throw error;
+  }
+  if (diagnostics) recordApiResult(diagnosticRequest, response.status, Date.now() - startedAt);
 
   if (!response.ok) {
     throw new Error(`IAM request failed with status ${response.status}.`);

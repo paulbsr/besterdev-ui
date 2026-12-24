@@ -17,7 +17,7 @@ const pages = {
 const apiNames = new Map([
   ['calendar', 'Calendar'], ['tasks', 'Tasks'], ['cyclopedia', 'Cyclopedia'],
   ['howto', 'HOWTO'], ['role_detail', 'Role details'], ['iam', 'IAM'],
-  ['expertise', 'Expertise'], ['homepage', 'Homepage'],
+  ['expertise', 'Expertise'], ['homepage', 'Homepage'], ['pcap', 'PCAP'],
 ]);
 
 const knownErrors = new Map([

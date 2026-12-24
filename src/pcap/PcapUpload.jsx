@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import OAuth2APIClient from '../oauth2/OAuth2APIClient';
+import { useAuth0 } from '@auth0/auth0-react';
+import { requestIamApi } from '../iam/IamApiClient';
 import BannerWhite from '../banners/BannerWhite';
 import BannerLight from '../banners/BannerLight';
 import GradientLine from '../gradientlines/GradientLine';
@@ -19,6 +20,7 @@ function errorMessage(error) {
 }
 
 export default function PcapUpload() {
+  const { getAccessTokenSilently } = useAuth0();
   const [file, setFile] = useState(null);
   const [uploads, setUploads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,38 +33,41 @@ export default function PcapUpload() {
     setLoading(true);
     setListError('');
     try {
-      const response = await OAuth2APIClient.get(URL, { caller: 'PcapUpload' });
-      if (!Array.isArray(response.data)) throw new Error('The API returned an unexpected response.');
-      setUploads(response.data);
+      const response = await requestIamApi(getAccessTokenSilently, URL, { diagnostics: true });
+      if (!Array.isArray(response)) throw new Error('The API returned an unexpected response.');
+      setUploads(response);
     } catch (error) {
       setListError(errorMessage(error));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getAccessTokenSilently]);
 
   useEffect(() => { loadUploads(); }, [loadUploads]);
 
   const handleUpload = async (event) => {
     event.preventDefault();
     if (uploading || !file) return;
-    if (!file.name.toLowerCase().endsWith('.pcap') || file.name.length > 255) {
+    const pcapng = file.name.toLowerCase().endsWith('.pcapng');
+    if ((!file.name.toLowerCase().endsWith('.pcap') && !pcapng) || file.name.length > 255) {
       setFailed(true);
-      setStatus('Select a .pcap file with a filename of at most 255 characters.');
+      setStatus('Select a .pcap or .pcapng file with a filename of at most 255 characters.');
       return;
     }
-    if (file.size < 24 || file.size > MAX_FILE_SIZE) {
+    const minimumSize = pcapng ? 28 : 24;
+    if (file.size < minimumSize || file.size > MAX_FILE_SIZE) {
       setFailed(true);
-      setStatus('PCAP files must be between 24 bytes and 35 MB.');
+      setStatus(`Capture files must be between ${minimumSize} bytes and 35 MB.`);
       return;
     }
     setUploading(true);
     setFailed(false);
     setStatus('Uploading capture to S3...');
     try {
-      await OAuth2APIClient.post(URL, file, {
-        caller: 'PcapUpload',
-        params: { filename: file.name },
+      await requestIamApi(getAccessTokenSilently, `${URL}?filename=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        body: file,
+        diagnostics: true,
         headers: { 'Content-Type': 'application/octet-stream' },
       });
       setStatus('Upload completed successfully.');
@@ -86,7 +91,7 @@ export default function PcapUpload() {
             <div>
               <p className="home-eyebrow">PACKET CAPTURES</p>
               <h1>Wireshark</h1>
-              <p>Upload a PCAP capture for future analysis.</p>
+              <p>Upload a PCAP or PCAPNG capture for future analysis.</p>
             </div>
           </header>
           <div className="audio-intelligence-layout">
@@ -96,7 +101,7 @@ export default function PcapUpload() {
                 <div className="audio-intelligence-field">
                   <label htmlFor="pcap-file">Select PCAP file</label>
                   <div className="audio-intelligence-recorder-controls">
-                    <input id="pcap-file" type="file" accept=".pcap" disabled={uploading}
+                    <input id="pcap-file" type="file" accept=".pcap,.pcapng" disabled={uploading}
                       onChange={(event) => {
                         setFile(event.target.files[0] || null);
                         setStatus('');
@@ -107,7 +112,7 @@ export default function PcapUpload() {
                     <span>{file.name}</span>
                     <span>Size: {(file.size / 1024 / 1024).toFixed(2)} MB</span>
                   </div>}
-                  <small>Only .pcap files, up to 35 MB. Captures may contain sensitive data.</small>
+                  <small>Only .pcap or .pcapng files, up to 35 MB. Captures may contain sensitive data.</small>
                 </div>
                 <div className="audio-intelligence-actions">
                   <button className="audio-intelligence-submit" type="submit" disabled={!file || uploading}>

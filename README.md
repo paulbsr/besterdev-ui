@@ -24,7 +24,7 @@ Howto step-record search results show the step and record number when the parent
 
 ### Console diagnostics
 
-The console icon appears at the right of the banner for approved users with `RECORDS_EDIT_DELETE`. The panel shows privacy-safe summaries, browser connection status and outcomes from the shared API client while the panel is present. API timing starts after token acquisition; backend status reflects the last observed request, not a health check. Raw console messages, URLs and request data are omitted; copied diagnostics contain the currently filtered entries.
+The console icon appears at the right of the banner for approved users with `RECORDS_EDIT_DELETE`. The panel shows privacy-safe summaries, browser connection status and outcomes from the shared API client and PCAP requests while the panel is present. API timing starts after token acquisition; backend status reflects the last observed request, not a health check. Raw console messages, URLs and request data are omitted; copied diagnostics contain the currently filtered entries.
 
 ### Audio Intelligence
 
@@ -34,7 +34,7 @@ Transcript timestamps show elapsed minutes and seconds from the start of the rec
 
 ### Wireshark
 
-Approved users with `PCAP_ACCESS` can upload `.pcap` files up to 35 MB on `/networking` and see uploaded captures. Captures are stored in the `besterdev-pcap` S3 bucket and may contain sensitive data. This page does not yet analyse captures.
+Approved users with `PCAP_ACCESS` can upload `.pcap` and `.pcapng` files up to 35 MB on `/networking` and see uploaded captures. Captures are stored in the `besterdev-pcap` S3 bucket using their original filename inside a unique upload folder, and may contain sensitive data. This page does not yet analyse captures.
 
 The companion API must be deployed with its PCAP migration and have permission to put and delete objects in the bucket. `AWS_S3_BUCKET_PCAP` overrides the default bucket name; `AWS_REGION` must match its region. Assign `PCAP_ACCESS` through IAM management after deployment. Uploads pass through the API, so no browser-to-S3 CORS configuration is needed.
 

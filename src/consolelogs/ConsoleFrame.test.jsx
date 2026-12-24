@@ -43,12 +43,14 @@ test('shows safe API and console summaries, filters and copies without sensitive
     act(() => {
       recordApiResult({ url: '/api/v1/tasks/private-name?token=secret', method: 'get' }, 503, 42);
       recordApiResult({ url: '/api/v1/calendar/events', method: 'post' }, 201, 12);
+      recordApiResult({ url: '/api/v1/pcap?filename=private-name', method: 'post' }, 401, 20);
       console.error('Unable to save calendar event:', { token: 'secret' });
       console.error('Bearer secret person@example.com', { password: 'secret' });
     });
 
     expect(await screen.findByText(/Tasks GET: HTTP 503 \(42 ms\)/)).toHaveTextContent('Retry later');
     expect(screen.getByText(/Calendar POST: HTTP 201/)).toBeInTheDocument();
+    expect(screen.getByText(/PCAP POST: HTTP 401/)).toBeInTheDocument();
     expect(screen.getByText(/Unable to save the calendar event/)).toBeInTheDocument();
     expect(screen.getByText(/Application error/)).toBeInTheDocument();
     expect(screen.getByText(/Backend: Responded/)).toBeInTheDocument();
