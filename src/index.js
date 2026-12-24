@@ -37,6 +37,7 @@ import PageMyCV from './pages/PageMyCV';
 import PageCalendar from './pages/PageCalendar';
 import IamManagementPage from './pages/IamManagementPage';
 import AudioIntelligence from './transcription/AudioIntelligence';
+import PcapUpload from './pcap/PcapUpload';
 
 // Styles
 import 'react-tooltip/dist/react-tooltip.css';
@@ -142,6 +143,14 @@ return (
         element={
           <ProtectedRoute requiredPermission="AUDIO_ACCESS">
             <AudioIntelligence />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/networking"
+        element={
+          <ProtectedRoute requiredPermission="PCAP_ACCESS">
+            <PcapUpload />
           </ProtectedRoute>
         }
       />

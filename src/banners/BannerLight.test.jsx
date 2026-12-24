@@ -158,6 +158,34 @@ test.each([
   expect(screen.queryByRole('button', { name: 'Audio Intelligence' })).not.toBeInTheDocument();
 });
 
+test('shows Wireshark navigation only with PCAP_ACCESS', () => {
+  const { rerender } = render(<MemoryRouter><BannerLight showBreakingNewsTopic={false} showExternalLinks={false} /></MemoryRouter>);
+  expect(screen.queryByRole('button', { name: 'Wireshark' })).not.toBeInTheDocument();
+  useIam.mockReturnValue({
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: ['PCAP_ACCESS'] },
+    loading: false, error: null,
+  });
+  rerender(<MemoryRouter><BannerLight showBreakingNewsTopic={false} showExternalLinks={false} /></MemoryRouter>);
+  expect(screen.getByRole('button', { name: 'Wireshark' })).toBeInTheDocument();
+});
+
+test('opens the networking page from Wireshark navigation', () => {
+  useIam.mockReturnValue({
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: ['PCAP_ACCESS'] },
+    loading: false, error: null,
+  });
+  render(
+    <MemoryRouter initialEntries={['/home']}>
+      <Routes>
+        <Route path="/home" element={<BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />} />
+        <Route path="/networking" element={<h1>Networking page</h1>} />
+      </Routes>
+    </MemoryRouter>
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Wireshark' }));
+  expect(screen.getByRole('heading', { name: 'Networking page' })).toBeInTheDocument();
+});
+
 test('does not show the logout icon', () => {
   render(
     <MemoryRouter>

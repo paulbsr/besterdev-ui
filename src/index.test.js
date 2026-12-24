@@ -19,6 +19,7 @@ jest.mock('./iam/IamContext', () => ({
 jest.mock('./oauth2/OAuth2APIClient', () => ({ get: jest.fn() }));
 jest.mock('./pages/PageHome', () => () => <div>Home page</div>);
 jest.mock('./transcription/AudioIntelligence', () => () => <div>Audio Intelligence page</div>);
+jest.mock('./pcap/PcapUpload', () => () => <div>Wireshark page</div>);
 
 beforeEach(() => {
   OAuth2APIClient.get.mockResolvedValue({ data: [] });
@@ -72,4 +73,24 @@ test('requests login before opening transcription', async () => {
     appState: { targetUrl: '/transcription?test=1' },
   }));
   expect(screen.queryByText('Audio Intelligence page')).not.toBeInTheDocument();
+});
+
+test.each([
+  [['PCAP_ACCESS'], true],
+  [['AUDIO_ACCESS'], false],
+])('requires PCAP_ACCESS for the Wireshark page', async (permissions, allowed) => {
+  useAuth0.mockReturnValue({ isAuthenticated: true, isLoading: false });
+  useIam.mockReturnValue({
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions },
+    loading: false,
+    error: null,
+  });
+  window.history.replaceState({}, '', '/networking');
+  await act(async () => { render(<BrowserRouter><App /></BrowserRouter>); });
+  if (allowed) {
+    expect(screen.getByText('Wireshark page')).toBeInTheDocument();
+  } else {
+    expect(screen.getByRole('alert')).toHaveTextContent('You do not have permission to view this page.');
+    expect(screen.queryByText('Wireshark page')).not.toBeInTheDocument();
+  }
 });

@@ -49,6 +49,7 @@ import {
   MdCalendarMonth,
   MdManageAccounts,
   MdRecordVoiceOver,
+  MdLan,
   MdTask
 } from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
@@ -74,6 +75,7 @@ const internalLinks = [
   { tooltip: 'Calendar', icon: <MdCalendarMonth style={navigationIconStyle(30)} />, path: '/calendar' },
   { tooltip: 'IAM Management', icon: <MdAdminPanelSettings style={navigationIconStyle(31)} />, path: '/iam/manage' },
   { tooltip: 'Audio Intelligence', icon: <MdRecordVoiceOver style={navigationIconStyle(30)} />, path: '/transcription' },
+  { tooltip: 'Wireshark', icon: <MdLan style={navigationIconStyle(30)} />, path: '/networking' },
   { tooltip: 'Diffie-Hellman Key Exchange', icon: <GiHouseKeys style={navigationIconStyle(32)} />, path: '/dhkeyexchange' },
   { tooltip: 'MyCV', icon: <FaUserTie style={navigationIconStyle(26)} />, path: '/mycv' },
   { tooltip: 'Candidate Hunt', icon: <FaPeopleArrows style={navigationIconStyle(30)} />, path: '/hunt' },
@@ -152,6 +154,8 @@ const BannerLight = ({
     hasIamPermission(iamUser, 'USER_MANAGEMENT');
   const canViewAudio = !iamLoading && !iamError &&
     hasIamPermission(iamUser, 'AUDIO_ACCESS');
+  const canViewPcap = !iamLoading && !iamError &&
+    hasIamPermission(iamUser, 'PCAP_ACCESS');
   const [tickersPaused, setTickersPaused] = useState(getTickerPaused());
 
   useEffect(() => subscribeToTickerPlayback(setTickersPaused), []);
@@ -322,6 +326,7 @@ const BannerLight = ({
           if (path === '/taskmanage') return canViewTasks;
           if (path === '/iam/manage') return canManageIam;
           if (path === '/transcription') return canViewAudio;
+          if (path === '/networking') return canViewPcap;
           return true;
         })
         .map(({ tooltip, icon, path }, idx) => (

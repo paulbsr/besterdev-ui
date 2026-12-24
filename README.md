@@ -32,6 +32,12 @@ Upload an audio file or record a conversation in the browser, then preview the r
 
 Transcript timestamps show elapsed minutes and seconds from the start of the recording.
 
+### Wireshark
+
+Approved users with `PCAP_ACCESS` can upload `.pcap` files up to 35 MB on `/networking` and see uploaded captures. Captures are stored in the `besterdev-pcap` S3 bucket and may contain sensitive data. This page does not yet analyse captures.
+
+The companion API must be deployed with its PCAP migration and have permission to put and delete objects in the bucket. `AWS_S3_BUCKET_PCAP` overrides the default bucket name; `AWS_REGION` must match its region. Assign `PCAP_ACCESS` through IAM management after deployment. Uploads pass through the API, so no browser-to-S3 CORS configuration is needed.
+
 ### Contact Information
 
 Paul Bester

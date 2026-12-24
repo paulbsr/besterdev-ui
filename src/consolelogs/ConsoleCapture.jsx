@@ -9,6 +9,7 @@ const pages = {
   '/webresourcemanage': 'Web resources', '/peoplescorecard': 'People scorecard',
   '/candidatemanage': 'Candidates', '/dutchlanguage': 'Dutch language',
   '/dutchlanguagebook': 'Mijn Boek', '/transcription': 'Audio intelligence',
+  '/networking': 'Wireshark',
   '/iam/manage': 'IAM management', '/hunt': 'Candidate hunt', '/search': 'Search',
   '/screen': 'Search', '/dhkeyexchange': 'Key exchange', '/swagger': 'API documentation',
 };
