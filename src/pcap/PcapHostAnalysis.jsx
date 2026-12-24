@@ -1,8 +1,28 @@
 import React from 'react';
 
-function ResultsTable({ title, total, columns, children, count }) {
+const PORT_SERVICES = {
+  TCP: {
+    20: 'FTP data', 21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP', 53: 'DNS', 80: 'HTTP',
+    110: 'POP3', 143: 'IMAP', 389: 'LDAP', 443: 'HTTPS', 445: 'SMB', 465: 'SMTPS',
+    587: 'SMTP submission', 636: 'LDAPS', 853: 'DNS over TLS', 993: 'IMAPS', 995: 'POP3S',
+    1433: 'Microsoft SQL Server', 1883: 'MQTT', 2375: 'Docker', 2376: 'Docker TLS',
+    3000: 'Development web server', 3306: 'MySQL', 3389: 'Remote Desktop', 5432: 'PostgreSQL',
+    5672: 'AMQP', 5900: 'VNC', 6379: 'Redis', 8080: 'HTTP alternate', 8443: 'HTTPS alternate',
+    8883: 'MQTT over TLS', 9200: 'Elasticsearch', 27017: 'MongoDB',
+  },
+  UDP: {
+    53: 'DNS', 67: 'DHCP server', 68: 'DHCP client', 69: 'TFTP', 123: 'NTP',
+    137: 'NetBIOS name service', 138: 'NetBIOS datagram service', 161: 'SNMP', 162: 'SNMP traps',
+    443: 'QUIC / HTTPS', 500: 'IKE', 514: 'Syslog', 520: 'RIP', 546: 'DHCPv6 client',
+    547: 'DHCPv6 server', 1900: 'SSDP', 3389: 'Remote Desktop', 4500: 'IPsec NAT traversal',
+    5353: 'Multicast DNS', 5355: 'LLMNR',
+  },
+};
+
+function ResultsTable({ title, total, columns, children, count, description }) {
   return <section>
     <h4>{title}</h4>
+    {description && <p>{description}</p>}
     <p>Showing {count.toLocaleString()} of {total.toLocaleString()}.</p>
     {count === 0 ? <p>No data detected.</p> : <div className="audio-intelligence-transcriptions-table-wrap">
       <table className="audio-intelligence-transcriptions-table">
@@ -41,13 +61,6 @@ export default function PcapHostAnalysis({ details, endpoints }) {
         <td>{host.receivedBytes.toLocaleString()}</td>
       </tr>)}
     </ResultsTable>
-    <ResultsTable title="MAC addresses" total={details.totalMacAddresses} count={details.macAddresses.length}
-      columns={['MAC address', 'Packets', 'Sent bytes', 'Received bytes']}>
-      {details.macAddresses.map((mac) => <tr key={mac.address}>
-        <td>{mac.address}</td><td>{mac.packets.toLocaleString()}</td>
-        <td>{mac.sentBytes.toLocaleString()}</td><td>{mac.receivedBytes.toLocaleString()}</td>
-      </tr>)}
-    </ResultsTable>
     <ResultsTable title="Conversations" total={details.totalConversations} count={details.conversations.length}
       columns={['Host A', 'Host B', 'Packets', 'A to B packets', 'B to A packets', 'A to B bytes', 'B to A bytes']}>
       {details.conversations.map((conversation) => <tr key={`${conversation.firstAddress}|${conversation.secondAddress}`}>
@@ -58,9 +71,11 @@ export default function PcapHostAnalysis({ details, endpoints }) {
       </tr>)}
     </ResultsTable>
     <ResultsTable title="TCP and UDP port usage" total={details.totalPorts} count={details.ports.length}
-      columns={['Protocol', 'Port', 'Packets', 'As source', 'As destination']}>
+      description="Service names are common uses of each protocol and port, not confirmed traffic identification."
+      columns={['Protocol', 'Port', 'Common service', 'Packets', 'As source', 'As destination']}>
       {details.ports.map((port) => <tr key={`${port.protocol}:${port.port}`}>
-        <td>{port.protocol}</td><td>{port.port}</td><td>{port.packets.toLocaleString()}</td>
+        <td>{port.protocol}</td><td>{port.port}</td><td>{PORT_SERVICES[port.protocol]?.[port.port] || 'Unknown'}</td>
+        <td>{port.packets.toLocaleString()}</td>
         <td>{port.sourcePackets.toLocaleString()}</td><td>{port.destinationPackets.toLocaleString()}</td>
       </tr>)}
     </ResultsTable>

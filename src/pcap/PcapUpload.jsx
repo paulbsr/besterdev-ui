@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Sparkles } from 'lucide-react';
+import PcapDnsActivity from './PcapDnsActivity';
+import PcapHttpActivity from './PcapHttpActivity';
 import PcapHostAnalysis from './PcapHostAnalysis';
 import { requestIamApi } from '../iam/IamApiClient';
 import BannerWhite from '../banners/BannerWhite';
@@ -48,6 +50,26 @@ function validHostAnalysis(details) {
         'firstToSecondBytes', 'secondToFirstBytes']))
     && Array.isArray(details.ports) && details.ports.every((port) => port && typeof port.protocol === 'string'
       && validCounts(port, ['port', 'packets', 'sourcePackets', 'destinationPackets']));
+}
+
+function validDnsActivity(activity) {
+  const nonNegative = (value) => Number.isFinite(value) && value >= 0;
+  return activity && ['queryPackets', 'responsePackets', 'unclassifiedPackets', 'failedResponsePackets',
+    'unknownResponseCodes', 'timedResponses', 'totalQueriedNames'].every((key) => nonNegative(activity[key]))
+    && (activity.averageResponseMillis === null || nonNegative(activity.averageResponseMillis))
+    && Array.isArray(activity.queriedNames) && activity.queriedNames.every((item) =>
+      item && typeof item.name === 'string' && nonNegative(item.packets))
+    && Array.isArray(activity.responseCodes) && activity.responseCodes.every((item) =>
+      item && nonNegative(item.code) && nonNegative(item.packets));
+}
+
+function validHttpActivity(activity) {
+  return activity && ['hosts', 'urls', 'methods', 'responseCodes'].every((key) => {
+    const counts = activity[key];
+    return counts && Number.isFinite(counts.total) && counts.total >= 0
+      && Array.isArray(counts.entries) && counts.entries.every((item) =>
+        item && typeof item.name === 'string' && Number.isFinite(item.packets) && item.packets >= 0);
+  });
 }
 
 export default function PcapUpload() {
@@ -131,7 +153,9 @@ export default function PcapUpload() {
       if (!result || typeof result.packetCount !== 'number'
         || !Array.isArray(result.protocols) || !Array.isArray(result.topEndpoints)
         || (result.metrics != null && !validMetrics(result.metrics))
-        || (result.hostAnalysis != null && !validHostAnalysis(result.hostAnalysis))) {
+        || (result.hostAnalysis != null && !validHostAnalysis(result.hostAnalysis))
+        || (result.dnsActivity != null && !validDnsActivity(result.dnsActivity))
+        || (result.httpActivity != null && !validHttpActivity(result.httpActivity))) {
         throw new Error('The API returned an unexpected analysis response.');
       }
       setAnalysis(result);
@@ -283,6 +307,8 @@ export default function PcapUpload() {
                         {insights[item.name]?.error && <p role="alert">Could not get OpenAI insight: {insights[item.name].error}</p>}
                         {insights[item.name]?.text && <p style={{ whiteSpace: 'pre-wrap' }}>{insights[item.name].text}</p>}
                       </li>)}</ul> : <p>No IP endpoints found.</p>}
+                    <PcapDnsActivity activity={analysis.dnsActivity} />
+                    <PcapHttpActivity activity={analysis.httpActivity} />
                     <PcapHostAnalysis details={analysis.hostAnalysis} endpoints={analysis.topEndpoints} />
                   </div>}
           </section>

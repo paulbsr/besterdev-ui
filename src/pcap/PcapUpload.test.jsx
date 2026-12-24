@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import '@testing-library/jest-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import PcapUpload from './PcapUpload';
+import PcapHostAnalysis from './PcapHostAnalysis';
 import { subscribe } from '../consolelogs/ConsoleCapture';
 
 jest.mock('@auth0/auth0-react', () => ({ useAuth0: jest.fn() }));
@@ -170,8 +171,104 @@ test('analyses a selected capture and shows the returned summary', async () => {
   expect(screen.getByText('192.0.2.1 (device.example.test): 2 packets')).toBeInTheDocument();
   expect(screen.getByText('192.0.2.2 (no reverse DNS record): 1 packets')).toBeInTheDocument();
   expect(screen.getByText('192.0.2.3 (DNS unavailable): 1 packets')).toBeInTheDocument();
+  expect(screen.getByText('DNS activity is unavailable; update the API.')).toBeInTheDocument();
+  expect(screen.getByText('HTTP activity is unavailable; update the API.')).toBeInTheDocument();
   expect(screen.getByText(/First packet:/)).not.toHaveTextContent('Not available');
   expect(button).toBeEnabled();
+});
+
+test('shows observed HTTP hosts, URLs, methods and response codes', async () => {
+  const counts = (name, packets) => ({ entries: [{ name, packets }], total: 1 });
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 2, protocols: [], topEndpoints: [],
+    httpActivity: {
+      hosts: counts('example.test', 1), urls: counts('http://example.test/a?x=1', 1),
+      methods: counts('GET', 1), responseCodes: counts('404', 1),
+    },
+  }));
+  render(<PcapUpload />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Analyse traffic.pcap' }));
+  const section = await screen.findByRole('region', { name: 'HTTP activity' });
+  expect(within(section).getByRole('cell', { name: 'example.test' })).toBeInTheDocument();
+  expect(within(section).getByRole('cell', { name: 'http://example.test/a?x=1' })).toBeInTheDocument();
+  expect(within(section).getByRole('cell', { name: 'GET' })).toBeInTheDocument();
+  expect(within(section).getByRole('cell', { name: '404' })).toBeInTheDocument();
+  expect(within(section).getByText(/HTTPS and traffic outside the capture are not shown/)).toBeInTheDocument();
+});
+
+test('shows empty HTTP activity and rejects malformed HTTP data', async () => {
+  const empty = { entries: [], total: 0 };
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 0, protocols: [], topEndpoints: [],
+    httpActivity: { hosts: empty, urls: empty, methods: empty, responseCodes: empty },
+  })).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 0, protocols: [], topEndpoints: [],
+    httpActivity: { hosts: empty },
+  }));
+  render(<PcapUpload />);
+  const button = await screen.findByRole('button', { name: 'Analyse traffic.pcap' });
+  fireEvent.click(button);
+  const section = await screen.findByRole('region', { name: 'HTTP activity' });
+  expect(within(section).getAllByText('No data detected.')).toHaveLength(4);
+  fireEvent.click(button);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not analyse capture:');
+});
+
+test('displays observed DNS activity and matched response timing', async () => {
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 3, protocols: [], topEndpoints: [],
+    dnsActivity: {
+      queryPackets: 2, responsePackets: 1, unclassifiedPackets: 0, failedResponsePackets: 1,
+      unknownResponseCodes: 0, timedResponses: 1, averageResponseMillis: 125,
+      queriedNames: [{ name: 'example.test', packets: 2 }], totalQueriedNames: 1,
+      responseCodes: [{ code: 3, packets: 1 }],
+    },
+  }));
+  render(<PcapUpload />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Analyse traffic.pcap' }));
+  const section = await screen.findByRole('region', { name: 'DNS activity' });
+  expect(within(section).getByText('Query packets: 2')).toBeInTheDocument();
+  expect(within(section).getByText('Responses with non-zero header codes: 1')).toBeInTheDocument();
+  expect(within(section).getByText('Average matched response time: 125 ms (1 timed response)')).toBeInTheDocument();
+  expect(within(section).getByRole('cell', { name: 'example.test' })).toBeInTheDocument();
+  expect(within(section).getByRole('cell', { name: 'NXDOMAIN (3)' })).toBeInTheDocument();
+  expect(within(section).getByText(/encrypted DNS and traffic outside the capture/)).toBeInTheDocument();
+});
+
+test('shows empty DNS activity when no DNS is observed', async () => {
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 0, protocols: [], topEndpoints: [],
+    dnsActivity: {
+      queryPackets: 0, responsePackets: 0, unclassifiedPackets: 0, failedResponsePackets: 0,
+      unknownResponseCodes: 0, timedResponses: 0, averageResponseMillis: null,
+      queriedNames: [], totalQueriedNames: 0, responseCodes: [],
+    },
+  }));
+  render(<PcapUpload />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Analyse traffic.pcap' }));
+  expect(await screen.findByText('No query names detected.')).toBeInTheDocument();
+  expect(screen.getByText('No response codes detected.')).toBeInTheDocument();
+  expect(screen.getByText('Average matched response time: Not available (0 timed responses)')).toBeInTheDocument();
+});
+
+test('rejects malformed DNS activity', async () => {
+  global.fetch.mockResolvedValueOnce(response([{
+    id: 7, filename: 'traffic.pcap', fileSize: 24, uploadedAt: '2026-01-01T00:00:00Z',
+  }])).mockResolvedValueOnce(response({
+    id: 7, filename: 'traffic.pcap', packetCount: 0, protocols: [], topEndpoints: [],
+    dnsActivity: { queryPackets: 1 },
+  }));
+  render(<PcapUpload />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Analyse traffic.pcap' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not analyse capture:');
 });
 
 test('reports analysis failures and permits retry', async () => {
@@ -258,11 +355,30 @@ test('shows host, MAC, conversation and port details with only existing DNS resu
   expect(hostRow).toHaveTextContent('device.example.test (unverified)');
   expect(hostRow).toHaveTextContent('00:11:22:33:44:55');
   expect(hostRow).toHaveTextContent('100');
+  expect(within(section).queryByRole('heading', { name: 'MAC addresses' })).not.toBeInTheDocument();
   expect(within(section).getByText('Not looked up')).toBeInTheDocument();
   expect(within(section).getByRole('columnheader', { name: 'A to B bytes' })).toBeInTheDocument();
   expect(within(section).getByRole('cell', { name: 'UDP' })).toBeInTheDocument();
   expect(within(section).getByRole('cell', { name: '53' })).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledTimes(2);
+});
+
+test('describes common port services by protocol and marks unrecognised ports', () => {
+  const ports = [
+    { protocol: 'TCP', port: 443 },
+    { protocol: 'UDP', port: 443 },
+    { protocol: 'UDP', port: 53 },
+    { protocol: 'TCP', port: 54321 },
+  ].map((port) => ({ ...port, packets: 1, sourcePackets: 1, destinationPackets: 0 }));
+  render(<PcapHostAnalysis endpoints={[]} details={{
+    hosts: [], totalHosts: 0, conversations: [], totalConversations: 0, ports, totalPorts: ports.length,
+  }} />);
+  const rows = screen.getAllByRole('cell', { name: '443' }).map((cell) => cell.closest('tr'));
+  expect(rows[0]).toHaveTextContent('HTTPS');
+  expect(rows[1]).toHaveTextContent('QUIC / HTTPS');
+  expect(screen.getByRole('cell', { name: '53' }).closest('tr')).toHaveTextContent('DNS');
+  expect(screen.getByRole('cell', { name: '54321' }).closest('tr')).toHaveTextContent('Unknown');
+  expect(screen.getByText(/not confirmed traffic identification/)).toBeInTheDocument();
 });
 
 test('asks OpenAI about only the selected endpoint and shows the answer', async () => {
