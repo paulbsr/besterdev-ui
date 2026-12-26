@@ -3,8 +3,11 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 import MyCV from './MyCV';
+import GM from './GM.png';
 
 jest.mock('../oauth2/OAuth2APIClient', () => ({ get: jest.fn() }));
+jest.mock('@auth0/auth0-react', () => ({ useAuth0: () => ({}) }));
+jest.mock('../iam/useRecordEditPermission', () => () => false);
 jest.mock('./MyCVEmployerRoles', () => () => null);
 
 const feedbackEntries = [
@@ -105,4 +108,26 @@ test('shows Cyclopedia and testimonial feedback entries', async () => {
     .map((heading) => heading.textContent);
   expect(feedbackHeadings).toHaveLength(6);
   expect(feedbackHeadings.slice(0, 2)).toEqual(['Feedback, VP', 'Feedback, VP']);
+});
+
+test.each([
+  'General Motors (IT Services, Ireland)',
+  'General Motors IT Services Ireland (GMISI)',
+])('shows the GM logo for %s', async (employerName) => {
+  mockMyCVRequests();
+  const defaultRequest = OAuth2APIClient.get.getMockImplementation();
+  OAuth2APIClient.get.mockImplementation((url) => (
+    url.endsWith('/mycv')
+      ? Promise.resolve({ data: [
+        { employer_id: 1, employer_name: employerName },
+        { employer_id: 2, employer_name: 'Other employer' },
+      ] })
+      : defaultRequest(url)
+  ));
+  render(<MyCV />);
+
+  const employer = (await screen.findByRole('heading', { name: employerName })).closest('article');
+  expect(employer.querySelector('img.cv-employer-logo')).toHaveAttribute('src', GM);
+  const otherEmployer = screen.getByRole('heading', { name: 'Other employer' }).closest('article');
+  expect(otherEmployer.querySelector('img.cv-employer-logo')).not.toBeInTheDocument();
 });

@@ -22,7 +22,9 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
     const filteredEmployers = mycvdata2.filter(employer => employer.employer_id === employer_id2); //HIERDIE WERK GOED, HY RETURN SLEGS DIE EMPLOYER WAAROP JY KLIEK!
     const filteredRoles = filteredEmployers[0].employer_roles.sort((a, b) => b.role_id - a.role_id); //HIERDIE WER GOED,  HY RETURN SLEGS DIE ROLLE VIR DIE GEGEWE EMPLOYER!
     const specificRole = filteredRoles.filter((detail, key) => { return detail.role_id === role_idd });
-    const filteredRoleDetails = specificRole[0].role_detail.sort((a, b) => b.roledetail_id - a.roledetail_id);
+    const filteredRoleDetails = [...specificRole[0].role_detail].sort((a, b) =>
+        a.roledetail_name.localeCompare(b.roledetail_name, undefined, { numeric: true })
+    );
 
     const handleEdit = (roledetail_id, newroledetailname, newroledetaildesc) => {
         setEditing(roledetail_id);
@@ -86,7 +88,7 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
                                 &nbsp;
                                 <GiCheckMark style={{ color: 'var(--cv-accent)', display: 'round', margin: 'auto', fontSize: '10px' }} />
                                 &nbsp;&nbsp;
-                                {roledetail_name}&nbsp; - &nbsp;{roledetail_desc}
+                                {roledetail_desc}
                             </div>
                         }
                     </div>
@@ -129,7 +131,7 @@ function MyCVEmployerRoleDetails({ mycvdata2, employer_id2, role_id2, role_idd, 
             </MyCVEditableText>
 
             {filteredRoleDetails.map(({ roledetail_id, roledetail_name, roledetail_desc }) => (
-                <div>
+                <div key={roledetail_id}>
                     {editableEmployerRoleDetails(roledetail_id, roledetail_name, roledetail_desc, checkForRecords, setCheckForRecords)}
                 </div>
             )

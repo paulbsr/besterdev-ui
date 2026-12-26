@@ -48,6 +48,25 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
+test('hides role detail numbers while preserving their order and editability', () => {
+  const details = [
+    { roledetail_id: 1, roledetail_name: '10', roledetail_desc: 'Tenth' },
+    { roledetail_id: 2, roledetail_name: '2', roledetail_desc: 'Second' },
+    { roledetail_id: 3, roledetail_name: '1', roledetail_desc: 'First' },
+  ];
+  const employers = [{ employer_id: 1, employer_roles: [{ role_id: 2, role_detail: details }] }];
+  const { container } = render(<MyCVEmployerRoleDetails mycvdata2={employers} employer_id2={1} role_idd={2}
+    role_desc="Role description" setCheckForRecords={jest.fn()} />);
+
+  const displayedDetails = Array.from(container.querySelectorAll('.mycvhover'))
+    .map((element) => element.textContent.trim());
+  expect(displayedDetails.slice(1)).toEqual(['First', 'Second', 'Tenth']);
+  expect(details.map((detail) => detail.roledetail_name)).toEqual(['10', '2', '1']);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Edit role detail' })[0]);
+  expect(screen.getByDisplayValue('1')).toBeInTheDocument();
+  expect(screen.getByDisplayValue('First')).toBeInTheDocument();
+});
+
 test('only shows the role detail creation control and form with edit permission', () => {
   const props = { mycvdata2: data, employer_id2: 1, role_idd: 2, role_desc: 'Role description', setCheckForRecords: jest.fn() };
   useRecordEditPermission.mockReturnValue(false);

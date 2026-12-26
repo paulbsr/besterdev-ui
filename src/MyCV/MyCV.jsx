@@ -309,7 +309,7 @@ export default function MyCV() {
                       <article className="cv-employer" key={employer.employer_id}>
                         <div className="cv-employer-heading">
                           <div className="cv-employer-title">
-                            {employer.employer_name === 'General Motors IT Services Ireland (GMISI)' && (
+                            {['General Motors IT Services Ireland (GMISI)', 'General Motors (IT Services, Ireland)'].includes(employer.employer_name) && (
                               <img className="cv-employer-logo" src={GM} alt="" />
                             )}
                             {employer.employer_name === 'Hewlett Packard' && (

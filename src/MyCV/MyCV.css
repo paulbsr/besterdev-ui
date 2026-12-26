@@ -554,7 +554,7 @@
   overflow-wrap: anywhere;
 }
 
-.cv-route .cv-role-description .mycvhover:hover {
+.cv-route .cv-role-details .mycvhover:hover {
   color: var(--cv-link);
 }
 
@@ -595,8 +595,8 @@
 }
 
 .cv-role-details .cv-edit-name {
-  flex: 0 0 200px;
-  width: 200px !important;
+  flex: 0 0 50px;
+  width: 50px !important;
   min-width: 0;
   padding: 4px 8px;
 }
