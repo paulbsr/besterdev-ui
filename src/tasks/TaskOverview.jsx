@@ -102,7 +102,7 @@ export default function TaskOverview({
     (task) =>
       String(task.asms) === String(currentAsms) &&
       task.taskstatus === currentStatus
-  );
+  ).sort((a, b) => compareTaskDatesDescending(getTaskDate(a), getTaskDate(b)));
 
   const setTable = (projectName, asms, status) => {
     setCurrentName(projectName);

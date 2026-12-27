@@ -46,3 +46,24 @@ test('opens the editor for the selected task', () => {
   fireEvent.click(screen.getByRole('link', { name: 'Open task editor for Second task' }));
   expect(screen.getByText('Editing task 34')).toBeInTheDocument();
 });
+
+test('shows the newest task first', () => {
+  const tasks = [
+    { id: 12, asms: 188118, taskstatus: 'START', taskname: 'Earlier task', taskcreatedate: '2025-01-01' },
+    { id: 34, asms: 188118, taskstatus: 'START', taskname: 'Recent task', taskcreatedate: '2025-02-01' },
+  ];
+
+  render(
+    <MemoryRouter>
+      <TaskContext.Provider value={tasks}>
+        <TaskOverview loading={false} />
+      </TaskContext.Provider>
+    </MemoryRouter>
+  );
+
+  const displayedTasks = screen.getAllByText(/Earlier task|Recent task/);
+  expect(displayedTasks.map((task) => task.textContent.replace('Open task editor', ''))).toEqual([
+    'Recent task',
+    'Earlier task',
+  ]);
+});

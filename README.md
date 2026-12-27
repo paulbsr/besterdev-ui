@@ -10,6 +10,12 @@ The problem this tool attempts to solve is knowledge entropy. Creating, managing
 
 This tool is developed using ReactJS on NodeJS and hosted on AWS Amplify, with authentication provided by Auth0.
 
+### Search engine discovery
+
+The public-page sitemap is maintained in `public/sitemap.xml` and advertised in `public/robots.txt`. Update the sitemap when public routes change. The `/` route redirects to `/home`, so `/home` is listed instead.
+
+After deployment, check that `https://www.bester.ie/sitemap.xml` returns XML (not the React app) and `https://www.bester.ie/robots.txt` references it. Submit the sitemap in Google Search Console and Bing Webmaster Tools. The site renders its content with JavaScript, and discovery or indexing is not guaranteed. Omitting a URL from the sitemap or using robots.txt does not secure a page or guarantee it will not be indexed; use access controls for private content.
+
 ### Calendar
 
 The `/calendar` page loads and saves events through the API (`/api/v1/calendar/events`). Select a day and press Enter to add an event; click an event to edit it (clear the text and press Enter to delete). The home page shows the next 7 days of events.
