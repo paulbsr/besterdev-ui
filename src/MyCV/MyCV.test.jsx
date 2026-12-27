@@ -37,6 +37,21 @@ const mockMyCVRequests = (expertiseEntries) => {
   });
 };
 
+test('links to all three academic transcripts in the left education card', async () => {
+  mockMyCVRequests();
+  render(<MyCV />);
+
+  const education = screen.getByRole('region', { name: 'Life long learning' });
+  const links = within(education).getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '/conferment-docs/tus-transcript-2025-cyber.pdf',
+    '/conferment-docs/tus-transcript-2022-cloud.pdf',
+    '/conferment-docs/dcu-transcript-2009.pdf',
+  ]);
+  expect(links.every((link) => link.getAttribute('target') === '_blank')).toBe(true);
+  await screen.findByText('Example expertise');
+});
+
 test('opens areas of expertise by default and allows it to be toggled', async () => {
   mockMyCVRequests();
   render(<MyCV />);

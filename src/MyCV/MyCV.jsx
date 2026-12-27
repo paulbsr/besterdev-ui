@@ -22,17 +22,17 @@ import OAuth2APIClient from '../oauth2/OAuth2APIClient';
 
 const apiBaseUrl = 'https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/mycv';
 const EXPERTISE_DETAILS = {
-  'people leadership & management': '21 years in diverse technical domains.',
+  'leadership & management': '21 years in diverse technical domains.',
   'software engineering': 'Connected Vehicle IoT & Enterprise Application.',
   'network engineering': 'Carrier Migration & SD-WAN Modernization at 84 facilities. ',
   'data centre build-out': 'Recommissioned mothballed facility within 9 months',
   'overseas/expat assignment': 'Bootstrapped a Support Organization in Malaysia.',
-  'contact centre': 'Modernization and support.',
+  'contact centre': 'Insourced. Modernized. Support.',
   'programme & project management': 'Prolific organizer. Hyper efficient, salted PM. PRINCE2 qualified.',
   'recruitment': 'Including high-volume campaigns at all levels.',
   'organizational start-up': 'Multiple greenfield team formation, upskilling and scaling.',
   'training / upskilling': 'Live and encourage the philosophy of Lifelong Learning.',
-  'insourcing': 'Multitude of enterprise-level insourcing incl. contact centre, video collaboration, unified communications, audio conferencing.',
+  'insourcing': 'Multitude of enterprise-level insourcing incl. Contact Centre,  Video Collaboration, Unified Communications and Audio conferencing.',
   'customer relationship': 'Excellent customer-facing etiquette, both commercial & internal.',
   'collaboration technologies': 'Integrated Cisco Telepresence. Microsoft Teams. On-prem Audio Conferencing.',
   'outsourcing': 'Microsoft Azure replatforming.',
@@ -180,6 +180,15 @@ export default function MyCV() {
                     <img src={LYIT} alt="Letterkenny Institute of Technology" />
                     <h3>MSc. Software Design (Cloud Native)</h3>
                     <p>Technological University of the Shannon · 2022</p>
+                    <div className="cv-transcripts">
+                      <h4>Academic transcripts</h4>
+                      <ul>
+                        <li><a href={`${process.env.PUBLIC_URL}/conferment-docs/tus-transcript-2025-cyber.pdf`} target="_blank" rel="noreferrer">TUS Cybersecurity, 2025 (PDF)</a></li>
+                        <li><a href={`${process.env.PUBLIC_URL}/conferment-docs/tus-transcript-2022-cloud.pdf`} target="_blank" rel="noreferrer">TUS Cloud Native, 2022 (PDF)</a></li>
+                        <li><a href={`${process.env.PUBLIC_URL}/conferment-docs/tus-transcript-2022-cloud.pdf`} target="_blank" rel="noreferrer">LYIT Cloud Computing, 2022 (PDF)</a></li>
+                        <li><a href={`${process.env.PUBLIC_URL}/conferment-docs/dcu-transcript-2009.pdf`} target="_blank" rel="noreferrer">DCU Computer Science, 2009 (PDF)</a></li>
+                      </ul>
+                    </div>
                   </article>
                 </div>
               </section>

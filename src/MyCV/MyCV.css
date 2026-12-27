@@ -168,6 +168,33 @@
   font-size: 0.82rem;
 }
 
+.cv-transcripts {
+  margin-top: 16px;
+}
+
+.cv-transcripts h4 {
+  margin: 0 0 8px;
+  color: var(--cv-text);
+  font-size: 0.82rem;
+}
+
+.cv-transcripts ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+}
+
+.cv-transcripts a {
+  color: var(--cv-link);
+}
+
+.cv-transcripts a:hover,
+.cv-transcripts a:focus-visible {
+  color: var(--cv-accent);
+}
+
 .cv-summary-copy p {
   margin: 0 0 12px;
   color: var(--cv-text);
