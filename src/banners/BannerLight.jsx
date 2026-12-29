@@ -36,6 +36,8 @@ import {
   SiGooglecloud,
   SiAuth0,
   SiSwagger,
+  SiGooglesearchconsole,
+  SiBrevo,
 } from 'react-icons/si';
 import {
   BiLogoPostgresql,
@@ -50,11 +52,13 @@ import {
   MdManageAccounts,
   MdRecordVoiceOver,
   MdLan,
-  MdTask
+  MdTask,
+  MdTranscribe,
 } from 'react-icons/md';
 import { IoHome } from 'react-icons/io5';
 import { FaAws } from 'react-icons/fa6';
 import { TbCircleLetterB } from "react-icons/tb";
+import { RiGrokAiFill } from "react-icons/ri";
 
 
 const iconStyle = (color, size) => ({
@@ -97,11 +101,13 @@ const externalLinks = [
   { tooltip: 'Heroku Hosting', icon: <BiLogoHeroku style={iconStyle('#6762a6', 33)} />, href: 'https://dashboard.heroku.com/apps' },
   { tooltip: 'Google Account', icon: <BiLogoGoogle style={iconStyle('#4688F1', 33)} />, href: 'https://myaccount.google.com/' },
   { tooltip: 'Google Cloud', icon: <SiGooglecloud style={iconStyle('#4688F1', 31)} />, href: 'https://console.cloud.google.com' },
+  { tooltip: 'Google Search Console', icon: <SiGooglesearchconsole style={iconStyle('#4688F1', 29)} />, href: 'https://search.google.com/search-console?resource_id=sc-domain%3Abester.ie' },
   { tooltip: 'Auth0 IAM', icon: <SiAuth0 style={iconStyle('#EB5424', 30)} />, href: 'https://manage.auth0.com' },
   { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: '/swagger' },
-  { tooltip: 'Brevo SMTP', icon: <TbCircleLetterB style={iconStyle('#0B996F', 37)} />, href: 'https://app.brevo.com' },
-  { tooltip: 'Hosting Ireland', icon: <BsHSquareFill style={iconStyle('#91e08e', 28)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
-  { tooltip: 'Grog Transcription', icon: <AiFillGoogleCircle style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },
+  { tooltip: 'Brevo SMTP', icon: <SiBrevo style={iconStyle('#0B996E', 30)} />, href: 'https://app.brevo.com' },
+  { tooltip: 'Hosting Ireland DNS', icon: <BsHSquareFill style={iconStyle('#23A5DE', 28)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
+  { tooltip: 'Grog Transcription', icon: <MdTranscribe style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },
+ 
 ];
 
 const renderExternalLinks = (links, canEditRecords) => links.map(({ tooltip, icon, href }) => (
