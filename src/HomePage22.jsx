@@ -90,25 +90,23 @@ export default function HomePage22(props) {
     ?.cyclopediaName.trim().charAt(0).toUpperCase();
   const navigate = useNavigate();
 
-  /*
   const [leadershipFeedbackRecords, setLeadershipFeedbackRecords] = useState([]);
   const [leadershipFeedbackLoading, setLeadershipFeedbackLoading] = useState(true);
   const [leadershipFeedbackError, setLeadershipFeedbackError] = useState(null);
   useEffect(() => {
     let active = true;
+    setLeadershipFeedbackLoading(true);
+    setLeadershipFeedbackError(null);
+    setLeadershipFeedbackRecords([]);
 
-    OAuth2APIClient.get('/api/v1/cyclopedia', {
+    OAuth2APIClient.get('/api/v1/cyclopedia/leadership-feedback', {
       caller: 'HomePage22/leadershipFeedback'
     })
       .then(({ data }) => {
         if (!Array.isArray(data)) {
           throw new Error('Cyclopedia response is invalid.');
         }
-        if (active) {
-          setLeadershipFeedbackRecords(data.filter((record) =>
-            record?.cyclopediaName?.trim().toLowerCase() === 'leadership feedback'
-          ));
-        }
+        if (active) setLeadershipFeedbackRecords(data);
       })
       .catch((error) => {
         if (active) {
@@ -121,8 +119,7 @@ export default function HomePage22(props) {
       });
 
     return () => { active = false; };
-  }, []);
-  */
+  }, [props.checkForRecords]);
 
   useEffect(() => {
     let active = true;
@@ -246,16 +243,22 @@ export default function HomePage22(props) {
   };
 
   const InnerTableCentre = () => {
+    const feedbackIds = new Set(leadershipFeedbackRecords.filter(Boolean).map((record) => record.cyclopediaId));
+    const records = [
+      ...leadershipFeedbackRecords.filter(Boolean),
+      ...fourtyRandomRecords.filter((record) => record && !feedbackIds.has(record.cyclopediaId))
+    ];
+
     return (
       <div className="home-overview-sections">
         <section className="home-overview-card" aria-label="Cyclopedia">
+          {leadershipFeedbackError && <p role="alert">{leadershipFeedbackError}</p>}
           {randomError && <p role="alert">{randomError}</p>}
           <div className="home-overview-cyclopedia-list">
             <table className="Table-home-centre">
             <tbody>
-              {randomLoading ? (
-                <tr><td>Loading Cyclopedia records...</td></tr>
-              ) : fourtyRandomRecords.filter(Boolean).map((rowc) => (
+              {leadershipFeedbackLoading && <tr><td>Loading Leadership Feedback entries...</td></tr>}
+              {records.map((rowc) => (
                 <tr key={rowc.cyclopediaId}>
                   <td>
                     {rowc && (
@@ -268,6 +271,7 @@ export default function HomePage22(props) {
                   </td>
                 </tr>
               ))}
+              {randomLoading && <tr><td>Loading Cyclopedia records...</td></tr>}
             </tbody>
             </table>
           </div>
