@@ -13,14 +13,12 @@ import { hasIamPermission } from './iam/permissions';
 import { TechStackIcons } from './banners/BannerLight';
 import UpcomingEvents from './calendar/UpcomingEvents';
 import { GitHubCalendar } from 'react-github-calendar';
-import { FEATURED_CYCLOPEDIA_IDS } from './cyclopedia/featuredCyclopedia';
 import './HomePage.css';
 
 const WEEKS_SHOWN = 53;
 const BLOCK_MARGIN = 2;
 const LABEL_ALLOWANCE = 36;
 const FIRST_CONTRIBUTION_YEAR = 2020;
-const FEATURED_ORDER_KEY = 'homepage-featured-cyclopedia-order';
 
 // Sizes the contribution blocks so the whole year fits the container width.
 function GitHubContributions({ username, year }) {
@@ -86,66 +84,16 @@ export default function HomePage22(props) {
   const { websiterootdata, loading, error } = useWebsiteApi(); //gebruik van die nuwe useContext :-)
   const { howtorootdata } = useHowtoApi(); //gebruik van die nuwe useContext :-)
   const [fourtyRandomRecords, setFourtyRandomRecords] = useState([]);
-  const [featuredRecords, setFeaturedRecords] = useState([]);
-  const [featuredLoading, setFeaturedLoading] = useState(true);
-  const [featuredError, setFeaturedError] = useState(null);
-  const [leadershipFeedbackRecords, setLeadershipFeedbackRecords] = useState([]);
-  const [leadershipFeedbackLoading, setLeadershipFeedbackLoading] = useState(true);
-  const [leadershipFeedbackError, setLeadershipFeedbackError] = useState(null);
+  const [randomLoading, setRandomLoading] = useState(true);
+  const [randomError, setRandomError] = useState(null);
   const randomLetter = fourtyRandomRecords.find((record) => record?.cyclopediaName)
     ?.cyclopediaName.trim().charAt(0).toUpperCase();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    let active = true;
-
-    Promise.all(FEATURED_CYCLOPEDIA_IDS.map((id) =>
-      OAuth2APIClient.get(`/api/v1/cyclopedia/${id}`, {
-        caller: 'HomePage22/featuredCyclopedia'
-      }).then(({ data }) => {
-        if (!data || Number(data.cyclopediaId) !== id) {
-          throw new Error(`Cyclopedia record ${id} is missing or invalid.`);
-        }
-        return data;
-      })
-    ))
-      .then((records) => {
-        if (!active) return;
-
-        for (let i = records.length - 1; i > 0; i -= 1) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [records[i], records[j]] = [records[j], records[i]];
-        }
-
-        try {
-          const previousOrder = sessionStorage.getItem(FEATURED_ORDER_KEY);
-          if (records.map((record) => record.cyclopediaId).join(',') === previousOrder) {
-            [records[0], records[1]] = [records[1], records[0]];
-          }
-          sessionStorage.setItem(
-            FEATURED_ORDER_KEY,
-            records.map((record) => record.cyclopediaId).join(',')
-          );
-        } catch (error) {
-          console.error('Failed to remember featured Cyclopedia order:', error);
-          setFeaturedError('Unable to remember featured record order between page loads.');
-        }
-
-        setFeaturedRecords(records);
-      })
-      .catch((error) => {
-        if (active) {
-          console.error('Failed to load featured Cyclopedia records:', error);
-          setFeaturedError('Unable to load featured Cyclopedia records.');
-        }
-      })
-      .finally(() => {
-        if (active) setFeaturedLoading(false);
-      });
-
-    return () => { active = false; };
-  }, []);
-
+  /*
+  const [leadershipFeedbackRecords, setLeadershipFeedbackRecords] = useState([]);
+  const [leadershipFeedbackLoading, setLeadershipFeedbackLoading] = useState(true);
+  const [leadershipFeedbackError, setLeadershipFeedbackError] = useState(null);
   useEffect(() => {
     let active = true;
 
@@ -174,17 +122,34 @@ export default function HomePage22(props) {
 
     return () => { active = false; };
   }, []);
+  */
 
   useEffect(() => {
+    let active = true;
+    setRandomLoading(true);
+    setRandomError(null);
+    setFourtyRandomRecords([]);
     OAuth2APIClient.get('https://besterdev-api-13a0246c9cf2.herokuapp.com/api/v1/cyclopedia/alphabet/random',
           {
             caller: 'HomePage22/cyclopedia'
           })
       .then((response) => {
-        const fourtyRandomRecordsAPI = response.data;
-        setFourtyRandomRecords(fourtyRandomRecordsAPI);
+        if (!Array.isArray(response.data)) {
+          throw new Error('Cyclopedia response is invalid.');
+        }
+        if (active) setFourtyRandomRecords(response.data);
       })
-      .catch((e) => console.error(e));
+      .catch((error) => {
+        if (active) {
+          console.error('Failed to load random Cyclopedia records:', error);
+          setRandomError('Unable to load Cyclopedia records.');
+        }
+      })
+      .finally(() => {
+        if (active) setRandomLoading(false);
+      });
+
+    return () => { active = false; };
   }, [props.checkForRecords]);
 
 
@@ -284,28 +249,13 @@ export default function HomePage22(props) {
     return (
       <div className="home-overview-sections">
         <section className="home-overview-card" aria-label="Cyclopedia">
-          {featuredError && <p role="alert">{featuredError}</p>}
-          {leadershipFeedbackError && <p role="alert">{leadershipFeedbackError}</p>}
+          {randomError && <p role="alert">{randomError}</p>}
           <div className="home-overview-cyclopedia-list">
             <table className="Table-home-centre">
             <tbody>
-              {featuredLoading || leadershipFeedbackLoading ? (
-                <tr><td>Loading featured Cyclopedia records...</td></tr>
-              ) : [
-                ...leadershipFeedbackRecords,
-                ...featuredRecords.filter((record) =>
-                  !leadershipFeedbackRecords.some((leadershipRecord) =>
-                    Number(leadershipRecord.cyclopediaId) === Number(record.cyclopediaId)
-                  )
-                ),
-                ...fourtyRandomRecords.filter((record) =>
-                  record &&
-                  !FEATURED_CYCLOPEDIA_IDS.includes(Number(record.cyclopediaId)) &&
-                  !leadershipFeedbackRecords.some((leadershipRecord) =>
-                    Number(leadershipRecord.cyclopediaId) === Number(record.cyclopediaId)
-                  )
-                )
-              ].map((rowc) => (
+              {randomLoading ? (
+                <tr><td>Loading Cyclopedia records...</td></tr>
+              ) : fourtyRandomRecords.filter(Boolean).map((rowc) => (
                 <tr key={rowc.cyclopediaId}>
                   <td>
                     {rowc && (
@@ -473,7 +423,7 @@ export default function HomePage22(props) {
           <div className="home-panel-heading">
             <div>
               <h2 id="home-overview-title">Cyclopedia</h2>
-              {randomLetter && <p>Featured records followed by randomly selected letter "{randomLetter}"</p>}
+              {randomLetter && <p>Randomly selected letter "{randomLetter}"</p>}
             </div>
           </div>
           <InnerTableCentre />

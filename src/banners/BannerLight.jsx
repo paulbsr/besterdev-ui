@@ -89,13 +89,13 @@ const internalLinks = [
 ];
 
 const externalLinks = [
-  { tooltip: 'OpenAI API', icon: <SiOpenai style={iconStyle('#10A37F', 31)} />, href: 'https://platform.openai.com/api-keys' },
-  { tooltip: 'ReactJS', icon: <FaReact style={iconStyle('#61dafb', 35)} />, href: 'https://react.dev' },
-  { tooltip: 'JavaScript', icon: <SiJavascript style={iconStyle('#F0DB4F', 32)} />, href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
-  { tooltip: 'NodeJS', icon: <FaNodeJs style={iconStyle('#8AC400', 35)} />, href: 'https://nodejs.org' },
-  { tooltip: 'Java', icon: <FaJava style={iconStyle('#D5441C', 40)} />, href: 'https://www.java.com' },
-  { tooltip: 'Spring Boot', icon: <SiSpringboot style={iconStyle('#6DB33F', 33)} />, href: 'https://spring.io/projects/spring-boot' },
-  { tooltip: 'PostgreSQL', icon: <BiLogoPostgresql style={iconStyle('#336795', 33)} />, href: 'https://www.postgresql.org' },
+  
+  { tooltip: 'ReactJS', icon: <FaReact style={iconStyle('#61dafb', 25)} />, href: 'https://react.dev' },
+  { tooltip: 'JavaScript', icon: <SiJavascript style={iconStyle('#F0DB4F', 22)} />, href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript' },
+  { tooltip: 'NodeJS', icon: <FaNodeJs style={iconStyle('#8AC400', 25)} />, href: 'https://nodejs.org' },
+  { tooltip: 'Java', icon: <FaJava style={iconStyle('#D5441C', 25)} />, href: 'https://www.java.com' },
+  { tooltip: 'Spring Boot', icon: <SiSpringboot style={iconStyle('#6DB33F', 25)} />, href: 'https://spring.io/projects/spring-boot' },
+  { tooltip: 'PostgreSQL', icon: <BiLogoPostgresql style={iconStyle('#336795', 25)} />, href: 'https://www.postgresql.org' },
   { tooltip: 'GitHub', icon: <BiLogoGithub style={iconStyle('#FFFFFF', 33)} />, href: 'https://github.com' },
   { tooltip: 'AWS Amplify', icon: <FaAws style={iconStyle('#ff8500', 33)} />, href: 'https://aws.amazon.com/amplify/' },
   { tooltip: 'Heroku Hosting', icon: <BiLogoHeroku style={iconStyle('#6762a6', 33)} />, href: 'https://dashboard.heroku.com/apps' },
@@ -106,8 +106,8 @@ const externalLinks = [
   { tooltip: 'Swagger', icon: <SiSwagger style={iconStyle('#85EA2D', 30)} />, href: '/swagger' },
   { tooltip: 'Brevo SMTP', icon: <SiBrevo style={iconStyle('#0B996E', 30)} />, href: 'https://app.brevo.com' },
   { tooltip: 'Hosting Ireland DNS', icon: <BsHSquareFill style={iconStyle('#23A5DE', 28)} />, href: 'https://clients.hostingireland.ie/index.php?rp=/login' },
-  { tooltip: 'Grog Transcription', icon: <MdTranscribe style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },
- 
+  { tooltip: 'Groq Transcription', icon: <MdTranscribe style={iconStyle('#ffffff', 33)} />, href: 'https://console.groq.com/login' },
+  { tooltip: 'OpenAI API', icon: <SiOpenai style={iconStyle('#10A37F', 31)} />, href: 'https://platform.openai.com/api-keys' },
 ];
 
 const renderExternalLinks = (links, canEditRecords) => links.map(({ tooltip, icon, href }) => (

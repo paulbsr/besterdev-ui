@@ -29,23 +29,10 @@ jest.mock('../cyclopedia/CyclopediaTicker', () => () => null);
 jest.mock('../quicks/CombinedCreateFP', () => () => null);
 jest.mock('../dutchlanguage/DutchLanguage_Ticker', () => () => null);
 
-const featuredRecords = [
-  { cyclopediaId: 2402, cyclopediaName: 'Featured One', cyclopediaDesc: 'First description' },
-  { cyclopediaId: 2403, cyclopediaName: 'Featured Two', cyclopediaDesc: 'Second description' },
-  { cyclopediaId: 38052, cyclopediaName: 'Featured Three', cyclopediaDesc: 'Third description' }
-];
-
-const mockHomeRequests = (randomRecords = [], cyclopediaRecords = []) => {
-  OAuth2APIClient.get.mockImplementation((url) => {
-    const record = featuredRecords.find((item) => url === `/api/v1/cyclopedia/${item.cyclopediaId}`);
-    const data = record ||
-      (url.endsWith('/cyclopedia/alphabet/random')
-        ? randomRecords
-        : url === '/api/v1/cyclopedia'
-          ? cyclopediaRecords
-          : []);
-    return Promise.resolve({ data });
-  });
+const mockHomeRequests = (randomRecords = []) => {
+  OAuth2APIClient.get.mockImplementation((url) => Promise.resolve({
+    data: url.endsWith('/cyclopedia/alphabet/random') ? randomRecords : []
+  }));
 };
 
 beforeEach(() => {
@@ -112,66 +99,32 @@ test('does not send a homepage visit notification while temporarily disabled', a
   expect(OAuth2APIClient.post.mock.calls.some(([url]) => url === '/api/v1/homepage/visit')).toBe(false);
 });
 
-test('shows featured records first without duplicates and changes their order on the next load', async () => {
-  sessionStorage.removeItem('homepage-featured-cyclopedia-order');
+test('shows only random-letter records without requesting all or featured records', async () => {
   mockHomeRequests([
     { cyclopediaId: 10, cyclopediaName: 'Apple', cyclopediaDesc: 'Random result' },
-    featuredRecords[0]
-  ]);
-  const random = jest.spyOn(Math, 'random').mockReturnValue(0);
-
-  try {
-    const { unmount } = render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
-    expect(await screen.findByText('Apple:')).toBeInTheDocument();
-    const card = screen.getByRole('region', { name: 'Cyclopedia' });
-    const firstOrder = within(card).getAllByRole('row').map((row) => row.textContent);
-    expect(firstOrder).toHaveLength(4);
-    expect(firstOrder.slice(0, 3).every((text) => text.includes('Featured'))).toBe(true);
-    expect(firstOrder[3]).toContain('Apple');
-    expect(screen.getByText('Featured records followed by randomly selected letter "A"')).toBeInTheDocument();
-
-    unmount();
-    render(<StrictMode><MemoryRouter><PageHome /></MemoryRouter></StrictMode>);
-    expect(await screen.findByText('Apple:')).toBeInTheDocument();
-    const reloadedCard = screen.getByRole('region', { name: 'Cyclopedia' });
-    const secondOrder = within(reloadedCard).getAllByRole('row').map((row) => row.textContent);
-    expect(secondOrder).toHaveLength(4);
-    expect(secondOrder.slice(0, 3)).not.toEqual(firstOrder.slice(0, 3));
-    expect(secondOrder.slice(0, 3).sort()).toEqual(firstOrder.slice(0, 3).sort());
-    expect(secondOrder[3]).toContain('Apple');
-  } finally {
-    random.mockRestore();
-    sessionStorage.removeItem('homepage-featured-cyclopedia-order');
-  }
-});
-
-test('shows every Leadership Feedback Cyclopedia entry at the top of the card', async () => {
-  mockHomeRequests([], [
-    { cyclopediaId: 101, cyclopediaName: 'Leadership Feedback', cyclopediaDesc: 'Feedback one' },
-    { cyclopediaId: 102, cyclopediaName: 'Leadership Feedback', cyclopediaDesc: 'Feedback two' },
-    { cyclopediaId: 103, cyclopediaName: 'Another entry', cyclopediaDesc: 'Not feedback' }
+    { cyclopediaId: 2402, cyclopediaName: 'Apricot', cyclopediaDesc: 'Formerly featured' }
   ]);
   render(<MemoryRouter><PageHome /></MemoryRouter>);
 
-  expect(await screen.findByText('Feedback one', { exact: false })).toBeInTheDocument();
-  const card = await screen.findByRole('region', { name: 'Cyclopedia' });
+  expect(await screen.findByText('Apple:')).toBeInTheDocument();
+  const card = screen.getByRole('region', { name: 'Cyclopedia' });
   const rows = within(card).getAllByRole('row').map((row) => row.textContent);
-
-  expect(rows.slice(0, 2)).toEqual([
-    expect.stringContaining('Leadership Feedback:'),
-    expect.stringContaining('Leadership Feedback:')
+  expect(rows).toEqual([
+    expect.stringContaining('Apple:'),
+    expect.stringContaining('Apricot:')
   ]);
-  expect(rows[0]).toContain('Feedback one');
-  expect(rows[1]).toContain('Feedback two');
-  expect(rows.some((text) => text.includes('Another entry'))).toBe(false);
-  expect(rows.slice(2).every((text) => text.includes('Featured'))).toBe(true);
+  expect(screen.getByText('Randomly selected letter "A"')).toBeInTheDocument();
+  const urls = OAuth2APIClient.get.mock.calls.map(([url]) => url);
+  expect(urls).not.toContain('/api/v1/cyclopedia');
+  expect(urls).not.toContain('/api/v1/cyclopedia/2402');
+  expect(urls).not.toContain('/api/v1/cyclopedia/2403');
+  expect(urls).not.toContain('/api/v1/cyclopedia/38052');
 });
 
-test('reports a featured-record loading error while retaining random results', async () => {
-  mockHomeRequests([{ cyclopediaId: 10, cyclopediaName: 'Apple', cyclopediaDesc: 'Random result' }]);
+test('reports an error when the random-letter request fails', async () => {
   const get = OAuth2APIClient.get.getMockImplementation();
   OAuth2APIClient.get.mockImplementation((url, options) => (
-    url === '/api/v1/cyclopedia/2402'
+    url.endsWith('/cyclopedia/alphabet/random')
       ? Promise.reject(new Error('Request failed'))
       : get(url, options)
   ));
@@ -179,8 +132,7 @@ test('reports a featured-record loading error while retaining random results', a
 
   try {
     render(<MemoryRouter><PageHome /></MemoryRouter>);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load featured Cyclopedia records.');
-    expect(screen.getByText('Apple:')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load Cyclopedia records.');
   } finally {
     log.mockRestore();
   }
