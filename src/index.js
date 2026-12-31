@@ -38,6 +38,7 @@ import PageCalendar from './pages/PageCalendar';
 import IamManagementPage from './pages/IamManagementPage';
 import AudioIntelligence from './transcription/AudioIntelligence';
 import PcapUpload from './pcap/PcapUpload';
+import PageSystemRequests from './pages/PageSystemRequests';
 
 // Styles
 import 'react-tooltip/dist/react-tooltip.css';
@@ -151,6 +152,14 @@ return (
         element={
           <ProtectedRoute requiredPermission="PCAP_ACCESS">
             <PcapUpload />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/system/requests"
+        element={
+          <ProtectedRoute requiredPermission="USER_MANAGEMENT">
+            <PageSystemRequests />
           </ProtectedRoute>
         }
       />

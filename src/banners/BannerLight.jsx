@@ -52,6 +52,7 @@ import {
   MdManageAccounts,
   MdRecordVoiceOver,
   MdLan,
+  MdMonitorHeart,
   MdTask,
   MdTranscribe,
 } from 'react-icons/md';
@@ -80,6 +81,7 @@ const internalLinks = [
   { tooltip: 'IAM Management', icon: <MdAdminPanelSettings style={navigationIconStyle(31)} />, path: '/iam/manage' },
   { tooltip: 'Audio Intelligence', icon: <MdRecordVoiceOver style={navigationIconStyle(30)} />, path: '/transcription' },
   { tooltip: 'Wireshark', icon: <MdLan style={navigationIconStyle(30)} />, path: '/networking' },
+    { tooltip: 'API Requests', icon: <MdMonitorHeart style={navigationIconStyle(30)} />, path: '/system/requests' },
   { tooltip: 'Diffie-Hellman Key Exchange', icon: <GiHouseKeys style={navigationIconStyle(32)} />, path: '/dhkeyexchange' },
   { tooltip: 'MyCV', icon: <FaUserTie style={navigationIconStyle(26)} />, path: '/mycv' },
   { tooltip: 'Candidate Hunt', icon: <FaPeopleArrows style={navigationIconStyle(30)} />, path: '/hunt' },
@@ -330,7 +332,7 @@ const BannerLight = ({
         .filter(({ path }) => {
           if (path === '/calendar') return canViewCalendar;
           if (path === '/taskmanage') return canViewTasks;
-          if (path === '/iam/manage') return canManageIam;
+          if (path === '/iam/manage' || path === '/system/requests') return canManageIam;
           if (path === '/transcription') return canViewAudio;
           if (path === '/networking') return canViewPcap;
           return true;
