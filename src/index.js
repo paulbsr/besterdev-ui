@@ -38,7 +38,7 @@ import PageCalendar from './pages/PageCalendar';
 import IamManagementPage from './pages/IamManagementPage';
 import AudioIntelligence from './transcription/AudioIntelligence';
 import PcapUpload from './pcap/PcapUpload';
-import PageSystemRequests from './pages/PageSystemRequests';
+import PageActuator from './pages/PageActuator';
 
 // Styles
 import 'react-tooltip/dist/react-tooltip.css';
@@ -156,10 +156,10 @@ return (
         }
       />
       <Route
-        path="/system/requests"
+        path="/actuator"
         element={
           <ProtectedRoute requiredPermission="USER_MANAGEMENT">
-            <PageSystemRequests />
+            <PageActuator />
           </ProtectedRoute>
         }
       />

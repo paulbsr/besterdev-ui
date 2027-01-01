@@ -242,7 +242,7 @@
   width: auto !important;
   max-width: 1600px !important;
   margin: 0 auto 18px !important;
-  padding: 4px clamp(16px, 3vw, 40px) 0 !important;
+  padding: 20px clamp(16px, 3vw, 40px) 0 !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -946,6 +946,10 @@
 }
 
 @media (max-width: 720px) {
+  .combined-quick-adds.home-quick-adds.Font-Segoe-Small {
+    padding-top: 14px !important;
+  }
+
   .home-search-card.combined-quick-add-search-card .home-db-search-form {
     overflow-x: auto;
   }

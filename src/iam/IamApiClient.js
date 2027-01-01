@@ -14,7 +14,7 @@ export const requestIamApi = async (getAccessTokenSilently, path, options = {}) 
   const accessToken = await getAccessTokenSilently({
     authorizationParams: { audience }
   });
-  const { diagnostics = false, ...fetchOptions } = options;
+  const { diagnostics = false, baseUrl = getApiBaseUrl(), responseType = 'json', ...fetchOptions } = options;
   const headers = {
     ...fetchOptions.headers,
     Authorization: `Bearer ${accessToken}`
@@ -28,7 +28,7 @@ export const requestIamApi = async (getAccessTokenSilently, path, options = {}) 
   const diagnosticRequest = { url: path, method: fetchOptions.method || 'GET' };
   let response;
   try {
-    response = await fetch(`${getApiBaseUrl()}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       ...fetchOptions,
       headers
     });
@@ -46,5 +46,5 @@ export const requestIamApi = async (getAccessTokenSilently, path, options = {}) 
     return null;
   }
 
-  return response.json();
+  return responseType === 'blob' ? response.blob() : response.json();
 };

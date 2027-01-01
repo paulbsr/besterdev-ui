@@ -1,4 +1,6 @@
 import React, { useRef, useState } from 'react';
+import { useAuth0 } from '@auth0/auth0-react';
+import { requestIamApi } from '../iam/IamApiClient';
 import BannerWhite from '../banners/BannerWhite';
 import BannerLight from '../banners/BannerLight';
 import GradientLine from '../gradientlines/GradientLine';
@@ -7,9 +9,10 @@ import BreakingNews from '../breakingnews/BreakingNews';
 import CyclopediaTicker from '../cyclopedia/CyclopediaTicker';
 import CombinedCreateFP from '../quicks/CombinedCreateFP';
 import Footer from '../Footer';
+import ActuatorDiagnostics from './ActuatorDiagnostics';
 import '../HomePage.css';
 import '../transcription/AudioIntelligence.css';
-import './PageSystemRequests.css';
+import './PageActuator.css';
 
 // Request history is held per server, so default to the deployed API even in development.
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL
@@ -26,7 +29,8 @@ function formatDuration(value) {
   return millis < 1000 ? `${Math.round(millis)} ms` : `${(millis / 1000).toFixed(2)} s`;
 }
 
-export default function PageSystemRequests() {
+export default function PageActuator() {
+  const { getAccessTokenSilently } = useAuth0();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [startHour, setStartHour] = useState('00');
   const [endHour, setEndHour] = useState('23');
@@ -45,11 +49,11 @@ export default function PageSystemRequests() {
     setError('');
     setExchanges(null);
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/v1/admin/system/requests?from=${date}T${startHour}&to=${date}T${endHour}`
+      const result = await requestIamApi(
+        getAccessTokenSilently,
+        `/api/v1/actuator/requests?from=${date}T${startHour}&to=${date}T${endHour}`,
+        { baseUrl: API_BASE_URL }
       );
-      if (!response.ok) throw new Error(`The request failed with status ${response.status}.`);
-      const result = await response.json();
       if (!Array.isArray(result?.exchanges)) throw new Error('The API returned an unexpected response.');
       if (requestVersion.current !== version) return;
       setExchanges([...result.exchanges].sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)));
@@ -70,12 +74,13 @@ export default function PageSystemRequests() {
           <header className="home-intro audio-intelligence-intro">
             <div>
               <p className="home-eyebrow">SYSTEM</p>
-              <h1>API Requests</h1>
-              <p>View the HTTP requests received by the BesterDev API. All times are UTC.</p>
+              <h1>Actuator</h1>
+              <p>Inspect and manage BesterDev API diagnostics.</p>
             </div>
           </header>
           <section className="home-panel" aria-labelledby="system-requests-search-heading">
-            <div className="home-panel-heading"><h2 id="system-requests-search-heading">Search</h2></div>
+            <div className="home-panel-heading"><h2 id="system-requests-search-heading">Request history</h2></div>
+            <p className="actuator-description">Search recorded HTTP requests by UTC date and time.</p>
             <form className="system-requests-form" onSubmit={handleSubmit}>
               <label>Date
                 <input type="date" value={date} required onChange={(event) => setDate(event.target.value)} />
@@ -96,7 +101,7 @@ export default function PageSystemRequests() {
             </form>
             {invalidRange && <p role="alert">End time must not be before start time.</p>}
           </section>
-          <section className="home-panel audio-intelligence-results" aria-labelledby="system-requests-results-heading">
+          <section className="home-panel audio-intelligence-results actuator-history-results" aria-labelledby="system-requests-results-heading">
             <div className="home-panel-heading"><h2 id="system-requests-results-heading">Results</h2></div>
             {loading ? <p role="status">Loading requests...</p>
               : error ? <p role="alert">Could not load requests: {error}</p>
@@ -118,6 +123,7 @@ export default function PageSystemRequests() {
                       </div>
                     </>}
           </section>
+          <ActuatorDiagnostics getAccessTokenSilently={getAccessTokenSilently} apiBaseUrl={API_BASE_URL} />
         </div>
       </main>
       <Footer />

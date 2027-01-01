@@ -234,6 +234,7 @@ test('shows IAM Management to an approved user with USER_MANAGEMENT', () => {
   );
 
   expect(screen.getByRole('button', { name: 'IAM Management' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Actuator' })).toBeInTheDocument();
 });
 
 test('omits IAM Management when the user lacks USER_MANAGEMENT', () => {
@@ -244,6 +245,25 @@ test('omits IAM Management when the user lacks USER_MANAGEMENT', () => {
   );
 
   expect(screen.queryByRole('button', { name: 'IAM Management' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Actuator' })).not.toBeInTheDocument();
+});
+
+test('navigates to Actuator for a user with USER_MANAGEMENT', () => {
+  useIam.mockReturnValue({
+    iamUser: { approvalStatus: 'APPROVED', enabled: true, permissions: ['USER_MANAGEMENT'] },
+    loading: false,
+    error: null,
+  });
+  render(
+    <MemoryRouter initialEntries={['/home']}>
+      <Routes>
+        <Route path="/home" element={<BannerLight showBreakingNewsTopic={false} showExternalLinks={false} />} />
+        <Route path="/actuator" element={<h1>Actuator page</h1>} />
+      </Routes>
+    </MemoryRouter>
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Actuator' }));
+  expect(screen.getByRole('heading', { name: 'Actuator page' })).toBeInTheDocument();
 });
 
 test.each([
